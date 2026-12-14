@@ -18,7 +18,7 @@ Open Claude / VS Code in this folder (`E:\smacadams`) for this project.
 - **Landing page** (`site/index.html`), live on the test site https://smacadams.stevemacadams.workers.dev: name, three links (Lab, Writing Robot → robotsketchbook.smacadams.com, Web Experiments), email ssm@smacadams.com. Black/white, Nunito. Background (2026-12-14, "for now"): the lapface v4 clip (vimeo 1200341684; master `E:\ssSM_initials\ssmaecomps.aep_AME\lapfacev4x1280x1280x.mov`) as `site/media/lapface-v4.mp4`, shown whole (contain) with the screen filled in its red `--face-red: #ff453a` (as Chrome draws the clip; ffmpeg reads it as #ff2a25), clip always exactly screen height (Steve didn't like a fade), centred; on phones its red sides run off-screen. Favicon = Steve's S logo (was Webstudio's W).
 - **Head experiments** (echo, putty, coral, smear, squish) were moved out of this site to `E:\webExperiments\_parked\wonkyheads\` (private parking folder for keepers that don't fit a project yet). Marquee was scrapped.
 - **wonkyhead clips**: 28 web mp4s (4.3 GB → 15 MB) in `E:\Houdini_labs\wonkyhead\web_mp4\`. None are in the site now; plan is to move picks to busket.
-- Editing: GreenLight is set up in `.vscode/`; Ctrl+Shift+B publishes.
+- Editing: GreenLight is set up in `.vscode/`. Repo: GitHub `ssmac19/smacadams` (private/new, 2026-12-14). Ctrl+Shift+B = commit + push (Cloudflare Builds deploys once connected); `npx wrangler@4 deploy` still works directly.
 - Open: whether lapface v4 stays as the background; whether to upload clips to busket.
 - Chat scope: one chat per piece (landing page; Webstudio inventory + lab export; DNS cutover).
 

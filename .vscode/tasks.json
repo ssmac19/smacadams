@@ -2,11 +2,17 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Publish smacadams",
+      "label": "Publish smacadams (commit + push; Cloudflare deploys from GitHub)",
       "type": "shell",
-      "command": "npx wrangler@4 deploy",
+      "command": "git add -A; git commit -m \"update from VS Code\"; git push",
       "problemMatcher": [],
       "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Deploy directly (wrangler, skips GitHub)",
+      "type": "shell",
+      "command": "npx wrangler@4 deploy",
+      "problemMatcher": []
     }
   ]
 }
