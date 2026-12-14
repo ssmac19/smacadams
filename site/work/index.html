@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Work · Steve MacAdams</title>
+<meta name="description" content="Steve MacAdams: animation, 3D and illustration work.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Work · Steve MacAdams">
+<meta property="og:image" content="https://media.smacadams.com/brand/og.png">
+<style id="gl-design-system-variables">
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --word-weight: 900;
+  --gap: 1.25rem;
+}
+</style>
+<style>
+@font-face { font-family: "NunitoSite"; src: url("/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--black); }
+body {
+  color: var(--white);
+  font-family: var(--font-round);
+  font-weight: 700;
+  min-height: 100dvh;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) var(--gap) 1rem;
+}
+.name { font-size: 1.5rem; font-weight: var(--word-weight); color: var(--white); text-decoration: none; }
+.here { font-size: 1.5rem; font-weight: var(--word-weight); }
+
+/* the grid: every tile is a thumb embed (thumbs/<name>/thumb.js or a card's own thumb); clicking opens its card */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--gap);
+  padding: 1rem var(--gap) 3rem;
+}
+.tile { display: flex; flex-direction: column; gap: 0.5rem; }
+.tile h2 { font-size: 1rem; font-weight: var(--word-weight); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="/">Steve MacAdams</a>
+  <span class="here">Work</span>
+</header>
+
+<!-- Add a piece = one .tile. Thumb embeds: E:\webExperiments\thumbs\index.html (copy code there). Cards: busket cards/<name>/card.js -->
+<main class="grid">
+  <section class="tile">
+    <div data-cb-thumb data-card="guardian-cold-brew" data-close="near"></div>
+    <h2>Guardian Cold Brew</h2>
+  </section>
+  <section class="tile">
+    <div data-krang-thumb data-card="krang" data-close="near"></div>
+    <h2>Krang</h2>
+  </section>
+  <section class="tile">
+    <div data-card="rebelle" data-close="near"></div>
+    <h2>Rebelle 8 sessions</h2>
+  </section>
+</main>
+
+<script src="https://media.smacadams.com/thumbs/coldbrew/thumb.js?v=3"></script>
+<script src="https://media.smacadams.com/thumbs/krang/thumb.js?v=1"></script>
+<script src="https://media.smacadams.com/basiccard/basiccard.js" defer></script>
+</body>
+</html>
