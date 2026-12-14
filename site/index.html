@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steve MacAdams</title>
+<meta name="description" content="Steve MacAdams: lab, writing robot, web experiments.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Steve MacAdams">
+<meta property="og:description" content="Steve MacAdams: lab, writing robot, web experiments.">
+<meta property="og:image" content="https://media.smacadams.com/brand/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style id="gl-design-system-variables">
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --face-red: #ff453a; /* the clip's red as browsers draw it (sampled from Chrome); the screen around the clip matches it */
+  --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --word-weight: 900;
+}
+</style>
+<style>
+@font-face { font-family: "NunitoSite"; src: url("fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--black); }
+body {
+  color: var(--white);
+  font-family: var(--font-round);
+  font-weight: 700;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* full-screen background: the face. Fills the whole screen on phones too (dvh = real visible height). */
+.bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: -2;
+  background: var(--face-red);
+  overflow: hidden;
+}
+.bg > video, .bg > img, .bg > iframe, .bg > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border: 0;
+}
+/* the lapface clip is square: always exactly screen height (top edge = top of screen, bottom = bottom), centred.
+   Phones: it's wider than the screen, so its plain red sides run off-screen. Wide screens: page red fills the sides. */
+.bg > video.face {
+  inset: 0 auto;
+  left: 50%;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  object-fit: cover;
+}
+
+.top, .bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) 1.25rem 1rem;
+}
+.bottom { padding: 1rem 1.25rem max(1rem, env(safe-area-inset-bottom)); }
+.name { font-size: 1.5rem; font-weight: var(--word-weight); }
+
+.doors { display: flex; flex-direction: column; justify-content: center; }
+
+.door {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.1em 1.25rem;
+  border-top: 2px solid var(--white);
+  color: var(--white);
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+.door:last-child { border-bottom: 2px solid var(--white); }
+
+/* white floods in from the side the cursor entered; text flips to black */
+.door::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: var(--from, left);
+  transition: transform 0.35s cubic-bezier(.7,0,.2,1);
+  z-index: -1;
+}
+.door:hover::before, .door:focus-visible::before { transform: scaleX(1); }
+
+.word {
+  font-size: clamp(2rem, 10vw, 11rem);
+  font-weight: var(--word-weight);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: transform 0.35s cubic-bezier(.7,0,.2,1), color 0.2s;
+}
+.door:hover .word, .door:focus-visible .word { transform: translateX(0.1em); color: var(--black); }
+
+.where {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s;
+  color: var(--black);
+}
+.door:hover .where, .door:focus-visible .where { opacity: 1; }
+.door:focus-visible { outline: none; }
+
+.mail {
+  color: var(--white);
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.copied { opacity: 0; transition: opacity 0.2s; margin-left: 0.6em; }
+.copied.on { opacity: 1; }
+
+@media (max-width: 640px) {
+  .where { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door::before, .word, .where { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND: the laplacian filter face goes inside this div (video / img / iframe / canvas all fill the screen) -->
+<div class="bg" id="bg"><video class="face" src="media/lapface-v4.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+
+<header class="top">
+  <span class="name">Steve MacAdams</span>
+</header>
+
+<nav class="doors">
+  <a class="door" href="https://lab.smacadams.com">
+    <span class="word">Lab</span><span class="where">lab.smacadams.com &rarr;</span>
+  </a>
+  <a class="door" href="https://robotsketchbook.smacadams.com">
+    <span class="word">Writing Robot</span><span class="where">robotsketchbook &rarr;</span>
+  </a>
+  <a class="door" href="https://webexperiments.smacadams.com">
+    <span class="word">Web Experiments</span><span class="where">webexperiments &rarr;</span>
+  </a>
+</nav>
+
+<footer class="bottom">
+  <span><button class="mail" type="button" data-mail="ssm@smacadams.com">ssm@smacadams.com</button><span class="copied">copied</span></span>
+</footer>
+
+<script>
+document.querySelectorAll('.door').forEach(d => {
+  d.addEventListener('pointerenter', e => {
+    const r = d.getBoundingClientRect();
+    d.style.setProperty('--from', e.clientX - r.left < r.width / 2 ? 'left' : 'right');
+  });
+});
+// click the email: copy it; click again within 3 s to open mail
+const mail = document.querySelector('.mail'), note = document.querySelector('.copied');
+let armed = false;
+mail.addEventListener('click', async () => {
+  const addr = mail.dataset.mail;
+  if (armed) { location.href = 'mailto:' + addr; return; }
+  try { await navigator.clipboard.writeText(addr); } catch (_) { location.href = 'mailto:' + addr; return; }
+  note.classList.add('on'); armed = true;
+  setTimeout(() => { note.classList.remove('on'); armed = false; }, 3000);
+});
+</script>
+</body>
+</html>

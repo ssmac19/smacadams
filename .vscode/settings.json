@@ -1,0 +1,5 @@
+{
+  "greenlight.styleMode": "class",
+  "files.autoSave": "afterDelay",
+  "livePreview.defaultPreviewPath": "/site/index.html"
+}

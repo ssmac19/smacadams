@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "smacadams",
+  "compatibility_date": "2026-12-14",
+  "observability": { "enabled": true },
+  "assets": { "directory": "site" }
+  // No custom domain yet: deploys to smacadams.<account>.workers.dev for testing.
+  // When ready, add: "routes": [{ "pattern": "smacadams.com", "custom_domain": true }]
+  // (only after the Webstudio CNAME for smacadams.com is removed).
+}
