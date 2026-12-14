@@ -1,6 +1,7 @@
 # smacadams (new portfolio, replacing Webstudio)
 
 Read `HANDOFF.md` for the why and the deadline (Webstudio renewal 2027-01-23).
+**Start every chat by reading `NOW.md`; before finishing, update it and commit** (git is the record of what each chat did).
 
 - Site files are in `site/`, plain HTML/CSS/JS, no bundler. Same setup as `E:\greenguys`: a Worker with static assets (`wrangler.jsonc`).
 - Publish: `npx wrangler@4 deploy`. No custom domain yet; test on workers.dev. Don't touch smacadams.com DNS until Steve says go.
