@@ -185,12 +185,6 @@ body {
 </footer>
 
 <script>
-// compare switches (temporary): ?face=v4 plays the old clip, ?scale=1 sets --face-scale
-{
-  const q = new URLSearchParams(location.search), face = document.querySelector('video.face');
-  if (q.get('face')) { face.src = 'media/lapface-' + q.get('face') + '.mp4'; }
-  if (q.get('scale')) { document.documentElement.style.setProperty('--face-scale', q.get('scale')); }
-}
 document.querySelectorAll('.door').forEach(d => {
   d.addEventListener('pointerenter', e => {
     const r = d.getBoundingClientRect();
