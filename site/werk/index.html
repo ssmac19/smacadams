@@ -23,8 +23,9 @@
   --paper-ink: #1d1d1d;
   --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
   --word-weight: 900;
-  --gap: 1.25rem;
-  --row-gap: 2.25rem;
+  --gap: 2rem;                 /* space between tiles in a row */
+  --row-gap: 3.5rem;           /* space between rows */
+  --mason-gap: 2.5rem;         /* archive: space between clips */
 }
 </style>
 <style>
@@ -50,7 +51,7 @@ body {
 .here { font-size: 1.5rem; font-weight: var(--word-weight); }
 
 /* sections: 01 featured, 02 collections, 03 archive */
-.sec { padding: 1.5rem var(--gap) 3rem; }
+.sec { padding: 2rem var(--gap) 5rem; }
 .sec-head { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 1.25rem; }
 .sec-num { color: var(--dim); font-size: 1rem; }
 .sec-name { font-size: clamp(1.75rem, 4vw, 3rem); font-weight: var(--word-weight); line-height: 1; }
@@ -86,21 +87,30 @@ body {
 .r1x1 .krt { aspect-ratio: 1 / 1; }
 .r4x3 .bc-thumb { aspect-ratio: 4 / 3 !important; }
 
-/* archive: dense grid of small squares, name shows on hover */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 0.6rem; }
-.grid .loop { aspect-ratio: 1 / 1; }
-.grid .loop > span {
-  position: absolute; left: 0.4rem; bottom: 0.4rem; right: 0.4rem;
-  font-size: 0.8rem; font-weight: var(--word-weight); text-shadow: 0 1px 3px var(--black);
+/* archive: masonry, mixed shapes, some clips narrower and pushed left/right. Order doesn't matter. */
+.mason { columns: 4 220px; column-gap: var(--mason-gap); }
+.mason .loop { break-inside: avoid; margin-bottom: var(--mason-gap); }
+.mason .a16x9 { aspect-ratio: 16 / 9; }
+.mason .a4x3  { aspect-ratio: 4 / 3; }
+.mason .a1x1  { aspect-ratio: 1 / 1; }
+.mason .a4x5  { aspect-ratio: 4 / 5; }
+.mason .a3x4  { aspect-ratio: 3 / 4; }
+.mason .narrow { width: 72%; }
+.mason .narrow.right { margin-left: auto; }
+.mason .drop { margin-top: calc(var(--mason-gap) * 1.5); }
+.mason .loop > span {
+  position: absolute; left: 0.5rem; bottom: 0.5rem; right: 0.5rem;
+  font-size: 0.85rem; font-weight: var(--word-weight); text-shadow: 0 1px 3px var(--black);
   opacity: 0; transition: opacity .25s;
 }
-.grid .loop:hover > span { opacity: 1; }
+.mason .loop:hover > span { opacity: 1; }
 
 @media (max-width: 720px) {
   .row { flex-direction: column; }
   .tile h2 { font-size: 1.4rem; }
-  .grid { grid-template-columns: repeat(2, 1fr); }
-  .grid .loop > span { opacity: 1; }
+  .mason { columns: 2; column-gap: 1rem; }
+  .mason .loop { margin-bottom: 1rem; }
+  .mason .loop > span { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .loop > video { transition: none; }
@@ -204,28 +214,28 @@ body {
 
 <section class="sec" id="archive">
   <div class="sec-head"><span class="sec-num">03</span><h1 class="sec-name">Archive</h1></div>
-  <!-- old smacadams.com/shurts, in Steve's order (vimeo ids: CONTENT.md) -->
-  <div class="grid">
-    <div class="loop"><video data-loop src="media/w-2k22.mp4" muted loop playsinline preload="none"></video><span>W 2k22</span></div>
-    <div class="loop"><video data-loop src="media/speaker-lantern.mp4" muted loop playsinline preload="none"></video><span>Speaker lantern</span></div>
-    <div class="loop"><video data-loop src="media/vape-seq.mp4" muted loop playsinline preload="none"></video><span>Vape</span></div>
-    <div class="loop"><video data-loop src="media/bounce-dogs.mp4" muted loop playsinline preload="none"></video><span>Bounce dogs</span></div>
-    <div class="loop"><video data-loop src="media/bowlcut-strut.mp4" muted loop playsinline preload="none"></video><span>Bowlcut strut</span></div>
-    <div class="loop"><video data-loop src="media/jumbo-scrimp.mp4" muted loop playsinline preload="none"></video><span>Jumbo scrimp</span></div>
-    <div class="loop"><video data-loop src="media/yuletide-logs.mp4" muted loop playsinline preload="none"></video><span>Yuletide logs</span></div>
-    <div class="loop"><video data-loop src="media/x-2k22.mp4" muted loop playsinline preload="none"></video><span>X 2k22</span></div>
-    <div class="loop"><video data-loop src="media/spooky-voodoo.mp4" muted loop playsinline preload="none"></video><span>Spooky voodoo face</span></div>
-    <div class="loop"><video data-loop src="media/three-shatters.mp4" muted loop playsinline preload="none"></video><span>3 shatters</span></div>
-    <div class="loop"><video data-loop src="media/qbc-allseeing.mp4" muted loop playsinline preload="none"></video><span>QBC all-seeing</span></div>
-    <div class="loop"><video data-loop src="media/skull-remap.mp4" muted loop playsinline preload="none"></video><span>Skull remap</span></div>
-    <div class="loop"><video data-loop src="media/o-goat.mp4" muted loop playsinline preload="none"></video><span>O gOat</span></div>
-    <div class="loop"><video data-loop src="media/apollo-machine.mp4" muted loop playsinline preload="none"></video><span>Apollo machine</span></div>
-    <div class="loop"><video data-loop src="media/o-2k21.mp4" muted loop playsinline preload="none"></video><span>O 2k21</span></div>
-    <div class="loop"><video data-loop src="media/qbc-hands.mp4" muted loop playsinline preload="none"></video><span>QBC hands</span></div>
-    <div class="loop"><video data-loop src="media/trail-cats.mp4" muted loop playsinline preload="none"></video><span>Trail cats</span></div>
-    <div class="loop"><video data-loop src="media/tow-path.mp4" muted loop playsinline preload="none"></video><span>Tow path</span></div>
+  <!-- old smacadams.com/shurts (vimeo ids: CONTENT.md). Shapes: a16x9 a4x3 a1x1 a4x5 a3x4 (clip cut to match); extras: narrow, narrow right, drop -->
+  <div class="mason">
+    <div class="loop a16x9"><video data-loop src="media/speaker-lantern.mp4" muted loop playsinline preload="none"></video><span>Speaker lantern</span></div>
+    <div class="loop a4x5 narrow right"><video data-loop src="media/bowlcut-strut-tall.mp4" muted loop playsinline preload="none"></video><span>Bowlcut strut</span></div>
+    <div class="loop a1x1"><video data-loop src="media/w-2k22.mp4" muted loop playsinline preload="none"></video><span>W 2k22</span></div>
+    <div class="loop a16x9 drop"><video data-loop src="media/vape-seq.mp4" muted loop playsinline preload="none"></video><span>Vape</span></div>
+    <div class="loop a3x4 narrow"><video data-loop src="media/yuletide-logs.mp4" muted loop playsinline preload="none"></video><span>Yuletide logs</span></div>
+    <div class="loop a4x3"><video data-loop src="media/spooky-voodoo.mp4" muted loop playsinline preload="none"></video><span>Spooky voodoo face</span></div>
+    <div class="loop a1x1 narrow right"><video data-loop src="media/o-goat.mp4" muted loop playsinline preload="none"></video><span>O gOat</span></div>
+    <div class="loop a4x5"><video data-loop src="media/tow-path.mp4" muted loop playsinline preload="none"></video><span>Tow path</span></div>
+    <div class="loop a16x9 drop"><video data-loop src="media/three-shatters.mp4" muted loop playsinline preload="none"></video><span>3 shatters</span></div>
     <!-- 801812251 f_2k22: Vimeo refuses download (401), so it plays from the Vimeo player -->
-    <div class="loop"><iframe src="https://player.vimeo.com/video/801812251?background=1&amp;dnt=1" title="F 2k22" loading="lazy" allow="autoplay; fullscreen"></iframe><span>F 2k22</span></div>
+    <div class="loop a1x1 narrow right"><iframe src="https://player.vimeo.com/video/801812251?background=1&amp;dnt=1" title="F 2k22" loading="lazy" allow="autoplay; fullscreen"></iframe><span>F 2k22</span></div>
+    <div class="loop a1x1"><video data-loop src="media/jumbo-scrimp.mp4" muted loop playsinline preload="none"></video><span>Jumbo scrimp</span></div>
+    <div class="loop a4x3 narrow right"><video data-loop src="media/bounce-dogs.mp4" muted loop playsinline preload="none"></video><span>Bounce dogs</span></div>
+    <div class="loop a3x4"><video data-loop src="media/qbc-hands.mp4" muted loop playsinline preload="none"></video><span>QBC hands</span></div>
+    <div class="loop a1x1 narrow"><video data-loop src="media/x-2k22.mp4" muted loop playsinline preload="none"></video><span>X 2k22</span></div>
+    <div class="loop a16x9"><video data-loop src="media/skull-remap.mp4" muted loop playsinline preload="none"></video><span>Skull remap</span></div>
+    <div class="loop a4x5 narrow right"><video data-loop src="media/apollo-machine.mp4" muted loop playsinline preload="none"></video><span>Apollo machine</span></div>
+    <div class="loop a1x1"><video data-loop src="media/qbc-allseeing.mp4" muted loop playsinline preload="none"></video><span>QBC all-seeing</span></div>
+    <div class="loop a4x3 drop"><video data-loop src="media/trail-cats.mp4" muted loop playsinline preload="none"></video><span>Trail cats</span></div>
+    <div class="loop a1x1 narrow"><video data-loop src="media/o-2k21.mp4" muted loop playsinline preload="none"></video><span>O 2k21</span></div>
   </div>
 </section>
 
