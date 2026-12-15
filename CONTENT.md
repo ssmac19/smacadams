@@ -1,0 +1,35 @@
+# CONTENT (what goes where)
+
+One line per piece. A project chat updates its own line when it finishes (thumb / card / full content).
+Werk page = `site/werk/index.html` (URL /werk/; /work/ redirects). Layout set 2026-12-14; Steve: "subject to change".
+Thumb loops for Werk = `site/werk/media/<name>.mp4` (cut from the Vimeo source, muted, 360-1280 px). Card = busket `cards/<name>/card.js`.
+
+Status: **thumb** = loop only, opens nothing · **card** = click opens a card · **hold** = placeholder, no clip yet.
+
+## 01 Featured (labelled; top row biggest)
+| piece | Werk status | source | notes |
+|---|---|---|---|
+| Krang | card | thumbs/krang (busket), card `krang`; vimeo 1136792204 (thumb), 566689735 (krang fin 1) | VHS hover |
+| Guardian Cold Brew | card | thumbs/coldbrew, card `guardian-cold-brew`; vimeo 536939942, 1119985668 | swaps to feature loop after close |
+| UDA1 | thumb | vimeo 1083059061 (mcgeem1920); old page uda1 has 12 loops 1001424655… | card `uda1` exists on busket (click none, audio mp3); not wired yet. Empty `site/uda1/` appeared 2026-12-14, another chat? |
+| St00pid reel | thumb | vimeo 1053479613 (16:9 reel), 1131466603 (STOOPIDREEL4, square); old page st00pid: ~12 loops 1007106548… | |
+| Box Dust & Beyond reel | thumb | vimeo 1136813131 (thumb), 1125755369 (boxreel3), 396827331 (Hermes - Box Beyond the Dust, full 3:34); faces 939454081… | |
+| Cheeto Lady | thumb | vimeo 1009290900 (cheeto big rectangle), 1009520628 (background) | |
+| Bowlcut Strut | thumb | vimeo 537514071 | was on shurts too; featured instead |
+| Shatter side stack | thumb | busket `shatSideStack.mp4` (2.5 s); related vimeo 788334282 (3 shatters, was on shurts) | Steve to name it |
+| Therman Merman | hold | **not found**: need a link from Steve | |
+
+## 02 Collections
+| piece | Werk status | source | notes |
+|---|---|---|---|
+| 36 Days of Type | thumb | vimeo 802472814 (2022 mashup); 2024 letters 1011180504…1011209967 (old /36d); 2021/22 insta 801812251, 801815854, 801815928, 801824035 | was listed in archive too; lives here |
+| Rules of the Rails | thumb | `E:\rxr\Rules_of_the_rails_opening.mp4` (60 s); viewer work in `E:\Web_fellas\rules of the rails` | |
+| Rebelle 8 sessions | card | card `rebelle` (busket) | Steve didn't list it; moved here from the old Work page |
+| Drawings | hold | solid paper fill | |
+
+## 03 Archive (from old smacadams.com/shurts; small squares, name on hover)
+qbc all-seeing 1023471356 · spooky voodoo face 1127719709 · speaker lantern 1127719994 · modgy lantern 309606229 · bounce dogs 536075437 · yuletide logs 537351398 · apollo machine 537364806 · tow path 537371581 · qbc hands 539817817 · trail cats 539853810 · jumbo scrimp 574535600 · skull remap 785250630 · vape 808735430.
+Left out as dupes: bowlcut strut (featured), 3 shatters (≈ shatter side stack), O_gOat + 2k21/2k22 letters (36 Days).
+
+## Not placed yet (old site pages)
+dadsbrains, jerkin, ccmeweb, customjobs, illustration (busket work/illustration), about (vimeo 552187308 "howdy HOWDY"), landing extras: asshole ET 683040352, QUARTERBACKCLUB COLON FOR MEN 1008665603, todtalk 1126497830, notable render 1008193114.

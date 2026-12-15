@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WERK · Steve MacAdams</title>
+<meta name="description" content="Steve MacAdams: stuff i made. Animation, 3D and illustration.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WERK · Steve MacAdams">
+<meta property="og:image" content="https://media.smacadams.com/brand/og.png">
+<style id="gl-design-system-variables">
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --dim: #8a8a8a;              /* section numbers, small text */
+  --hold: #1d1d1d;             /* placeholder tile: clip still to come */
+  --paper: #ece6da;            /* drawings placeholder (solid fill) */
+  --paper-ink: #1d1d1d;
+  --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --word-weight: 900;
+  --gap: 1.25rem;
+  --row-gap: 2.25rem;
+}
+</style>
+<style>
+@font-face { font-family: "NunitoSite"; src: url("/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--black); }
+body {
+  color: var(--white);
+  font-family: var(--font-round);
+  font-weight: 700;
+  min-height: 100dvh;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) var(--gap) 1rem;
+}
+.name { font-size: 1.5rem; font-weight: var(--word-weight); color: var(--white); text-decoration: none; }
+.here { font-size: 1.5rem; font-weight: var(--word-weight); }
+
+/* sections: 01 featured, 02 collections, 03 archive */
+.sec { padding: 1.5rem var(--gap) 3rem; }
+.sec-head { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 1.25rem; }
+.sec-num { color: var(--dim); font-size: 1rem; }
+.sec-name { font-size: clamp(1.75rem, 4vw, 3rem); font-weight: var(--word-weight); line-height: 1; }
+
+/* a row of tiles that all come out the same height: each tile's flex-grow = its clip's width/height.
+   Add a tile = one .tile with a ratio class (r1x1, r4x3, r16x9, rcb, rwide) so nothing gets cropped. */
+.row { display: flex; gap: var(--gap); margin-bottom: var(--row-gap); }
+.tile { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.r1x1  { flex: 1 1 0; }        /* square */
+.r4x3  { flex: 1.3333 1 0; }
+.r16x9 { flex: 1.7778 1 0; }
+.rcb   { flex: 1.2766 1 0; }   /* cold brew thumb, 480/376 */
+.rwide { flex: 2.9538 1 0; }   /* uda1, 1920/650 */
+.tile h2, .tile h3 { font-weight: var(--word-weight); line-height: 1.1; }
+.tile h2 { font-size: clamp(1.25rem, 2.4vw, 2rem); }   /* top row: biggest labels */
+.tile h3 { font-size: 1.05rem; }
+.tile .what { color: var(--dim); font-size: 0.9rem; font-weight: 700; }
+
+/* plain looping thumb (this page's own clips in werk/media) */
+.loop { position: relative; overflow: hidden; background: var(--hold); }
+.r1x1 .loop  { aspect-ratio: 1 / 1; }
+.r4x3 .loop  { aspect-ratio: 4 / 3; }
+.r16x9 .loop { aspect-ratio: 16 / 9; }
+.rwide .loop { aspect-ratio: 1920 / 650; }
+.loop > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.loop:hover > video { transform: scale(1.04); }
+.loop.hold { display: grid; place-items: center; color: var(--dim); font-size: 0.9rem; }
+.loop.paper { background: var(--paper); color: var(--paper-ink); }
+
+/* embed thumbs (cold brew, krang, rebelle) keep their own look; only their shape follows the row */
+.rcb .cbt { aspect-ratio: 480 / 376; }
+.r1x1 .krt { aspect-ratio: 1 / 1; }
+.r4x3 .bc-thumb { aspect-ratio: 4 / 3 !important; }
+
+/* archive: dense grid of small squares, name shows on hover */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 0.6rem; }
+.grid .loop { aspect-ratio: 1 / 1; }
+.grid .loop > span {
+  position: absolute; left: 0.4rem; bottom: 0.4rem; right: 0.4rem;
+  font-size: 0.8rem; font-weight: var(--word-weight); text-shadow: 0 1px 3px var(--black);
+  opacity: 0; transition: opacity .25s;
+}
+.grid .loop:hover > span { opacity: 1; }
+
+@media (max-width: 720px) {
+  .row { flex-direction: column; }
+  .tile h2 { font-size: 1.4rem; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .grid .loop > span { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loop > video { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="/">Steve MacAdams</a>
+  <span class="here">WERK</span>
+</header>
+
+<!-- Layout only for now: thumbs. Each piece gets its card / full content in its own chat (see NOW.md, CONTENT.md).
+     Plain loops live in site/werk/media/<name>.mp4 (sources + vimeo ids: CONTENT.md in the repo root).
+     Embed thumbs: E:\webExperiments\thumbs (copy code from its index.html). Cards: busket cards/<name>/card.js -->
+<main>
+
+<section class="sec" id="featured">
+  <div class="sec-head"><span class="sec-num">01</span><h1 class="sec-name">Featured</h1></div>
+
+  <div class="row">
+    <div class="tile r1x1">
+      <div data-krang-thumb data-card="krang" data-close="near"></div>
+      <h2>Krang</h2>
+    </div>
+    <div class="tile rcb">
+      <div data-cb-thumb data-card="guardian-cold-brew" data-close="near"></div>
+      <h2>Guardian Cold Brew</h2>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="tile rwide">
+      <!-- vimeo 1083059061 (card uda1 exists on busket, not wired here yet) -->
+      <div class="loop"><video data-loop src="media/uda1.mp4" muted loop playsinline preload="none"></video></div>
+      <h2>UDA1</h2>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="tile r16x9">
+      <!-- vimeo 1053479613 st00py16x9reel -->
+      <div class="loop"><video data-loop src="media/stoopid-reel.mp4" muted loop playsinline preload="none"></video></div>
+      <h3>St00pid reel</h3>
+    </div>
+    <div class="tile r16x9">
+      <!-- vimeo 1136813131 card_boxdust_thumb_short; reel 1125755369; full piece 396827331 -->
+      <div class="loop"><video data-loop src="media/boxdust.mp4" muted loop playsinline preload="none"></video></div>
+      <h3>Box Dust &amp; Beyond reel</h3>
+    </div>
+    <div class="tile r16x9">
+      <!-- vimeo 1009290900 cheeto big rectangle -->
+      <div class="loop"><video data-loop src="media/cheeto-lady.mp4" muted loop playsinline preload="none"></video></div>
+      <h3>Cheeto Lady</h3>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="tile r1x1">
+      <!-- vimeo 537514071 bowlcutstrut -->
+      <div class="loop"><video data-loop src="media/bowlcut-strut.mp4" muted loop playsinline preload="none"></video></div>
+      <h3>Bowlcut Strut</h3>
+    </div>
+    <div class="tile r16x9">
+      <!-- media.smacadams.com/shatSideStack.mp4 -->
+      <div class="loop"><video data-loop src="media/shat-side-stack.mp4" muted loop playsinline preload="none"></video></div>
+      <h3>Shatter side stack</h3>
+    </div>
+    <div class="tile r16x9">
+      <!-- clip not found yet -->
+      <div class="loop hold">clip to come</div>
+      <h3>Therman Merman</h3>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="collections">
+  <div class="sec-head"><span class="sec-num">02</span><h1 class="sec-name">Collections</h1></div>
+  <div class="row">
+    <div class="tile r1x1">
+      <!-- vimeo 802472814 (2022 mashup); 2024 letters on old smacadams.com/36d -->
+      <div class="loop"><video data-loop src="media/36days.mp4" muted loop playsinline preload="none"></video></div>
+      <h3>36 Days of Type</h3>
+    </div>
+    <div class="tile r1x1">
+      <!-- E:\rxr\Rules_of_the_rails_opening.mp4 -->
+      <div class="loop"><video data-loop src="media/rails.mp4" muted loop playsinline preload="none"></video></div>
+      <h3>Rules of the Rails</h3>
+    </div>
+    <div class="tile r4x3">
+      <div data-card="rebelle" data-close="near"></div>
+      <h3>Rebelle 8 sessions</h3>
+    </div>
+    <div class="tile r1x1">
+      <div class="loop paper hold">drawings</div>
+      <h3>Drawings</h3>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="archive">
+  <div class="sec-head"><span class="sec-num">03</span><h1 class="sec-name">Archive</h1></div>
+  <!-- from old smacadams.com/shurts (vimeo ids: CONTENT.md) -->
+  <div class="grid">
+    <div class="loop"><video data-loop src="media/qbc-allseeing.mp4" muted loop playsinline preload="none"></video><span>QBC all-seeing</span></div>
+    <div class="loop"><video data-loop src="media/spooky-voodoo.mp4" muted loop playsinline preload="none"></video><span>Spooky voodoo face</span></div>
+    <div class="loop"><video data-loop src="media/speaker-lantern.mp4" muted loop playsinline preload="none"></video><span>Speaker lantern</span></div>
+    <div class="loop"><video data-loop src="media/modgy-lantern.mp4" muted loop playsinline preload="none"></video><span>Modgy lantern</span></div>
+    <div class="loop"><video data-loop src="media/bounce-dogs.mp4" muted loop playsinline preload="none"></video><span>Bounce dogs</span></div>
+    <div class="loop"><video data-loop src="media/yuletide-logs.mp4" muted loop playsinline preload="none"></video><span>Yuletide logs</span></div>
+    <div class="loop"><video data-loop src="media/apollo-machine.mp4" muted loop playsinline preload="none"></video><span>Apollo machine</span></div>
+    <div class="loop"><video data-loop src="media/tow-path.mp4" muted loop playsinline preload="none"></video><span>Tow path</span></div>
+    <div class="loop"><video data-loop src="media/qbc-hands.mp4" muted loop playsinline preload="none"></video><span>QBC hands</span></div>
+    <div class="loop"><video data-loop src="media/trail-cats.mp4" muted loop playsinline preload="none"></video><span>Trail cats</span></div>
+    <div class="loop"><video data-loop src="media/jumbo-scrimp.mp4" muted loop playsinline preload="none"></video><span>Jumbo scrimp</span></div>
+    <div class="loop"><video data-loop src="media/skull-remap.mp4" muted loop playsinline preload="none"></video><span>Skull remap</span></div>
+    <div class="loop"><video data-loop src="media/vape-seq.mp4" muted loop playsinline preload="none"></video><span>Vape</span></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// play each loop only while it's on screen (saves data on phones)
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+}), { rootMargin: '200px' });
+document.querySelectorAll('video[data-loop]').forEach(v => io.observe(v));
+</script>
+<script src="https://media.smacadams.com/thumbs/coldbrew/thumb.js?v=3"></script>
+<script src="https://media.smacadams.com/thumbs/krang/thumb.js?v=1"></script>
+<script src="https://media.smacadams.com/basiccard/basiccard.js" defer></script>
+</body>
+</html>
