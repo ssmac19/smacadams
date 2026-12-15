@@ -9,7 +9,7 @@
 ## In progress
 - Rebuilding smacadams.com as this site. Home = lapface (red) + doors **WERK** (hover "stuff i made") / **LAB** ("stuff i'm making") / Writing Robot / Web Experiments.
 - **WERK** page `site/werk/` (/work/ 301s there via `site/_redirects`): 01 Featured (labelled rows, top row biggest), 02 Collections, 03 Archive (small squares). Mostly plain loops in `site/werk/media/`; Krang, Cold Brew, Rebelle open cards. Each piece's card/content = its own chat; see CONTENT.md.
-- St00pid chat (2026-12-15): plan proposed, waiting on Steve's go. Reel loop = thumb; card = own layout (reel fixed left on desktop / pinned top on mobile, square clips scroll beside/under it), not the shared 50/50 card. Busket clips are all square (540-1080, 1.5-7.8 s). `st00pHover.svg` is flattened (no layer ids): Steve is finding the layered file. Vimeo list saved to `site/stoopid/csv from vimeo lib of stoop vids.txt` (33 clips).
+- St00pid chat (2026-12-15): pinned reel = STOOPIDREEL4, now on busket `stoopid/stoopidreel4.mp4` (1080 sq, 33.7 s, silent, 13.5 MB; source in `E:\archive_vids_QBC_stuff\st00pids`). Card build next. Reel loop = thumb; card = own layout (reel fixed left on desktop / pinned top on mobile, square clips scroll beside/under it), not the shared 50/50 card. Busket clips are all square (540-1080, 1.5-7.8 s). `st00pHover.svg` is flattened (no layer ids): Steve is finding the layered file. Vimeo list saved to `site/stoopid/csv from vimeo lib of stoop vids.txt` (33 clips).
 - Needs from Steve: Therman Merman clip (not found); name for the shatSideStack piece.
 
 ## Waiting on Steve
