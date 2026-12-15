@@ -27,9 +27,9 @@ Status: **thumb** = loop only, opens nothing · **card** = click opens a card ·
 | Rebelle 8 sessions | card | card `rebelle` (busket) | Steve didn't list it; moved here from the old Work page |
 | Drawings | hold | solid paper fill | |
 
-## 03 Archive (from old smacadams.com/shurts; small squares, name on hover)
-qbc all-seeing 1023471356 · spooky voodoo face 1127719709 · speaker lantern 1127719994 · modgy lantern 309606229 · bounce dogs 536075437 · yuletide logs 537351398 · apollo machine 537364806 · tow path 537371581 · qbc hands 539817817 · trail cats 539853810 · jumbo scrimp 574535600 · skull remap 785250630 · vape 808735430.
-Left out as dupes: bowlcut strut (featured), 3 shatters (≈ shatter side stack), O_gOat + 2k21/2k22 letters (36 Days).
+## 03 Archive (Steve's /shurts list, his order; small squares, name on hover)
+W 2k22 801815854 · speaker lantern 1127719994 · vape 808735430 · bounce dogs 536075437 · bowlcut strut 537514071 (also featured) · jumbo scrimp 574535600 · yuletide logs 537351398 · X 2k22 801815928 · spooky voodoo face 1127719709 · 3 shatters 788334282 · qbc all-seeing 1023471356 · skull remap 785250630 · O gOat 1011206680 · apollo machine 537364806 · O 2k21 801824035 · qbc hands 539817817 · trail cats 539853810 · tow path 537371581 · F 2k22 801812251 (Vimeo refuses download, 401: plays from a Vimeo iframe).
+Not in Steve's list, removed: modgy lantern 309606229.
 
 ## Not placed yet (old site pages)
 dadsbrains, jerkin, ccmeweb, customjobs, illustration (busket work/illustration), about (vimeo 552187308 "howdy HOWDY"), landing extras: asshole ET 683040352, QUARTERBACKCLUB COLON FOR MEN 1008665603, todtalk 1126497830, notable render 1008193114.
