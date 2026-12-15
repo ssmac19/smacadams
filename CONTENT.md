@@ -27,7 +27,7 @@ Status: **thumb** = loop only, opens nothing · **card** = click opens a card ·
 | Rebelle 8 sessions | card | card `rebelle` (busket) | Steve didn't list it; moved here from the old Work page |
 | Drawings | hold | solid paper fill | |
 
-## 03 Archive (Steve's /shurts list, his order; small squares, name on hover)
+## 03 Archive (Steve's /shurts list; masonry, mixed shapes; order doesn't matter (Steve); name on hover)
 W 2k22 801815854 · speaker lantern 1127719994 · vape 808735430 · bounce dogs 536075437 · bowlcut strut 537514071 (also featured) · jumbo scrimp 574535600 · yuletide logs 537351398 · X 2k22 801815928 · spooky voodoo face 1127719709 · 3 shatters 788334282 · qbc all-seeing 1023471356 · skull remap 785250630 · O gOat 1011206680 · apollo machine 537364806 · O 2k21 801824035 · qbc hands 539817817 · trail cats 539853810 · tow path 537371581 · F 2k22 801812251 (Vimeo refuses download, 401: plays from a Vimeo iframe).
 Not in Steve's list, removed: modgy lantern 309606229.
 
