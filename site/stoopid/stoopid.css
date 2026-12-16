@@ -37,10 +37,34 @@
 .st-row-1 { grid-template-columns: repeat(2, 1fr); }      /* odd one out: half width, left */
 .st-clip { position: relative; aspect-ratio: 1 / 1; background: var(--hold); overflow: hidden; }
 .st-clip video, .st-clip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.st-clip span {               /* clip names: there while Steve picks which to keep */
+.st-clip span {               /* file names: hidden unless .st-names (?names in the address, or local) */
+  display: none;
   position: absolute; left: 0.4rem; bottom: 0.4rem;
   font-size: 0.75rem; font-weight: var(--word-weight); text-shadow: 0 1px 3px var(--black);
 }
+
+.st-names .st-clip span { display: block; z-index: 1; }
+
+/* album covers: the logo strip down the left side loops like a marquee.
+   Strip = left 26.1% of the cover (measured); the moving copy is the same jpg, tiled, so it lines up exactly. */
+.st-cover-4album2 { --cover: url("https://media.smacadams.com/stoopid/stills/4album2.jpg"); }
+.st-cover-zouj1   { --cover: url("https://media.smacadams.com/stoopid/stills/zouj1.jpg"); }
+.st-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 26.1%; overflow: hidden; }
+.st-strip > div {
+  position: absolute; left: 0; top: 0; width: 100%; height: 200%;
+  background-image: var(--cover); background-size: 383.1% 50%; background-repeat: repeat-y;
+  animation: st-marquee var(--st-marquee) linear infinite;
+}
+.st-cover-zouj1 .st-strip > div { animation-direction: reverse; }
+@keyframes st-marquee { to { transform: translateY(-50%); } }
+
+/* close button under everything */
+.st-done {
+  display: block; margin: var(--st-done-space) auto var(--st-pad);
+  padding: 0.6rem 1.4rem; border: 0; border-radius: 999px;
+  background: var(--white); color: var(--black); font: inherit; font-weight: var(--word-weight); cursor: pointer;
+}
+.st-done:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
 
 .st-close {
   position: fixed; top: max(0.9rem, env(safe-area-inset-top)); right: 0.9rem; z-index: 1;
@@ -103,5 +127,6 @@ html.st-lock { overflow: hidden; }
 .st-open:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(6) { transition-delay: calc(var(--st-hov-step) * 5.5); }
 
 @media (prefers-reduced-motion: reduce) {
+  .st-strip > div { animation: none; }
   .st-hov > g, .st-hov .h-dots path { transform: none; }
 }

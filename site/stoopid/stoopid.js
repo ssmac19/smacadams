@@ -22,20 +22,28 @@
     'slvmac',
     'thksleev_short_1',
     ['sway', 'hrtbeat', 'swayclose'],
-    'still:4album2',               // album covers
+    'still:4album2',               // album covers: their logo strip scrolls (COVERS below)
     'still:zouj1',
     'tatsall3',
     'sqwglyfc',
+    ['still:17tat2', 'still:18tat3', 'still:19tat4'],
     'runway1',
     'runway_shades',
     'purpuke2',
     'purpuke3',
     ['bootswdafur', GLITCHWALK, 'fasterspin'],
-    ['bazz1', 'bazz3', 'redplaface3'],
+    'bazz1',
+    'bazz3',
+    'still:sidewalk_bluface',
+    'still:thumb42',
     'bouncehat',
     'wubberhed',
-    // removed 2026-12-15 (still on busket): thkslev_wide, thkslev_med, slvmacpt2_framesamp
+    // removed 2026-12-15 (still on busket): thkslev_wide, thkslev_med, slvmacpt2_framesamp, redplaface3
   ];
+  const COVERS = ['4album2', 'zouj1'];   // stills whose left logo strip loops (stoopid.css .st-strip)
+
+  // file-name labels: only for Steve while editing. Add ?names to the page address, or run it locally.
+  const NAMES = new URLSearchParams(location.search).has('names') || ['localhost', '127.0.0.1'].includes(location.hostname);
 
   let dlg = null, io = null, opener = null;
 
@@ -56,6 +64,13 @@
       const img = document.createElement('img');
       img.src = BASE + 'stills/' + name + '.jpg'; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
       box.append(img); label.textContent = name;
+      if (COVERS.includes(name)) {
+        box.classList.add('st-cover', 'st-cover-' + name);
+        const strip = document.createElement('div');
+        strip.className = 'st-strip';
+        strip.append(document.createElement('div'));
+        box.append(strip);
+      }
     } else {
       const url = it.startsWith('http') ? it : BASE + 'clips/' + it + '.mp4';
       const v = vid();
@@ -71,12 +86,13 @@
     if (dlg) return;
     opener = from;
     dlg = document.createElement('dialog');
-    dlg.className = 'st-card';
+    dlg.className = 'st-card' + (NAMES ? ' st-names' : '');
     dlg.setAttribute('aria-label', 'St00pid');
     dlg.innerHTML =
       '<button class="st-close" type="button" aria-label="Close">close ✕</button>' +
       '<div class="st-reel"><h2 class="st-title">St00pid</h2></div>' +
-      '<div class="st-scroll"><div class="st-grid"></div></div>';
+      '<div class="st-scroll"><div class="st-grid"></div>' +
+      '<button class="st-done" type="button">close</button></div>';
 
     const reel = vid(matchMedia(PHONE).matches ? REEL_PHONE : REEL);
     reel.preload = 'auto';
@@ -110,6 +126,7 @@
     });
 
     dlg.querySelector('.st-close').onclick = close;
+    dlg.querySelector('.st-done').onclick = close;
     dlg.addEventListener('close', teardown);
     document.body.append(dlg);
     document.documentElement.classList.add('st-lock');

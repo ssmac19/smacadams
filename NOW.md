@@ -19,6 +19,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-15: St00pid: Steve's rows; file-name labels only with `?names` in the address (or local); album-cover logo strips scroll (`--st-marquee`); close button at the bottom. Steve still deciding on bazz1/bazz3.
 - 2026-12-15: St00pid card order = live smacadams.com/st00pid (loops in place of its stills; album covers 4album2/zouj1 kept as images; rows of 2, [..] = own row). Unplaced clips sit below a marker in ITEMS for Steve to cut.
 - 2026-12-15: St00pid hover graphic (Figma layers, staggered).
 - 2026-12-15: St00pid card (reel pinned, clips scroll), `site/.assetsignore` keeps `stoopid/*.txt` off the site.
