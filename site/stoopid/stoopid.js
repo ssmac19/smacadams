@@ -7,12 +7,34 @@
   const REEL_PHONE = BASE + 'stoopidreel4-540p.mp4'; // 540 sq, 5.2 MB; same breakpoint as stoopid.css
   const PHONE = '(max-width: 820px)';
   const FULL = 'https://vimeo.com/539842113';
+  // One clip per line, top to bottom = order on the page. Alt+Up/Down moves a line; // in front hides it.
+  // Number = contact sheet E:\archive_vids_QBC_stuff\st00pids\clips_contact.png
   const CLIPS = [
-    'bazz1', 'bazz3', 'bootswdafur', 'bouncehat', 'fasterspin',
-    'hrtbeat', 'lennon_stupid', 'purpuke2', 'purpuke3', 'redplaface3',
-    'runway1', 'runway_shades', 'side2spin_st00p_vidthumb', 'slvmac', 'slvmacpt2_framesamp',
-    'sqwglyfc', 'sway', 'swayclose', 'tapeface_stupid', 'tatsall3',
-    'thksleev_short_1', 'thkslev_med', 'thkslev_wide', 'turnspin_longer', 'wubberhed',
+    'bazz1',                       // 1
+    'bazz3',                       // 2
+    'bootswdafur',                 // 3
+    'bouncehat',                   // 4
+    'fasterspin',                  // 5
+    'hrtbeat',                     // 6
+    'lennon_stupid',               // 7
+    'purpuke2',                    // 8
+    'purpuke3',                    // 9
+    'redplaface3',                 // 10
+    'runway1',                     // 11
+    'runway_shades',               // 12
+    'side2spin_st00p_vidthumb',    // 13
+    'slvmac',                      // 14
+    'slvmacpt2_framesamp',         // 15
+    'sqwglyfc',                    // 16
+    'sway',                        // 17
+    'swayclose',                   // 18
+    'tapeface_stupid',             // 19
+    'tatsall3',                    // 20
+    'thksleev_short_1',            // 21
+    'thkslev_med',                 // 22
+    'thkslev_wide',                // 23
+    'turnspin_longer',             // 24
+    'wubberhed',                   // 25
   ];
 
   let dlg = null, io = null, opener = null;
@@ -52,13 +74,13 @@
       else v.pause();
     }), { root: scroll, rootMargin: '300px 0px' });
 
-    CLIPS.forEach((name, i) => {
+    CLIPS.forEach(name => {
       const box = document.createElement('div');
       box.className = 'st-clip';
       const v = vid();
       v.dataset.src = BASE + 'clips/' + name + '.mp4';
       const label = document.createElement('span');
-      label.textContent = (i + 1) + ' ' + name;
+      label.textContent = name;
       box.append(v, label);
       grid.append(box);
       io.observe(v);
