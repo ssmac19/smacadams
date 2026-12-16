@@ -17,31 +17,24 @@
   const ITEMS = [
     'lennon_stupid',
     'tapeface_stupid',
-    'turnspin_longer',             // live page: still thumb_(42)
-    'side2spin_st00p_vidthumb',    // live page: still sidewalk_bluface
+    'turnspin_longer',
+    'side2spin_st00p_vidthumb',
     'slvmac',
-    'thksleev_short_1',            // live page: still 11sleever
-    'hrtbeat',
-    'sway',
+    'thksleev_short_1',
+    ['sway', 'hrtbeat', 'swayclose'],
     'still:4album2',               // album covers
     'still:zouj1',
-    ['tatsall3'],                  // own row (live page: 3 tattoo stills in a row)
-    'runway1',                     // live page: still 20stylewalk
-    'runway_shades',
-    'purpuke2',                    // live page: still 15pukeface
-    'purpuke3',
-    ['bootswdafur', 'bouncehat', GLITCHWALK],
-    // ---- not on the live page: delete or move up ----
-    'bazz1',
-    'bazz3',
-    'fasterspin',
-    'redplaface3',
-    'slvmacpt2_framesamp',
+    'tatsall3',
     'sqwglyfc',
-    'swayclose',
-    'thkslev_med',
-    'thkslev_wide',
+    'runway1',
+    'runway_shades',
+    'purpuke2',
+    'purpuke3',
+    ['bootswdafur', GLITCHWALK, 'fasterspin'],
+    ['bazz1', 'bazz3', 'redplaface3'],
+    'bouncehat',
     'wubberhed',
+    // removed 2026-12-15 (still on busket): thkslev_wide, thkslev_med, slvmacpt2_framesamp
   ];
 
   let dlg = null, io = null, opener = null;
