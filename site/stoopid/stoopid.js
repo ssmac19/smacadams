@@ -1,41 +1,47 @@
 /* St00pid card. Any element with data-stoopid opens it.
    Everything is built on open and removed on close, so nothing keeps loading or playing after.
-   Clips: busket stoopid/clips/<name>.mp4 (720 sq). Trim the list below to drop clips. */
+   Clips: busket stoopid/clips/<name>.mp4 (720 sq), stills: stoopid/stills/<name>.jpg. Edit ITEMS below. */
 (() => {
   const BASE = 'https://media.smacadams.com/stoopid/';
   const REEL = BASE + 'stoopidreel4.mp4';          // 1080 sq, 13.5 MB
   const REEL_PHONE = BASE + 'stoopidreel4-540p.mp4'; // 540 sq, 5.2 MB; same breakpoint as stoopid.css
   const PHONE = '(max-width: 820px)';
   const FULL = 'https://vimeo.com/539842113';
-  // One clip per line, top to bottom = order on the page. Alt+Up/Down moves a line; // in front hides it.
-  // Number = contact sheet E:\archive_vids_QBC_stuff\st00pids\clips_contact.png
-  const CLIPS = [
-    'side2spin_st00p_vidthumb',    // 13
-    'turnspin_longer',             // 24
-    'slvmac',                      // 14
-    'thksleev_short_1',            // 21
-    'sway',                        // 17
-    'hrtbeat',                     // 6
-    'tatsall3',                    // 20
-    'runway1',                     // 11
-    'runway_shades',               // 12
-    'purpuke2',                    // 8
-    'purpuke3',                    // 9
-    'bootswdafur',                 // 3
-    'bouncehat',                   // 4
-    'fasterspin',                  // 5
-    // ---- not in Steve's layout screenshot (2026-12-15): delete or move up ----
-    'bazz1',                       // 1
-    'bazz3',                       // 2
-    'lennon_stupid',               // 7
-    'redplaface3',                 // 10
-    'slvmacpt2_framesamp',         // 15
-    'sqwglyfc',                    // 16
-    'swayclose',                   // 18
-    'tapeface_stupid',             // 19
-    'thkslev_med',                 // 22
-    'thkslev_wide',                // 23
-    'wubberhed',                   // 25
+  // Top to bottom = order on the page (same as the old smacadams.com/st00pid, Dec 2026).
+  // One item per line. Alt+Up/Down moves a line; // in front hides it.
+  //   'name'          loop from busket stoopid/clips/name.mp4 (contact sheet: E:\archive_vids_QBC_stuff\st00pids\clips_contact.png)
+  //   'still:name'    image from busket stoopid/stills/name.jpg
+  //   'https://...'   any other mp4
+  // Items pair up two per row. [ 'a', 'b', 'c' ] = its own row of three. An odd one out gets a row to itself.
+  const GLITCHWALK = 'https://media.smacadams.com/st00p_glitchwalkguts2.mp4';
+  const ITEMS = [
+    'lennon_stupid',
+    'tapeface_stupid',
+    'turnspin_longer',             // live page: still thumb_(42)
+    'side2spin_st00p_vidthumb',    // live page: still sidewalk_bluface
+    'slvmac',
+    'thksleev_short_1',            // live page: still 11sleever
+    'hrtbeat',
+    'sway',
+    'still:4album2',               // album covers
+    'still:zouj1',
+    ['tatsall3'],                  // own row (live page: 3 tattoo stills in a row)
+    'runway1',                     // live page: still 20stylewalk
+    'runway_shades',
+    'purpuke2',                    // live page: still 15pukeface
+    'purpuke3',
+    ['bootswdafur', 'bouncehat', GLITCHWALK],
+    // ---- not on the live page: delete or move up ----
+    'bazz1',
+    'bazz3',
+    'fasterspin',
+    'redplaface3',
+    'slvmacpt2_framesamp',
+    'sqwglyfc',
+    'swayclose',
+    'thkslev_med',
+    'thkslev_wide',
+    'wubberhed',
   ];
 
   let dlg = null, io = null, opener = null;
@@ -46,6 +52,26 @@
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     if (src) v.src = src;
     return v;
+  }
+
+  function tile(it) {
+    const box = document.createElement('div');
+    box.className = 'st-clip';
+    const label = document.createElement('span');
+    if (it.startsWith('still:')) {
+      const name = it.slice(6);
+      const img = document.createElement('img');
+      img.src = BASE + 'stills/' + name + '.jpg'; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      box.append(img); label.textContent = name;
+    } else {
+      const url = it.startsWith('http') ? it : BASE + 'clips/' + it + '.mp4';
+      const v = vid();
+      v.dataset.src = url;
+      box.append(v); io.observe(v);
+      label.textContent = it.startsWith('http') ? url.split('/').pop().replace('.mp4', '') : it;
+    }
+    box.append(label);
+    return box;
   }
 
   function open(from) {
@@ -75,16 +101,19 @@
       else v.pause();
     }), { root: scroll, rootMargin: '300px 0px' });
 
-    CLIPS.forEach(name => {
-      const box = document.createElement('div');
-      box.className = 'st-clip';
-      const v = vid();
-      v.dataset.src = BASE + 'clips/' + name + '.mp4';
-      const label = document.createElement('span');
-      label.textContent = name;
-      box.append(v, label);
-      grid.append(box);
-      io.observe(v);
+    // group into rows: singles pair up, an array is its own row
+    const rows = []; let pair = [];
+    ITEMS.forEach(it => {
+      if (Array.isArray(it)) { if (pair.length) rows.push(pair); pair = []; rows.push(it); }
+      else { pair.push(it); if (pair.length === 2) { rows.push(pair); pair = []; } }
+    });
+    if (pair.length) rows.push(pair);
+
+    rows.forEach(row => {
+      const r = document.createElement('div');
+      r.className = 'st-row st-row-' + row.length;
+      row.forEach(it => r.append(tile(it)));
+      grid.append(r);
     });
 
     dlg.querySelector('.st-close').onclick = close;

@@ -19,6 +19,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-15: St00pid card order = live smacadams.com/st00pid (loops in place of its stills; album covers 4album2/zouj1 kept as images; rows of 2, [..] = own row). Unplaced clips sit below a marker in ITEMS for Steve to cut.
 - 2026-12-15: St00pid hover graphic (Figma layers, staggered).
 - 2026-12-15: St00pid card (reel pinned, clips scroll), `site/.assetsignore` keeps `stoopid/*.txt` off the site.
 - 2026-12-14: WERK page laid out (thumbs only), 21 loops cut from Vimeo/busket/E:\rxr; CONTENT.md started; home doors renamed.

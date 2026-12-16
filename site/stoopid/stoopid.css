@@ -30,11 +30,13 @@
   overflow-y: auto; overscroll-behavior: contain;
   padding: var(--st-pad) var(--st-pad) var(--st-pad) 0;
 }
-.st-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--st-clip-min), 1fr)); gap: var(--st-gap);
-}
+.st-grid { display: grid; gap: var(--st-gap); }
+.st-row { display: grid; gap: var(--st-gap); }
+.st-row-2 { grid-template-columns: repeat(2, 1fr); }
+.st-row-3 { grid-template-columns: repeat(3, 1fr); }
+.st-row-1 { grid-template-columns: repeat(2, 1fr); }      /* odd one out: half width, left */
 .st-clip { position: relative; aspect-ratio: 1 / 1; background: var(--hold); overflow: hidden; }
-.st-clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.st-clip video, .st-clip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .st-clip span {               /* clip names: there while Steve picks which to keep */
   position: absolute; left: 0.4rem; bottom: 0.4rem;
   font-size: 0.75rem; font-weight: var(--word-weight); text-shadow: 0 1px 3px var(--black);
@@ -55,7 +57,6 @@ html.st-lock { overflow: hidden; }
   .st-reel video { width: min(100vw, var(--st-reel-phone)); }
   .st-title, .st-link { display: none; }
   .st-scroll { padding: var(--st-gap); }
-  .st-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ---------- hover graphic on the Werk tile (hover.svg, injected by stoopid.js) ----------
