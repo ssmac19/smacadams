@@ -9,7 +9,7 @@
 ## In progress
 - Rebuilding smacadams.com as this site. Home = lapface (red) + doors **WERK** (hover "stuff i made") / **LAB** ("stuff i'm making") / Writing Robot / Web Experiments.
 - **WERK** page `site/werk/` (/work/ 301s there via `site/_redirects`): 01 Featured (labelled rows, top row biggest), 02 Collections, 03 Archive (small squares). Mostly plain loops in `site/werk/media/`; Krang, Cold Brew, Rebelle open cards. Each piece's card/content = its own chat; see CONTENT.md.
-- St00pid chat (2026-12-15): **card built + deployed to workers.dev**, waiting on Steve to look and pick which clips go. Code `site/stoopid/stoopid.js` + `.css` (own dialog, not basiccard; tokens `--st-*` in werk's design block). Werk tile "St00pid reel" is the button. Reel = busket `stoopid/stoopidreel4.mp4` (desktop) / `stoopidreel4-540p.mp4` (phones); 25 clips `stoopid/clips/<name>.mp4`, numbered labels on for picking (remove the `<span>` labels after). Contact sheet `E:\archive_vids_QBC_stuff\st00pids\clips_contact.png`. Still to do: hover graphic from Steve's layered file (`st00pHover.svg` is flattened); copy is Steve's (only title + "full piece (2:52) on Vimeo" link now).
+- St00pid chat (2026-12-15): **card built + deployed to workers.dev**, waiting on Steve to look and pick which clips go. Code `site/stoopid/stoopid.js` + `.css` (own dialog, not basiccard; tokens `--st-*` in werk's design block). Werk tile "St00pid reel" is the button. Reel = busket `stoopid/stoopidreel4.mp4` (desktop) / `stoopidreel4-540p.mp4` (phones); 25 clips `stoopid/clips/<name>.mp4`, numbered labels on for picking (remove the `<span>` labels after). Contact sheet `E:\archive_vids_QBC_stuff\st00pids\clips_contact.png`. Hover graphic done 2026-12-15: `site/stoopid/hover.svg`, grouped by Steve's Figma layers (file "sslect", frame st00pHover, node 1629:2440; Figma connector works), injected over the tile, layers land staggered (timing vars `--st-hov-*`). Copy is Steve's (only title + "full piece (2:52) on Vimeo" link now).
 - Needs from Steve: Therman Merman clip (not found); name for the shatSideStack piece.
 
 ## Waiting on Steve
@@ -19,6 +19,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-15: St00pid hover graphic (Figma layers, staggered).
 - 2026-12-15: St00pid card (reel pinned, clips scroll), `site/.assetsignore` keeps `stoopid/*.txt` off the site.
 - 2026-12-14: WERK page laid out (thumbs only), 21 loops cut from Vimeo/busket/E:\rxr; CONTENT.md started; home doors renamed.
 - 2026-12-14: GitHub repo `ssmac19/smacadams` (new; the old archive is `smacadamsWebstudio`, formerly named smacadams). Ctrl+Shift+B = commit + push. Steve added the workers.dev domain to Vimeo embed privacy.

@@ -83,6 +83,12 @@
     if (opener) opener.focus({ preventScroll: true });
   }
 
+  // hover graphic: inline so stoopid.css can move its layers (an <img> can't be styled from outside)
+  const tiles = document.querySelectorAll('[data-stoopid]');
+  if (tiles.length) fetch('/stoopid/hover.svg').then(r => r.ok ? r.text() : '').then(svg => {
+    if (svg) tiles.forEach(t => t.insertAdjacentHTML('beforeend', svg));
+  }).catch(() => {});
+
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-stoopid]');
     if (t) { e.preventDefault(); open(t); }

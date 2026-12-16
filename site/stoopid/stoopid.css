@@ -57,3 +57,50 @@ html.st-lock { overflow: hidden; }
   .st-scroll { padding: var(--st-gap); }
   .st-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- hover graphic on the Werk tile (hover.svg, injected by stoopid.js) ----------
+   Steve's Figma layers come in one after another: big black set, top STOOPID, bottom STOOPID, small middle set.
+   Speed: --st-hov-dur (each part) and --st-hov-step (gap between parts), in werk's design block. */
+.st-hov {
+  position: absolute; top: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 1 / 1;
+  transform: translateX(-50%); pointer-events: none; overflow: hidden;
+}
+.st-hov .h-big { fill: var(--black); }
+.st-hov .h-top, .st-hov .h-bot, .st-hov .h-mid { fill: var(--white); }
+
+.st-hov > g, .st-hov .h-dots path {
+  opacity: 0; transform-box: fill-box; transform-origin: center;
+  transition: opacity var(--st-hov-out), transform var(--st-hov-out);
+}
+.st-hov .h-big { transform: scale(1.12); }
+.st-hov .h-top { transform: translateY(-45%); }
+.st-hov .h-bot { transform: translateY(45%); }
+.st-hov .h-mid { transform: scale(0.55); }
+.st-hov .h-dots path { transform: scale(0); }
+
+.st-open:is(:hover, :focus-visible) .st-hov > g,
+.st-open:is(:hover, :focus-visible) .st-hov .h-dots path {
+  opacity: 1; transform: none;
+  transition: opacity var(--st-hov-dur) ease-out, transform var(--st-hov-dur) cubic-bezier(.3, 1.5, .5, 1);
+}
+.st-open:is(:hover, :focus-visible) .h-big { transition-delay: 0s; }
+.st-open:is(:hover, :focus-visible) .h-top { transition-delay: var(--st-hov-step); }
+.st-open:is(:hover, :focus-visible) .h-bot { transition-delay: calc(var(--st-hov-step) * 2); }
+.st-open:is(:hover, :focus-visible) .h-mid { transition-delay: calc(var(--st-hov-step) * 3); }
+/* dots tick on one by one: big dots with the black set, small ones after the middle set lands */
+.st-open:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(1) { transition-delay: calc(var(--st-hov-step) * 0.5); }
+.st-open:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(2) { transition-delay: calc(var(--st-hov-step) * 0.8); }
+.st-open:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(3) { transition-delay: calc(var(--st-hov-step) * 1.1); }
+.st-open:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(4) { transition-delay: calc(var(--st-hov-step) * 1.4); }
+.st-open:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(5) { transition-delay: calc(var(--st-hov-step) * 1.7); }
+.st-open:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(6) { transition-delay: calc(var(--st-hov-step) * 2); }
+.st-open:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(1) { transition-delay: calc(var(--st-hov-step) * 4); }
+.st-open:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(2) { transition-delay: calc(var(--st-hov-step) * 4.3); }
+.st-open:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(3) { transition-delay: calc(var(--st-hov-step) * 4.6); }
+.st-open:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(4) { transition-delay: calc(var(--st-hov-step) * 4.9); }
+.st-open:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(5) { transition-delay: calc(var(--st-hov-step) * 5.2); }
+.st-open:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(6) { transition-delay: calc(var(--st-hov-step) * 5.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-hov > g, .st-hov .h-dots path { transform: none; }
+}
