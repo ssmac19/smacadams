@@ -10,30 +10,31 @@
   // One clip per line, top to bottom = order on the page. Alt+Up/Down moves a line; // in front hides it.
   // Number = contact sheet E:\archive_vids_QBC_stuff\st00pids\clips_contact.png
   const CLIPS = [
-    'bazz1',                       // 1
-    'bazz3',                       // 2
+    'side2spin_st00p_vidthumb',    // 13
+    'turnspin_longer',             // 24
+    'slvmac',                      // 14
+    'thksleev_short_1',            // 21
+    'sway',                        // 17
+    'hrtbeat',                     // 6
+    'tatsall3',                    // 20
+    'runway1',                     // 11
+    'runway_shades',               // 12
+    'purpuke2',                    // 8
+    'purpuke3',                    // 9
     'bootswdafur',                 // 3
     'bouncehat',                   // 4
     'fasterspin',                  // 5
-    'hrtbeat',                     // 6
+    // ---- not in Steve's layout screenshot (2026-12-15): delete or move up ----
+    'bazz1',                       // 1
+    'bazz3',                       // 2
     'lennon_stupid',               // 7
-    'purpuke2',                    // 8
-    'purpuke3',                    // 9
     'redplaface3',                 // 10
-    'runway1',                     // 11
-    'runway_shades',               // 12
-    'side2spin_st00p_vidthumb',    // 13
-    'slvmac',                      // 14
     'slvmacpt2_framesamp',         // 15
     'sqwglyfc',                    // 16
-    'sway',                        // 17
     'swayclose',                   // 18
     'tapeface_stupid',             // 19
-    'tatsall3',                    // 20
-    'thksleev_short_1',            // 21
     'thkslev_med',                 // 22
     'thkslev_wide',                // 23
-    'turnspin_longer',             // 24
     'wubberhed',                   // 25
   ];
 
