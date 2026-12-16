@@ -1,0 +1,2 @@
+# not served (wrangler skips these)
+stoopid/*.txt

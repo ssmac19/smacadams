@@ -26,8 +26,15 @@
   --gap: 2rem;                 /* space between tiles in a row */
   --row-gap: 3.5rem;           /* space between rows */
   --mason-gap: 2.5rem;         /* archive: space between clips */
+  /* St00pid card (site/stoopid/stoopid.css) */
+  --st-pad: 2rem;              /* space round the reel and the clip column */
+  --st-gap: 0.75rem;           /* between clips */
+  --st-clip-min: 200px;        /* smallest clip width on desktop: more room = more columns */
+  --st-reel: min(calc(100dvh - 10rem), 44vw);   /* reel size, desktop */
+  --st-reel-phone: 45dvh;      /* reel size on phones, pinned at the top */
 }
 </style>
+<link rel="stylesheet" href="/stoopid/stoopid.css">
 <style>
 @font-face { font-family: "NunitoSite"; src: url("/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
 
@@ -154,7 +161,8 @@ body {
   <div class="row">
     <div class="tile r16x9">
       <!-- vimeo 1053479613 st00py16x9reel -->
-      <div class="loop"><video data-loop src="media/stoopid-reel.mp4" muted loop playsinline preload="none"></video></div>
+      <!-- opens the St00pid card: site/stoopid/stoopid.js (reel + clips from busket stoopid/) -->
+      <button class="loop st-open" type="button" data-stoopid aria-label="Open St00pid"><video data-loop src="media/stoopid-reel.mp4" muted loop playsinline preload="none"></video></button>
       <h3>St00pid reel</h3>
     </div>
     <div class="tile r16x9">
@@ -252,5 +260,6 @@ document.querySelectorAll('video[data-loop]').forEach(v => io.observe(v));
 <script src="https://media.smacadams.com/thumbs/coldbrew/thumb.js?v=3"></script>
 <script src="https://media.smacadams.com/thumbs/krang/thumb.js?v=1"></script>
 <script src="https://media.smacadams.com/basiccard/basiccard.js" defer></script>
+<script src="/stoopid/stoopid.js" defer></script>
 </body>
 </html>

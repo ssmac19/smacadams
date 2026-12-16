@@ -1,0 +1,59 @@
+/* St00pid card: reel stays put, clips scroll. Desktop = reel left / clips right; phone = reel top / clips under.
+   Sizes and colours come from the vars in the page's gl-design-system-variables block (--st-*). */
+
+.st-open {                       /* the Werk tile itself is the button */
+  display: block; width: 100%; padding: 0; border: 0; font: inherit; color: inherit; cursor: pointer;
+}
+.st-open:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+.st-card {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: var(--black); color: var(--white); font-family: var(--font-round);
+  overflow: hidden;
+}
+.st-card::backdrop { background: var(--black); }
+.st-card[open] { display: grid; grid-template-columns: auto 1fr; }
+
+.st-reel {
+  display: grid; align-content: center; gap: 0.75rem;
+  padding: var(--st-pad);
+}
+.st-reel video {
+  display: block; width: var(--st-reel); aspect-ratio: 1 / 1; object-fit: cover; background: var(--hold);
+}
+.st-title { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: var(--word-weight); line-height: 1; }
+.st-link { color: var(--dim); font-size: 0.9rem; }
+.st-link:hover { color: var(--white); }
+
+.st-scroll {
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--st-pad) var(--st-pad) var(--st-pad) 0;
+}
+.st-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--st-clip-min), 1fr)); gap: var(--st-gap);
+}
+.st-clip { position: relative; aspect-ratio: 1 / 1; background: var(--hold); overflow: hidden; }
+.st-clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.st-clip span {               /* clip names: there while Steve picks which to keep */
+  position: absolute; left: 0.4rem; bottom: 0.4rem;
+  font-size: 0.75rem; font-weight: var(--word-weight); text-shadow: 0 1px 3px var(--black);
+}
+
+.st-close {
+  position: fixed; top: max(0.9rem, env(safe-area-inset-top)); right: 0.9rem; z-index: 1;
+  padding: 0.45rem 0.8rem; border: 0; border-radius: 999px;
+  background: var(--white); color: var(--black); font: inherit; font-weight: var(--word-weight); cursor: pointer;
+}
+.st-close:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+html.st-lock { overflow: hidden; }
+
+@media (max-width: 820px) {
+  .st-card[open] { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .st-reel { padding: 0; gap: 0; justify-items: center; }
+  .st-reel video { width: min(100vw, var(--st-reel-phone)); }
+  .st-title, .st-link { display: none; }
+  .st-scroll { padding: var(--st-gap); }
+  .st-grid { grid-template-columns: repeat(2, 1fr); }
+}
