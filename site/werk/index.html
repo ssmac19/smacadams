@@ -26,18 +26,20 @@
   --gap: 2rem;                 /* space between tiles in a row */
   --row-gap: 3.5rem;           /* space between rows */
   --mason-gap: 2.5rem;         /* archive: space between clips */
-  /* St00pid card (site/stoopid/stoopid.css) */
-  --st-pad: 2rem;              /* space round the reel and the clip column */
-  --st-gap: 0.75rem;           /* between clips */
-  --st-reel: min(calc(100dvh - 10rem), 44vw);   /* reel size, desktop */
-  --st-reel-phone: 45dvh;      /* reel size on phones, pinned at the top */
+  /* reel cards: St00pid, Box Dust (site/reelcard/reelcard.css) */
+  --rc-pad: 2rem;              /* space round the reel and the clip column */
+  --rc-gap: 0.75rem;           /* between clips */
+  --rc-reel: min(calc(100dvh - 10rem), 44vw);   /* reel size, desktop */
+  --rc-reel-wide: 44vw;        /* 16:9 reel width, desktop (Box Dust) */
+  --rc-reel-phone: 45dvh;      /* reel size on phones, pinned at the top */
   --st-marquee: 9s;            /* album covers: one loop of the logo strip */
-  --st-done-space: 4rem;       /* space above the close button at the bottom of the card */
+  --rc-done-space: 4rem;       /* space above the close button at the bottom of the card */
   --st-hov-dur: 180ms;         /* hover graphic: how long each layer takes to land */
   --st-hov-step: 70ms;         /* hover graphic: gap before the next layer starts */
   --st-hov-out: 120ms;         /* hover graphic: fade out when the mouse leaves */
 }
 </style>
+<link rel="stylesheet" href="/reelcard/reelcard.css">
 <link rel="stylesheet" href="/stoopid/stoopid.css">
 <style>
 @font-face { font-family: "NunitoSite"; src: url("/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
@@ -165,13 +167,14 @@ body {
   <div class="row">
     <div class="tile r16x9">
       <!-- vimeo 1053479613 st00py16x9reel -->
-      <!-- opens the St00pid card: site/stoopid/stoopid.js (reel + clips from busket stoopid/) -->
-      <button class="loop st-open" type="button" data-stoopid aria-label="Open St00pid"><video data-loop src="media/stoopid-reel.mp4" muted loop playsinline preload="none"></video></button>
+      <!-- opens the St00pid card: site/stoopid/stoopid.js (settings) + site/reelcard (card) -->
+      <button class="loop rc-open" type="button" data-reelcard="stoopid" data-stoopid aria-label="Open St00pid"><video data-loop src="media/stoopid-reel.mp4" muted loop playsinline preload="none"></video></button>
       <h3>St00pid reel</h3>
     </div>
     <div class="tile r16x9">
       <!-- vimeo 1136813131 card_boxdust_thumb_short; reel 1125755369; full piece 396827331 -->
-      <div class="loop"><video data-loop src="media/boxdust.mp4" muted loop playsinline preload="none"></video></div>
+      <!-- opens the Box Dust card: site/boxdust/boxdust.js (settings) + site/reelcard (card) -->
+      <button class="loop rc-open" type="button" data-reelcard="boxdust" aria-label="Open Box Dust &amp; Beyond"><video data-loop src="media/boxdust.mp4" muted loop playsinline preload="none"></video></button>
       <h3>Box Dust &amp; Beyond reel</h3>
     </div>
     <div class="tile r16x9">
@@ -264,6 +267,8 @@ document.querySelectorAll('video[data-loop]').forEach(v => io.observe(v));
 <script src="https://media.smacadams.com/thumbs/coldbrew/thumb.js?v=3"></script>
 <script src="https://media.smacadams.com/thumbs/krang/thumb.js?v=1"></script>
 <script src="https://media.smacadams.com/basiccard/basiccard.js" defer></script>
+<script src="/reelcard/reelcard.js" defer></script>
 <script src="/stoopid/stoopid.js" defer></script>
+<script src="/boxdust/boxdust.js" defer></script>
 </body>
 </html>
