@@ -19,6 +19,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-17: `site/stoopid/card-embed.html` (15 KB): St00pid card for a Webstudio Dialog's HTML Embed. Styles scoped to .st00p-card, close buttons send Escape (closes the dialog), font from workers.dev (CORS in `site/_headers`). Steve is setting up the Webstudio st00pid page with it + hover-embed.
 - 2026-12-17: hover-embed.html is now 5.7 KB (Webstudio HTML Embed max 50,000 chars): styles + a script that loads hover.svg from workers.dev; `site/_headers` lets other sites load it (CORS). Needs updating if the site moves off workers.dev.
 - 2026-12-17: `site/stoopid/hover-embed.html` = St00pid hover text only (transparent, no video), paste into any div with position: relative. Dots faster (`--st-dot-dur` 240ms).
 - 2026-12-17: Werk St00pid hover (stoopid.css): top/bottom STOOPID now bleed in (wipe down / up, `--st-hov-bleed`), dots push out from centre with a flicker in scrambled order (`--st-dot-dur`, per-dot `--dx` measured from hover.svg). Big black + small white sets still scale in. thumb.html shows the same; thumb-drip.html = all-wipe alternative.
@@ -35,4 +36,5 @@
 - 2026-12-14: GitHub repo `ssmac19/smacadams` (new; the old archive is `smacadamsWebstudio`, formerly named smacadams). Ctrl+Shift+B = commit + push. Steve added the workers.dev domain to Vimeo embed privacy.
 - 2026-12-14: git repo started; Work page; favicon set (S logo); lapface background full height.
 - 2026-12-14: background swapped to lapface-v5 (vimeo 1199005564, same edit as v4, face smaller); `--face-scale: 1.53` makes it match v4 size. Steve compared side by side and picked v5 scaled (fills the screen, hides the red seam at the clip edges). v4 file kept in site/media for going back.
+
 
