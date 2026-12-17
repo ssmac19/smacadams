@@ -21,6 +21,7 @@ const tokens = read('werk/index.html').match(/<style id="gl-design-system-variab
 const tokenLines = tokens.replace(/^[\s\S]*?:root \{/, '').replace(/\}\s*<\/style>[\s\S]*$/, '').trim()
   .split('\n').map(l => '  ' + l.trim()).join('\n');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const lightboxJs = read('reelcard/reelcard.js').match(/\/\* lightbox start[\s\S]*?\/\* lightbox end \*\//)[0];
 const rcCss = read('reelcard/reelcard.css').replace(/\.rc-open[^{]*\{[^}]*\}\n?/g, '');   // Werk tile button styles
 
 const page = (title, css, body) => `<!DOCTYPE html>
@@ -48,8 +49,8 @@ ${body}
 
 // card script: phones get the lighter reel; clips load + play only near the screen; ?names shows file names.
 // closeJs = what the close buttons do (none on card.html: they are links back to /werk/).
-const cardScript = (sel, closeJs) => `<script>
-document.querySelectorAll('${sel}:not([data-ready])').forEach(function (card) {
+const cardScript = (sel, closeJs, lb) => `<script>
+${lb ? lightboxJs + '\n' : ''}document.querySelectorAll('${sel}:not([data-ready])').forEach(function (card) {
   card.setAttribute('data-ready', '');
   var reel = card.querySelector('.rc-reel video');
   if (reel.dataset.phone && matchMedia('(max-width: 820px)').matches) reel.src = reel.dataset.phone;
@@ -60,7 +61,7 @@ document.querySelectorAll('${sel}:not([data-ready])').forEach(function (card) {
     if (m.tagName === 'IFRAME') { if (e.isIntersecting && !m.src) m.src = m.dataset.src; return; }
     if (e.isIntersecting) { if (!m.src) m.src = m.dataset.src; m.play().catch(function () {}); } else m.pause();
   }); }, { root: card.querySelector('.rc-scroll'), rootMargin: '300px 0px' });
-  card.querySelectorAll('.rc-clip video, .rc-clip iframe').forEach(function (m) { io.observe(m); });${closeJs}
+  card.querySelectorAll('.rc-clip video, .rc-clip iframe').forEach(function (m) { io.observe(m); });${lb ? '\n  lightbox(card);' : ''}${closeJs}
 });
 </script>`;
 
@@ -72,6 +73,11 @@ for (const [name, p] of Object.entries(PROJECTS)) {
   const projCss = read(`${name}/${name}.css`).split('/* ---------- hover graphic')[0];   // St00pid's hover is for the tile only
 
   const tile = it => {
+    if (!it) return '<div class="rc-clip rc-empty"></div>';
+    if (it.startsWith('still:') && cfg.lightbox) {
+      const n = it.slice(6);
+      return `<button class="rc-clip" type="button" data-big="${cfg.base}stills/${n}.jpg" aria-label="Show picture big"><img src="${cfg.base}${cfg.stillThumbs || 'stills/'}${n}.jpg" alt="" loading="lazy" decoding="async"><span>${esc(n)}</span></button>`;
+    }
     if (it.startsWith('still:')) {
       const n = it.slice(6), cover = (cfg.covers || []).includes(n);
       return `<div class="rc-clip${cover ? ` rc-cover rc-cover-${n}` : ''}"><img src="${cfg.base}stills/${n}.jpg" alt="" loading="lazy" decoding="async">` +
@@ -90,7 +96,7 @@ for (const [name, p] of Object.entries(PROJECTS)) {
     else { run.push(it); if (run.length === perRow) { rows.push(run); run = []; } }
   });
   if (run.length) rows.push(run);
-  const grid = rows.map(r => `    <div class="rc-row rc-row-${r.length === 1 && perRow === 1 ? 'full' : r.length}">\n      ${r.map(tile).join('\n      ')}\n    </div>`).join('\n');
+  const grid = rows.map(r => `    <div class="rc-row rc-row-${r.length === 1 && perRow === 1 ? 'full' : r.length}${cfg.lightbox && r.every(it => !it || it.startsWith('still:')) ? ' rc-stills' : ''}">\n      ${r.map(tile).join('\n      ')}\n    </div>`).join('\n');
   const links = (cfg.links || []).map(([t, h]) => `<a class="rc-link" href="${h}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
   const cardMarkup = (tag, cls, closeTop, closeBottom) => `<${tag} class="${cls} rc-card rc-${name}${cfg.wide ? ' rc-wide' : ''}" aria-label="${esc(cfg.title)}">
   ${closeTop}
@@ -112,7 +118,7 @@ ${grid}
   const pageCss = rcCss.replace(/\.rc-card\[open\]/g, '.rc-card') + '\n' + projCss + '\n.rc-close, .rc-done { text-decoration: none; }';
   write(`${name}/card.html`, page(cfg.title + ' · Steve MacAdams', pageCss,
     cardMarkup('main', 'rc-page', '<a class="rc-close" href="../werk/">close ✕</a>', '<a class="rc-done" href="../werk/">close</a>') +
-    '\n' + cardScript('.rc-page', '')));
+    '\n' + cardScript('.rc-page', '', cfg.lightbox)));
 
   // ---------- card-embed.html: for a Webstudio Dialog; no page-wide styles, everything hangs off .rc-embed ----------
   const embedCss = rcCss.replace(/\.rc-card::backdrop[^}]*\}\n?/, '').replace(/html\.rc-lock[^}]*\}\n?/, '')
@@ -138,7 +144,7 @@ ${cardScript('.rc-embed', `
     b.addEventListener('click', function () {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
-  });`)}
+  });`, cfg.lightbox)}
 `);
 
   // ---------- thumb.html: the Werk tile alone ----------

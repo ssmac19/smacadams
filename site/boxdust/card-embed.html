@@ -30,6 +30,9 @@
   --bd-scroll-a: #9a6fd0;      /* Box Dust card: scroll thumb, top (violet) */
   --bd-scroll-b: #f0724f;      /* Box Dust card: scroll thumb, middle (coral) */
   --bd-scroll-c: #e0409a;      /* Box Dust card: scroll thumb, bottom (magenta) */
+  --rc-stills-gap: 0.4rem;     /* reel cards: between the small stills in a row */
+  --rc-stills-pull: 0.35rem;   /* reel cards: how much closer a stills row sits under its clip */
+  --rc-lb-bg: rgb(0 0 0 / 0.92);   /* reel cards: behind a still shown big */
   --rc-done-space: 4rem;       /* space above the close button at the bottom of the card */
   --st-hov-dur: 180ms;         /* hover graphic: how long each layer takes to land */
   --st-hov-step: 70ms;         /* hover graphic: gap before the next layer starts */
@@ -90,6 +93,32 @@
   font-size: 0.75rem; font-weight: var(--word-weight); text-shadow: 0 1px 3px var(--black);
 }
 .rc-names .rc-clip span { display: block; }
+
+/* empty cell: keeps a short row of stills lined up on the left */
+.rc-clip.rc-empty { background: none; }
+
+/* stills that open big (lightbox: true): small 3:2 thumbs, the row sits close under its clip */
+button.rc-clip { display: block; width: 100%; padding: 0; border: 0; font: inherit; color: inherit; cursor: zoom-in; }
+button.rc-clip:focus-visible { outline: 3px solid var(--white); outline-offset: -3px; }
+.rc-row.rc-stills { gap: var(--rc-stills-gap, 0.4rem); margin-top: calc(var(--rc-stills-pull, 0.35rem) * -1); }
+.rc-stills .rc-clip, .rc-wide .rc-stills .rc-clip { aspect-ratio: 3 / 2; }
+.rc-stills .rc-clip img { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.rc-stills button.rc-clip:hover img { transform: scale(1.05); }
+
+.rc-lb {
+  position: fixed; inset: 0; z-index: 3;
+  display: grid; place-items: center; padding: var(--rc-pad);
+  background: var(--rc-lb-bg, rgb(0 0 0 / 0.92)); cursor: zoom-out;
+}
+.rc-lb[hidden] { display: none; }
+.rc-lb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.rc-lb-x {
+  position: absolute; top: max(0.9rem, env(safe-area-inset-top)); right: 0.9rem;
+  padding: 0.45rem 0.8rem; border: 0; border-radius: 999px;
+  background: var(--white); color: var(--black); font: inherit; font-weight: var(--word-weight); cursor: pointer;
+}
+.rc-lb-x:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .rc-stills .rc-clip img { transition: none; } }
 
 /* close button under everything */
 .rc-done {
@@ -154,17 +183,42 @@
     <div class="rc-row rc-row-full">
       <div class="rc-clip"><video data-src="https://media.smacadams.com/boxdust/clips/green_double.mp4" muted loop playsinline preload="none"></video><span>green_double</span></div>
     </div>
+    <div class="rc-row rc-row-3 rc-stills">
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/gren1.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/gren1.jpg" alt="" loading="lazy" decoding="async"><span>gren1</span></button>
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/gren2.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/gren2.jpg" alt="" loading="lazy" decoding="async"><span>gren2</span></button>
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/gren3.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/gren3.jpg" alt="" loading="lazy" decoding="async"><span>gren3</span></button>
+    </div>
     <div class="rc-row rc-row-full">
       <div class="rc-clip"><video data-src="https://media.smacadams.com/boxdust/clips/greyface_revpre.mp4" muted loop playsinline preload="none"></video><span>greyface_revpre</span></div>
+    </div>
+    <div class="rc-row rc-row-3 rc-stills">
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/boxgrey0.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/boxgrey0.jpg" alt="" loading="lazy" decoding="async"><span>boxgrey0</span></button>
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/boxgrey1.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/boxgrey1.jpg" alt="" loading="lazy" decoding="async"><span>boxgrey1</span></button>
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/boxgrey2.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/boxgrey2.jpg" alt="" loading="lazy" decoding="async"><span>boxgrey2</span></button>
     </div>
     <div class="rc-row rc-row-full">
       <div class="rc-clip"><video data-src="https://media.smacadams.com/boxdust/clips/haripre.mp4" muted loop playsinline preload="none"></video><span>haripre</span></div>
     </div>
+    <div class="rc-row rc-row-3 rc-stills">
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/hair1.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/hair1.jpg" alt="" loading="lazy" decoding="async"><span>hair1</span></button>
+      <div class="rc-clip rc-empty"></div>
+      <div class="rc-clip rc-empty"></div>
+    </div>
     <div class="rc-row rc-row-full">
       <div class="rc-clip"><video data-src="https://media.smacadams.com/boxdust/clips/popsboxdust_1.mp4" muted loop playsinline preload="none"></video><span>popsboxdust_1</span></div>
     </div>
+    <div class="rc-row rc-row-3 rc-stills">
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/pops0.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/pops0.jpg" alt="" loading="lazy" decoding="async"><span>pops0</span></button>
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/pops1.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/pops1.jpg" alt="" loading="lazy" decoding="async"><span>pops1</span></button>
+      <div class="rc-clip rc-empty"></div>
+    </div>
     <div class="rc-row rc-row-full">
       <div class="rc-clip"><video data-src="https://media.smacadams.com/boxdust/clips/goopfacepre.mp4" muted loop playsinline preload="none"></video><span>goopfacepre</span></div>
+    </div>
+    <div class="rc-row rc-row-3 rc-stills">
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/goo1.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/goo1.jpg" alt="" loading="lazy" decoding="async"><span>goo1</span></button>
+      <div class="rc-clip rc-empty"></div>
+      <div class="rc-clip rc-empty"></div>
     </div>
     <div class="rc-row rc-row-full">
       <div class="rc-clip"><video data-src="https://media.smacadams.com/boxdust/clips/sftface.mp4" muted loop playsinline preload="none"></video><span>sftface</span></div>
@@ -178,8 +232,18 @@
     <div class="rc-row rc-row-full">
       <div class="rc-clip"><video data-src="https://media.smacadams.com/boxdust/clips/rnbwrd.mp4" muted loop playsinline preload="none"></video><span>rnbwrd</span></div>
     </div>
+    <div class="rc-row rc-row-3 rc-stills">
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/minecraft1.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/minecraft1.jpg" alt="" loading="lazy" decoding="async"><span>minecraft1</span></button>
+      <div class="rc-clip rc-empty"></div>
+      <div class="rc-clip rc-empty"></div>
+    </div>
     <div class="rc-row rc-row-full">
       <div class="rc-clip"><video data-src="https://media.smacadams.com/boxdust/clips/lugzandtwo.mp4" muted loop playsinline preload="none"></video><span>lugzandtwo</span></div>
+    </div>
+    <div class="rc-row rc-row-3 rc-stills">
+      <button class="rc-clip" type="button" data-big="https://media.smacadams.com/boxdust/stills/lugz1.jpg" aria-label="Show picture big"><img src="https://media.smacadams.com/boxdust/stills/sm/lugz1.jpg" alt="" loading="lazy" decoding="async"><span>lugz1</span></button>
+      <div class="rc-clip rc-empty"></div>
+      <div class="rc-clip rc-empty"></div>
     </div>
     <div class="rc-row rc-row-3">
       <div class="rc-clip"><video data-src="https://media.smacadams.com/boxdust/clips/renbropre.mp4" muted loop playsinline preload="none"></video><span>renbropre</span></div>
@@ -192,6 +256,34 @@
   </div>
 </div>
 <script>
+/* lightbox start: tools/reelcard-html.mjs copies this function into the standalone pages, so keep it plain ES5 */
+  function lightbox(card) {
+    var lb = document.createElement('div'), list = [], at = 0, from = null;
+    lb.className = 'rc-lb'; lb.hidden = true;
+    lb.innerHTML = '<img alt=""><button class="rc-lb-x" type="button" aria-label="Close picture">✕</button>';
+    card.append(lb);
+    var img = lb.querySelector('img');
+    function show(i) { at = (i + list.length) % list.length; img.src = list[at].dataset.big; }
+    function hide() { lb.hidden = true; img.removeAttribute('src'); if (from) from.focus({ preventScroll: true }); }
+    card.addEventListener('click', function (e) {
+      if (!lb.hidden) { hide(); return; }                     // any click on the big picture closes it
+      var c = e.target.closest('.rc-clip[data-big]');
+      if (!c) return;
+      list = [].slice.call(card.querySelectorAll('.rc-clip[data-big]'));
+      from = c; show(list.indexOf(c)); lb.hidden = false; lb.querySelector('button').focus();
+    });
+    // capture on window, before the card's own Esc (dialog cancel, or the Webstudio dialog's listener)
+    window.addEventListener('keydown', function key(e) {
+      if (!card.isConnected) { window.removeEventListener('keydown', key, true); return; }
+      if (lb.hidden) return;
+      if (e.key === 'Escape') hide();
+      else if (e.key === 'ArrowRight') show(at + 1);
+      else if (e.key === 'ArrowLeft') show(at - 1);
+      else return;
+      e.preventDefault(); e.stopImmediatePropagation();
+    }, true);
+  }
+  /* lightbox end */
 document.querySelectorAll('.rc-embed:not([data-ready])').forEach(function (card) {
   card.setAttribute('data-ready', '');
   var reel = card.querySelector('.rc-reel video');
@@ -204,6 +296,7 @@ document.querySelectorAll('.rc-embed:not([data-ready])').forEach(function (card)
     if (e.isIntersecting) { if (!m.src) m.src = m.dataset.src; m.play().catch(function () {}); } else m.pause();
   }); }, { root: card.querySelector('.rc-scroll'), rootMargin: '300px 0px' });
   card.querySelectorAll('.rc-clip video, .rc-clip iframe').forEach(function (m) { io.observe(m); });
+  lightbox(card);
   card.querySelectorAll('.rc-close, .rc-done').forEach(function (b) {
     b.addEventListener('click', function () {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

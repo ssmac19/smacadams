@@ -30,6 +30,9 @@
   --bd-scroll-a: #9a6fd0;      /* Box Dust card: scroll thumb, top (violet) */
   --bd-scroll-b: #f0724f;      /* Box Dust card: scroll thumb, middle (coral) */
   --bd-scroll-c: #e0409a;      /* Box Dust card: scroll thumb, bottom (magenta) */
+  --rc-stills-gap: 0.4rem;     /* reel cards: between the small stills in a row */
+  --rc-stills-pull: 0.35rem;   /* reel cards: how much closer a stills row sits under its clip */
+  --rc-lb-bg: rgb(0 0 0 / 0.92);   /* reel cards: behind a still shown big */
   --rc-done-space: 4rem;       /* space above the close button at the bottom of the card */
   --st-hov-dur: 180ms;         /* hover graphic: how long each layer takes to land */
   --st-hov-step: 70ms;         /* hover graphic: gap before the next layer starts */
@@ -90,6 +93,32 @@
   font-size: 0.75rem; font-weight: var(--word-weight); text-shadow: 0 1px 3px var(--black);
 }
 .rc-names .rc-clip span { display: block; }
+
+/* empty cell: keeps a short row of stills lined up on the left */
+.rc-clip.rc-empty { background: none; }
+
+/* stills that open big (lightbox: true): small 3:2 thumbs, the row sits close under its clip */
+button.rc-clip { display: block; width: 100%; padding: 0; border: 0; font: inherit; color: inherit; cursor: zoom-in; }
+button.rc-clip:focus-visible { outline: 3px solid var(--white); outline-offset: -3px; }
+.rc-row.rc-stills { gap: var(--rc-stills-gap, 0.4rem); margin-top: calc(var(--rc-stills-pull, 0.35rem) * -1); }
+.rc-stills .rc-clip, .rc-wide .rc-stills .rc-clip { aspect-ratio: 3 / 2; }
+.rc-stills .rc-clip img { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.rc-stills button.rc-clip:hover img { transform: scale(1.05); }
+
+.rc-lb {
+  position: fixed; inset: 0; z-index: 3;
+  display: grid; place-items: center; padding: var(--rc-pad);
+  background: var(--rc-lb-bg, rgb(0 0 0 / 0.92)); cursor: zoom-out;
+}
+.rc-lb[hidden] { display: none; }
+.rc-lb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.rc-lb-x {
+  position: absolute; top: max(0.9rem, env(safe-area-inset-top)); right: 0.9rem;
+  padding: 0.45rem 0.8rem; border: 0; border-radius: 999px;
+  background: var(--white); color: var(--black); font: inherit; font-weight: var(--word-weight); cursor: pointer;
+}
+.rc-lb-x:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .rc-stills .rc-clip img { transition: none; } }
 
 /* close button under everything */
 .rc-done {
