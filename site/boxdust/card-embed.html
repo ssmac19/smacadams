@@ -280,7 +280,7 @@ button.rc-clip:focus-visible { outline: 3px solid var(--white); outline-offset: 
   function lightbox(card) {
     var lb = document.createElement('div'), list = [], at = 0, from = null;
     lb.className = 'rc-lb'; lb.hidden = true;
-    lb.innerHTML = '<img alt=""><button class="rc-lb-x" type="button" aria-label="Close picture">✕</button>';
+    lb.innerHTML = '<img alt=""><button class="rc-lb-x" type="button" aria-label="Close picture">\u2715</button>';
     card.append(lb);
     var img = lb.querySelector('img');
     function show(i) { at = (i + list.length) % list.length; img.src = list[at].dataset.big; }

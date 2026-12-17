@@ -92,7 +92,7 @@
     dlg.className = 'rc-card rc-' + name + (cfg.wide ? ' rc-wide' : '') + (NAMES ? ' rc-names' : '');
     dlg.setAttribute('aria-label', cfg.title);
     dlg.innerHTML =
-      '<button class="rc-close" type="button" aria-label="Close">close ✕</button>' +
+      '<button class="rc-close" type="button" aria-label="Close">close \u2715</button>' +
       '<div class="rc-reel"><h2 class="rc-title"></h2><div class="rc-links"></div></div>' +
       '<div class="rc-scroll"><div class="rc-grid"></div><div class="rc-links rc-foot"></div>' +
       '<button class="rc-done" type="button">close</button></div>';
@@ -139,7 +139,7 @@
   function lightbox(card) {
     var lb = document.createElement('div'), list = [], at = 0, from = null;
     lb.className = 'rc-lb'; lb.hidden = true;
-    lb.innerHTML = '<img alt=""><button class="rc-lb-x" type="button" aria-label="Close picture">✕</button>';
+    lb.innerHTML = '<img alt=""><button class="rc-lb-x" type="button" aria-label="Close picture">\u2715</button>';
     card.append(lb);
     var img = lb.querySelector('img');
     function show(i) { at = (i + list.length) % list.length; img.src = list[at].dataset.big; }
