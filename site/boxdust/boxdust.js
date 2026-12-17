@@ -11,8 +11,8 @@
   window.ReelCards.boxdust = {
     title: 'Box Dust & Beyond',
     base: 'https://media.smacadams.com/boxdust/',
-    reel: 'boxreel2.mp4',                // vimeo 1053479504, 1280x720, 14 s, 6.2 MB
-    reelPhone: 'boxreel2-360p.mp4',      // 640x360, 3.4 MB
+    reel: 'boxreel3.mp4',                // vimeo 1136237951 'boxreel r2adgr3nCopy01' (with the green part), 1920x1080, 12 s, 8.8 MB, stream copied
+    reelPhone: 'boxreel3-540p.mp4',      // 960x540, 3.6 MB. Old reel (boxreel2*.mp4) still on busket
     wide: true,
     perRow: 1,
     lightbox: true,
@@ -23,24 +23,28 @@
     ],
     items: [
       'green_double',
-      ['still:gren1', 'still:gren2', 'still:gren3'],
+      ['still:grn1', 'still:grn2', 'still:gren2'],
       'greyface_revpre',
-      ['still:boxgrey0', 'still:boxgrey1', 'still:boxgrey2'],
+      ['still:grey1', 'still:grey2', 'still:grey3'],
       'haripre',
-      ['still:hair1', '', ''],
+      ['still:hair2', 'still:hair3', ''],
       'popsboxdust_1',
-      ['still:pops0', 'still:pops1', ''],
+      ['still:pop1', 'still:pop2', ''],
       'goopfacepre',
-      ['still:goo1', '', ''],                 // whitegreygoo
+      ['still:goo2', 'still:goo3', ''],
       'sftface',
+      ['still:sft1', 'still:sft2', 'still:sft3'],
       'bvface',
-      'gltchrdbl_v2',                         // no glitch still yet
+      ['still:bv1', 'still:bv2', 'still:bv3'],
+      'gltchrdbl_v2',
+      ['still:glt1', 'still:glt2', 'still:glt3'],
       'rnbwrd',
-      ['still:minecraft1', '', ''],
+      ['still:rnb1', 'still:rnb2', 'still:minecraft1'],
       'lugzandtwo',
-      ['still:lugz1', '', ''],
+      ['still:lugz2', 'still:lugz3', ''],
       // "might not use or make small"
       ['renbropre', 'munypre', 'bklfec'],
+      ['still:ren1', 'still:ren2', 'still:bkl1'],
     ],
   };
 })();
