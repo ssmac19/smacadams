@@ -1,4 +1,4 @@
-﻿# NOW (read first, update before you finish)
+# NOW (read first, update before you finish)
 
 ## How chats are split (Steve, 2026-12-14)
 - `CONTENT.md` exists (2026-12-14): every Werk tile, its source (vimeo id / file) and status. Steve may still move things around ("subject to change").
@@ -19,12 +19,13 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-17: Generator now `tools/reelcard-html.mjs` (St00pid + Box Dust): card.html, card-embed.html, thumb.html per project (+ St00pid thumb-drip, hover-embed). Scroll bar moved into reelcard.css, colours per card (`--st-scroll-*`, `--bd-scroll-*`; reelcard.js adds class rc-<name>); new `site/boxdust/boxdust.css`. Empty `site/boxdustbeyond` removed. Note for other chats: `E:\webExperiments\NOTE-from-smacadams.md` + shared web.md.
 - 2026-12-17: `site/stoopid/card-embed.html` (15 KB): St00pid card for a Webstudio Dialog's HTML Embed. Styles scoped to .st00p-card, close buttons send Escape (closes the dialog), font from workers.dev (CORS in `site/_headers`). Steve is setting up the Webstudio st00pid page with it + hover-embed.
 - 2026-12-17: hover-embed.html is now 5.7 KB (Webstudio HTML Embed max 50,000 chars): styles + a script that loads hover.svg from workers.dev; `site/_headers` lets other sites load it (CORS). Needs updating if the site moves off workers.dev.
 - 2026-12-17: `site/stoopid/hover-embed.html` = St00pid hover text only (transparent, no video), paste into any div with position: relative. Dots faster (`--st-dot-dur` 240ms).
 - 2026-12-17: Werk St00pid hover (stoopid.css): top/bottom STOOPID now bleed in (wipe down / up, `--st-hov-bleed`), dots push out from centre with a flicker in scrambled order (`--st-dot-dur`, per-dot `--dx` measured from hover.svg). Big black + small white sets still scale in. thumb.html shows the same; thumb-drip.html = all-wipe alternative.
 - 2026-12-17: `site/stoopid/thumb-drip.html`: alternate hover (`hover-drip.css`, tokens `--st-drip-*`): wipes, top STOOPID drips top-down, bottom grows up, black + white middle sets open from centre. Steve to pick between it and the Werk hover. Also fixed: hover layer delays were overridden (all 4 landed at once) in stoopid.css too; now staggered on Werk.
-- 2026-12-17: Standalone St00pid pages: `site/stoopid/card.html` (card as plain HTML) + `thumb.html` (tile + hover, links to card.html). Styles inlined, work from file://. Generated from stoopid.js + css by `node tools/stoopid-html.mjs`: rerun after editing those. (Pale clips are the real colours, not a screenshot problem.)
+- 2026-12-17: Standalone St00pid pages: `site/stoopid/card.html` (card as plain HTML) + `thumb.html` (tile + hover, links to card.html). Styles inlined, work from file://. Generated from stoopid.js + css by `node tools/reelcard-html.mjs`: rerun after editing those. (Pale clips are the real colours, not a screenshot problem.)
 - 2026-12-17: Paths in `site/werk/index.html`, home door and `stoopid.js` hover fetch made relative (were `/stoopid/...`), so VS Code Live Preview (serves from repo root, page at `/site/werk/`) shows the St00pid hover + card. Keep new paths relative.
 - 2026-12-17: Checked: live workers.dev /werk/ + St00pid/reelcard/boxdust files match `site/` byte for byte; git = origin. Reel + 25 clips also local in `E:\archive_vids_QBC_stuff\st00pids\` (clips_web). Nothing was edited outside this repo.
 - 2026-12-15: **Reel card shared** (`site/reelcard/reelcard.{js,css}`): St00pid + Box Dust are settings files (`site/stoopid/stoopid.js`, `site/boxdust/boxdust.js`, items list in each). Tokens `--rc-*` in werk's design block. Box Dust card: boxreel2 pinned, 16:9 one per row, links full video + YouTube interview; all 13 clips on busket `boxdust/clips/` (checked all load).

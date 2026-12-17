@@ -13,22 +13,8 @@
 .rc-cover-zouj1 .rc-strip > div { animation-direction: reverse; }
 @keyframes st-marquee { to { transform: translateY(-50%); } }
 
-/* scroll bar in the card's clip column: thin black track, iridescent thumb (colours from the clips).
-   Werk: reelcard.js labels the dialog with the title; the Webstudio embed has .st00p-card.
-   Chrome/Safari/Edge use the ::-webkit-scrollbar parts (gradient); Firefox gets the flat colours. */
-:is(.rc-card[aria-label="St00pid"], .st00p-card) .rc-scroll::-webkit-scrollbar { width: var(--st-scroll-w); }
-:is(.rc-card[aria-label="St00pid"], .st00p-card) .rc-scroll::-webkit-scrollbar-track { background: var(--black); }
-:is(.rc-card[aria-label="St00pid"], .st00p-card) .rc-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--st-scroll-a), var(--st-scroll-b), var(--st-scroll-c)) padding-box;
-  border: 2px solid transparent; border-radius: 999px;
-}
-:is(.rc-card[aria-label="St00pid"], .st00p-card) .rc-scroll::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--white), var(--st-scroll-b), var(--white)) padding-box;
-  border: 2px solid transparent;
-}
-@supports not selector(::-webkit-scrollbar) {
-  :is(.rc-card[aria-label="St00pid"], .st00p-card) .rc-scroll { scrollbar-width: thin; scrollbar-color: var(--st-scroll-b) var(--black); }
-}
+/* scroll bar colours (drawn by reelcard.css): lilac, ice blue, pink from the clips */
+.rc-stoopid { --rc-scroll-a: var(--st-scroll-a); --rc-scroll-b: var(--st-scroll-b); --rc-scroll-c: var(--st-scroll-c); }
 
 /* ---------- hover graphic on the Werk tile (hover.svg, injected by stoopid.js) ----------
    Steve's Figma layers come in one after another: big black set, top STOOPID, bottom STOOPID, small middle set.

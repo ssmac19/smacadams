@@ -1,0 +1,4 @@
+/* Box Dust & Beyond extras on top of the reel card (reelcard.css). */
+
+/* scroll bar colours (drawn by reelcard.css): violet, coral, magenta from the dust in the reel */
+.rc-boxdust { --rc-scroll-a: var(--bd-scroll-a); --rc-scroll-b: var(--bd-scroll-b); --rc-scroll-c: var(--bd-scroll-c); }

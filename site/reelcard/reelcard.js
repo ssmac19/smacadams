@@ -1,6 +1,6 @@
 /* Reel card: a reel that stays put + a scrolling column of clips. Used by St00pid and Box Dust (Werk page).
    Each project is one settings file that adds itself to window.ReelCards (see site/stoopid/stoopid.js,
-   site/boxdust/boxdust.js). Any element with data-reelcard="<name>" opens that card.
+   site/boxdust/boxdust.js). Any element with data-reelcard="<name>" opens that card; the card gets class rc-<name> (per-project styles, e.g. scroll bar colours).
    Everything is built on open and removed on close, so nothing keeps loading or playing after.
 
    Settings:
@@ -78,12 +78,12 @@
     return rows;
   }
 
-  function open(from, cfg) {
+  function open(from, cfg, name) {
     if (dlg) return;
     opener = from;
     const perRow = cfg.perRow || 2;
     dlg = document.createElement('dialog');
-    dlg.className = 'rc-card' + (cfg.wide ? ' rc-wide' : '') + (NAMES ? ' rc-names' : '');
+    dlg.className = 'rc-card rc-' + name + (cfg.wide ? ' rc-wide' : '') + (NAMES ? ' rc-names' : '');
     dlg.setAttribute('aria-label', cfg.title);
     dlg.innerHTML =
       '<button class="rc-close" type="button" aria-label="Close">close ✕</button>' +
@@ -142,6 +142,6 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-reelcard]');
     const cfg = t && window.ReelCards[t.dataset.reelcard];
-    if (cfg) { e.preventDefault(); open(t, cfg); }
+    if (cfg) { e.preventDefault(); open(t, cfg, t.dataset.reelcard); }
   });
 })();

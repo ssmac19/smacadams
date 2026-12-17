@@ -1,4 +1,4 @@
-/* St00pid hover graphic, "drip" version (thumb-drip.html; inlined by tools/stoopid-html.mjs).
+/* St00pid hover graphic, "drip" version (thumb-drip.html; inlined by tools/reelcard-html.mjs).
    Wipes instead of scale/slide, so the black-metal letters keep their shape:
    big black set opens from its middle up + down, top STOOPID drips in top-down, bottom STOOPID grows bottom-up,
    small white set opens from its middle. Speed: --st-drip-dur / --st-drip-step / --st-drip-out (werk design block). */

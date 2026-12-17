@@ -69,6 +69,23 @@
 
 html.rc-lock { overflow: hidden; }
 
+/* scroll bar in the clip column: thin black track, gradient thumb. Each project sets its colours on .rc-<name>
+   (--rc-scroll-a/b/c, e.g. stoopid.css, boxdust.css); width --rc-scroll-w. Chrome/Safari/Edge draw the gradient,
+   Firefox gets the middle colour flat. */
+.rc-card .rc-scroll::-webkit-scrollbar { width: var(--rc-scroll-w, 10px); }
+.rc-card .rc-scroll::-webkit-scrollbar-track { background: var(--black); }
+.rc-card .rc-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--rc-scroll-a, var(--dim)), var(--rc-scroll-b, var(--dim)), var(--rc-scroll-c, var(--dim))) padding-box;
+  border: 2px solid transparent; border-radius: 999px;
+}
+.rc-card .rc-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--white), var(--rc-scroll-b, var(--dim)), var(--white)) padding-box;
+  border: 2px solid transparent;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .rc-card .rc-scroll { scrollbar-width: thin; scrollbar-color: var(--rc-scroll-b, var(--dim)) var(--black); }
+}
+
 @media (max-width: 820px) {
   .rc-card[open] { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .rc-reel { padding: 0; gap: 0; justify-items: center; }
