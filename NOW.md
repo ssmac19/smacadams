@@ -19,6 +19,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-17: Werk St00pid hover (stoopid.css): top/bottom STOOPID now bleed in (wipe down / up, `--st-hov-bleed`), dots push out from centre with a flicker in scrambled order (`--st-dot-dur`, per-dot `--dx` measured from hover.svg). Big black + small white sets still scale in. thumb.html shows the same; thumb-drip.html = all-wipe alternative.
 - 2026-12-17: `site/stoopid/thumb-drip.html`: alternate hover (`hover-drip.css`, tokens `--st-drip-*`): wipes, top STOOPID drips top-down, bottom grows up, black + white middle sets open from centre. Steve to pick between it and the Werk hover. Also fixed: hover layer delays were overridden (all 4 landed at once) in stoopid.css too; now staggered on Werk.
 - 2026-12-17: Standalone St00pid pages: `site/stoopid/card.html` (card as plain HTML) + `thumb.html` (tile + hover, links to card.html). Styles inlined, work from file://. Generated from stoopid.js + css by `node tools/stoopid-html.mjs`: rerun after editing those. (Pale clips are the real colours, not a screenshot problem.)
 - 2026-12-17: Paths in `site/werk/index.html`, home door and `stoopid.js` hover fetch made relative (were `/stoopid/...`), so VS Code Live Preview (serves from repo root, page at `/site/werk/`) shows the St00pid hover + card. Keep new paths relative.

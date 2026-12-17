@@ -30,6 +30,8 @@
   --st-hov-dur: 180ms;         /* hover graphic: how long each layer takes to land */
   --st-hov-step: 70ms;         /* hover graphic: gap before the next layer starts */
   --st-hov-out: 120ms;         /* hover graphic: fade out when the mouse leaves */
+  --st-hov-bleed: 380ms;       /* hover graphic: top/bottom STOOPID wipe in (bleed) */
+  --st-dot-dur: 420ms;         /* hover graphic: each dot pushing out + flickering in */
   --st-drip-dur: 420ms;        /* drip hover (stoopid/thumb-drip.html): how long each wipe takes */
   --st-drip-step: 110ms;       /* drip hover: gap before the next part starts */
   --st-drip-out: 150ms;        /* drip hover: wipe out when the mouse leaves */
@@ -51,7 +53,9 @@ body { min-height: 100dvh; display: grid; place-items: center; padding: 2rem; }
 @media (prefers-reduced-motion: reduce) { .loop > video { transition: none; } }
 /* hover graphic on the Werk tile (hover.svg, injected by stoopid.js) ----------
    Steve's Figma layers come in one after another: big black set, top STOOPID, bottom STOOPID, small middle set.
-   Speed: --st-hov-dur (each part) and --st-hov-step (gap between parts), in werk's design block. */
+   Top + bottom STOOPID bleed in (wipe: top one downwards, bottom one upwards) so the drips keep their shape.
+   Dots push out sideways from the centre, flickering in, in a scrambled order.
+   Speed: --st-hov-dur / --st-hov-step / --st-hov-out, --st-hov-bleed (wipes), --st-dot-dur (dots): werk's design block. */
 .st-hov {
   position: absolute; top: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 1 / 1;
   transform: translateX(-50%); pointer-events: none; overflow: hidden;
@@ -59,42 +63,73 @@ body { min-height: 100dvh; display: grid; place-items: center; padding: 2rem; }
 .st-hov .h-big { fill: var(--black); }
 .st-hov .h-top, .st-hov .h-bot, .st-hov .h-mid { fill: var(--white); }
 
-.st-hov > g, .st-hov .h-dots path {
+.st-hov > g {
   opacity: 0; transform-box: fill-box; transform-origin: center;
-  transition: opacity var(--st-hov-out), transform var(--st-hov-out);
+  transition: opacity var(--st-hov-out), transform var(--st-hov-out), clip-path var(--st-hov-out);
 }
 .st-hov .h-big { transform: scale(1.12); }
-.st-hov .h-top { transform: translateY(-45%); }
-.st-hov .h-bot { transform: translateY(45%); }
 .st-hov .h-mid { transform: scale(0.55); }
-.st-hov .h-dots path { transform: scale(0); }
+.st-hov .h-top { clip-path: inset(0 0 100% 0); }     /* closed at its top edge, opens downwards */
+.st-hov .h-bot { clip-path: inset(100% 0 0 0); }     /* closed at its bottom edge, opens upwards */
 
-[data-stoopid]:is(:hover, :focus-visible) .st-hov > g,
-[data-stoopid]:is(:hover, :focus-visible) .st-hov .h-dots path {
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > g {
   opacity: 1; transform: none;
   transition: opacity var(--st-hov-dur) ease-out, transform var(--st-hov-dur) cubic-bezier(.3, 1.5, .5, 1);
+}
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > :is(.h-top, .h-bot) {
+  clip-path: inset(0 0 0 0);
+  transition: opacity 1ms, clip-path var(--st-hov-bleed) cubic-bezier(.3, .7, .4, 1);
 }
 [data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-big { transition-delay: 0s; }
 [data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-top { transition-delay: var(--st-hov-step); }
 [data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-bot { transition-delay: calc(var(--st-hov-step) * 2); }
 [data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-mid { transition-delay: calc(var(--st-hov-step) * 3); }
-/* dots tick on one by one: big dots with the black set, small ones after the middle set lands */
-[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(1) { transition-delay: calc(var(--st-hov-step) * 0.5); }
-[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(2) { transition-delay: calc(var(--st-hov-step) * 0.8); }
-[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(3) { transition-delay: calc(var(--st-hov-step) * 1.1); }
-[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(4) { transition-delay: calc(var(--st-hov-step) * 1.4); }
-[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(5) { transition-delay: calc(var(--st-hov-step) * 1.7); }
-[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(6) { transition-delay: calc(var(--st-hov-step) * 2); }
-[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(1) { transition-delay: calc(var(--st-hov-step) * 4); }
-[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(2) { transition-delay: calc(var(--st-hov-step) * 4.3); }
-[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(3) { transition-delay: calc(var(--st-hov-step) * 4.6); }
-[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(4) { transition-delay: calc(var(--st-hov-step) * 4.9); }
-[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(5) { transition-delay: calc(var(--st-hov-step) * 5.2); }
-[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(6) { transition-delay: calc(var(--st-hov-step) * 5.5); }
+
+/* dots: --dx = distance from the centre of the graphic (x 540 of 1080) to the dot, measured from hover.svg */
+.st-hov .h-dots path { opacity: 0; transform-box: fill-box; }
+.h-big .h-dots path:nth-child(1) { --dx: 449px; }
+.h-big .h-dots path:nth-child(2) { --dx: 218px; }
+.h-big .h-dots path:nth-child(3) { --dx: 138px; }
+.h-big .h-dots path:nth-child(4) { --dx: -138px; }
+.h-big .h-dots path:nth-child(5) { --dx: -218px; }
+.h-big .h-dots path:nth-child(6) { --dx: -448px; }
+.h-mid .h-dots path:nth-child(1) { --dx: 226px; }
+.h-mid .h-dots path:nth-child(2) { --dx: 113px; }
+.h-mid .h-dots path:nth-child(3) { --dx: 74px; }
+.h-mid .h-dots path:nth-child(4) { --dx: -61px; }
+.h-mid .h-dots path:nth-child(5) { --dx: -101px; }
+.h-mid .h-dots path:nth-child(6) { --dx: -214px; }
+@keyframes st-dot {
+  0%   { opacity: 0;   transform: translateX(var(--dx)); }
+  10%  { opacity: 1; }
+  18%  { opacity: 0; }
+  30%  { opacity: 1;   transform: translateX(calc(var(--dx) * 0.55)); }
+  40%  { opacity: 0.1; transform: translateX(calc(var(--dx) * 0.5)); }
+  55%  { opacity: 1;   transform: translateX(calc(var(--dx) * 0.12)); }
+  70%  {               transform: translateX(calc(var(--dx) * -0.07)); }
+  80%  { opacity: 0.3; }
+  88%  { opacity: 1;   transform: none; }
+  100% { opacity: 1;   transform: none; }
+}
+[data-stoopid]:is(:hover, :focus-visible) .st-hov .h-dots path { animation: st-dot var(--st-dot-dur) linear both; }
+/* scrambled order: big dots while the black set lands, small ones once the middle set is in */
+[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(3) { animation-delay: calc(var(--st-hov-step) * 0.5); }
+[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(6) { animation-delay: calc(var(--st-hov-step) * 0.8); }
+[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(1) { animation-delay: calc(var(--st-hov-step) * 1.0); }
+[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(4) { animation-delay: calc(var(--st-hov-step) * 1.5); }
+[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(2) { animation-delay: calc(var(--st-hov-step) * 1.7); }
+[data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(5) { animation-delay: calc(var(--st-hov-step) * 2.2); }
+[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(5) { animation-delay: calc(var(--st-hov-step) * 3.8); }
+[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(2) { animation-delay: calc(var(--st-hov-step) * 4.1); }
+[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(6) { animation-delay: calc(var(--st-hov-step) * 4.3); }
+[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(1) { animation-delay: calc(var(--st-hov-step) * 4.8); }
+[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(4) { animation-delay: calc(var(--st-hov-step) * 5.0); }
+[data-stoopid]:is(:hover, :focus-visible) .h-mid .h-dots path:nth-child(3) { animation-delay: calc(var(--st-hov-step) * 5.5); }
 
 @media (prefers-reduced-motion: reduce) {
   .rc-strip > div { animation: none; }
-  .st-hov > g, .st-hov .h-dots path { transform: none; }
+  .st-hov > g { transform: none; }
+  [data-stoopid]:is(:hover, :focus-visible) .st-hov .h-dots path { animation: none; opacity: 1; }
 }
 
 </style>
