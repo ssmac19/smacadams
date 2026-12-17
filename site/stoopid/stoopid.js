@@ -43,7 +43,7 @@
 
   // hover graphic: inline so stoopid.css can move its layers (an <img> can't be styled from outside)
   const tiles = document.querySelectorAll('[data-stoopid]');
-  if (tiles.length) fetch('/stoopid/hover.svg').then(r => r.ok ? r.text() : '').then(svg => {
+  if (tiles.length) fetch(new URL('hover.svg', document.currentScript.src)).then(r => r.ok ? r.text() : '').then(svg => {
     if (svg) tiles.forEach(t => t.insertAdjacentHTML('beforeend', svg));
   }).catch(() => {});
 })();
