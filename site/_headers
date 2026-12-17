@@ -1,0 +1,3 @@
+# Let other sites (the Webstudio smacadams.com page) load the St00pid hover graphic: see site/stoopid/hover-embed.html
+/stoopid/hover.svg
+  Access-Control-Allow-Origin: *

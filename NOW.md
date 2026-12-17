@@ -1,4 +1,4 @@
-# NOW (read first, update before you finish)
+﻿# NOW (read first, update before you finish)
 
 ## How chats are split (Steve, 2026-12-14)
 - `CONTENT.md` exists (2026-12-14): every Werk tile, its source (vimeo id / file) and status. Steve may still move things around ("subject to change").
@@ -13,12 +13,13 @@
 - Needs from Steve: Therman Merman clip (not found); name for the shatSideStack piece.
 
 ## Waiting on Steve
-- Cloudflare → Workers & Pages → smacadams → Settings → Builds → Connect `ssmac19/smacadams`, branch main (repo pushed 2026-12-14).
+- Cloudflare â†’ Workers & Pages â†’ smacadams â†’ Settings â†’ Builds â†’ Connect `ssmac19/smacadams`, branch main (repo pushed 2026-12-14).
 - Fresh Webstudio export of smacadams.com before cutover (archive repo is Dec 2025; pages made since are missing). Needs a Webstudio share link with build access for `webstudio` CLI.
 - Look at home full-screen on a wide monitor: at `--face-scale: 1.53` the clip may not reach the sides (faint seam stripes). Fix if seen.
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-17: hover-embed.html is now 5.7 KB (Webstudio HTML Embed max 50,000 chars): styles + a script that loads hover.svg from workers.dev; `site/_headers` lets other sites load it (CORS). Needs updating if the site moves off workers.dev.
 - 2026-12-17: `site/stoopid/hover-embed.html` = St00pid hover text only (transparent, no video), paste into any div with position: relative. Dots faster (`--st-dot-dur` 240ms).
 - 2026-12-17: Werk St00pid hover (stoopid.css): top/bottom STOOPID now bleed in (wipe down / up, `--st-hov-bleed`), dots push out from centre with a flicker in scrambled order (`--st-dot-dur`, per-dot `--dx` measured from hover.svg). Big black + small white sets still scale in. thumb.html shows the same; thumb-drip.html = all-wipe alternative.
 - 2026-12-17: `site/stoopid/thumb-drip.html`: alternate hover (`hover-drip.css`, tokens `--st-drip-*`): wipes, top STOOPID drips top-down, bottom grows up, black + white middle sets open from centre. Steve to pick between it and the Werk hover. Also fixed: hover layer delays were overridden (all 4 landed at once) in stoopid.css too; now staggered on Werk.
@@ -34,3 +35,4 @@
 - 2026-12-14: GitHub repo `ssmac19/smacadams` (new; the old archive is `smacadamsWebstudio`, formerly named smacadams). Ctrl+Shift+B = commit + push. Steve added the workers.dev domain to Vimeo embed privacy.
 - 2026-12-14: git repo started; Work page; favicon set (S logo); lapface background full height.
 - 2026-12-14: background swapped to lapface-v5 (vimeo 1199005564, same edit as v4, face smaller); `--face-scale: 1.53` makes it match v4 size. Steve compared side by side and picked v5 scaled (fills the screen, hides the red seam at the clip edges). v4 file kept in site/media for going back.
+
