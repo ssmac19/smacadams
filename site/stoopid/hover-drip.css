@@ -1,0 +1,30 @@
+/* St00pid hover graphic, "drip" version (thumb-drip.html; inlined by tools/stoopid-html.mjs).
+   Wipes instead of scale/slide, so the black-metal letters keep their shape:
+   big black set opens from its middle up + down, top STOOPID drips in top-down, bottom STOOPID grows bottom-up,
+   small white set opens from its middle. Speed: --st-drip-dur / --st-drip-step / --st-drip-out (werk design block). */
+.st-hov {
+  position: absolute; top: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 1 / 1;
+  transform: translateX(-50%); pointer-events: none; overflow: hidden;
+}
+.st-hov .h-big { fill: var(--black); }
+.st-hov .h-top, .st-hov .h-bot, .st-hov .h-mid { fill: var(--white); }
+
+.st-hov > g {
+  transition: clip-path var(--st-drip-out) ease-in;
+}
+.st-hov .h-big, .st-hov .h-mid { clip-path: inset(50% 0 50% 0); }   /* closed at the middle */
+.st-hov .h-top { clip-path: inset(0 0 100% 0); }                    /* closed at the top edge */
+.st-hov .h-bot { clip-path: inset(100% 0 0 0); }                    /* closed at the bottom edge */
+
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > g {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--st-drip-dur) cubic-bezier(.25, .8, .3, 1);
+}
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-big { transition-delay: 0s; }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-top { transition-delay: var(--st-drip-step); }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-bot { transition-delay: calc(var(--st-drip-step) * 2); }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-mid { transition-delay: calc(var(--st-drip-step) * 3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-hov > g, [data-stoopid]:is(:hover, :focus-visible) .st-hov > g { transition: none; }
+}

@@ -1,4 +1,4 @@
-// Writes site/stoopid/card.html and thumb.html: St00pid card + Werk thumb as standalone HTML (no JS needed to
+// Writes site/stoopid/card.html, thumb.html and thumb-drip.html: St00pid card + Werk thumb as standalone HTML (no JS needed to
 // build them; styles inlined so they also open straight from disk). Source of truth stays stoopid.js + the css files:
 // after editing those, run:  node tools/stoopid-html.mjs
 import fs from 'node:fs';
@@ -118,4 +118,8 @@ ${svg.trim()}
 </html>
 `;
 fs.writeFileSync(new URL('stoopid/thumb.html', site), thumb);
-console.log('wrote card.html', card.length, 'thumb.html', thumb.length);
+
+// ---------- thumb-drip.html: same tile, drip hover (hover-drip.css) ----------
+const drip = thumb.replace(hovCss, read('stoopid/hover-drip.css')).replace('<title>St00pid thumb', '<title>St00pid thumb (drip)');
+fs.writeFileSync(new URL('stoopid/thumb-drip.html', site), drip);
+console.log('wrote card.html, thumb.html, thumb-drip.html');

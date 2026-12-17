@@ -38,10 +38,10 @@
   opacity: 1; transform: none;
   transition: opacity var(--st-hov-dur) ease-out, transform var(--st-hov-dur) cubic-bezier(.3, 1.5, .5, 1);
 }
-[data-stoopid]:is(:hover, :focus-visible) .h-big { transition-delay: 0s; }
-[data-stoopid]:is(:hover, :focus-visible) .h-top { transition-delay: var(--st-hov-step); }
-[data-stoopid]:is(:hover, :focus-visible) .h-bot { transition-delay: calc(var(--st-hov-step) * 2); }
-[data-stoopid]:is(:hover, :focus-visible) .h-mid { transition-delay: calc(var(--st-hov-step) * 3); }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-big { transition-delay: 0s; }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-top { transition-delay: var(--st-hov-step); }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-bot { transition-delay: calc(var(--st-hov-step) * 2); }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-mid { transition-delay: calc(var(--st-hov-step) * 3); }
 /* dots tick on one by one: big dots with the black set, small ones after the middle set lands */
 [data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(1) { transition-delay: calc(var(--st-hov-step) * 0.5); }
 [data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(2) { transition-delay: calc(var(--st-hov-step) * 0.8); }

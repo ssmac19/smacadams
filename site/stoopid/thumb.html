@@ -30,6 +30,9 @@
   --st-hov-dur: 180ms;         /* hover graphic: how long each layer takes to land */
   --st-hov-step: 70ms;         /* hover graphic: gap before the next layer starts */
   --st-hov-out: 120ms;         /* hover graphic: fade out when the mouse leaves */
+  --st-drip-dur: 420ms;        /* drip hover (stoopid/thumb-drip.html): how long each wipe takes */
+  --st-drip-step: 110ms;       /* drip hover: gap before the next part starts */
+  --st-drip-out: 150ms;        /* drip hover: wipe out when the mouse leaves */
 }
 </style>
 <style>
@@ -71,10 +74,10 @@ body { min-height: 100dvh; display: grid; place-items: center; padding: 2rem; }
   opacity: 1; transform: none;
   transition: opacity var(--st-hov-dur) ease-out, transform var(--st-hov-dur) cubic-bezier(.3, 1.5, .5, 1);
 }
-[data-stoopid]:is(:hover, :focus-visible) .h-big { transition-delay: 0s; }
-[data-stoopid]:is(:hover, :focus-visible) .h-top { transition-delay: var(--st-hov-step); }
-[data-stoopid]:is(:hover, :focus-visible) .h-bot { transition-delay: calc(var(--st-hov-step) * 2); }
-[data-stoopid]:is(:hover, :focus-visible) .h-mid { transition-delay: calc(var(--st-hov-step) * 3); }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-big { transition-delay: 0s; }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-top { transition-delay: var(--st-hov-step); }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-bot { transition-delay: calc(var(--st-hov-step) * 2); }
+[data-stoopid]:is(:hover, :focus-visible) .st-hov > .h-mid { transition-delay: calc(var(--st-hov-step) * 3); }
 /* dots tick on one by one: big dots with the black set, small ones after the middle set lands */
 [data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(1) { transition-delay: calc(var(--st-hov-step) * 0.5); }
 [data-stoopid]:is(:hover, :focus-visible) .h-big .h-dots path:nth-child(2) { transition-delay: calc(var(--st-hov-step) * 0.8); }
