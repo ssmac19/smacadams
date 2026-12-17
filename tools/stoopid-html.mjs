@@ -138,7 +138,7 @@ console.log('wrote card.html, thumb.html, thumb-drip.html');
 <style>
 .st00p-hov {
 ${vars}
-  position: absolute; inset: 0; overflow: hidden;
+  position: absolute; inset: 0; z-index: 1; overflow: hidden;
 }
 ${css}</style>
 ${svg.trim()}
