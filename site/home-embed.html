@@ -1,0 +1,103 @@
+<!-- Steve MacAdams home page for Webstudio: paste into one HTML Embed, the only thing on the page (it covers the whole screen).
+     Same as site/index.html (keep the two in step): face video from media.smacadams.com, font from smacadams.stevemacadams.workers.dev.
+     WERK goes to the Webstudio page https://smacadams.com/werk. Set the page title/description/social image in Webstudio's page settings. -->
+<div class="ssmh">
+<style>
+@font-face { font-family: "NunitoSite"; src: url("https://smacadams.stevemacadams.workers.dev/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+.ssmh {
+  --black: #000000;
+  --white: #ffffff;
+  --face-red: #ff453a; /* the clip's red as browsers draw it; the screen around the clip matches it */
+  --face-scale: 1.53;  /* face size: 1 = the clip as rendered */
+  --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --word-weight: 900;
+  position: fixed; inset: 0; z-index: 1;
+  display: grid; grid-template-rows: auto 1fr auto;
+  overflow-x: hidden; overflow-y: auto;
+  color: var(--white); font-family: var(--font-round); font-weight: 700;
+  background: var(--face-red);
+}
+.ssmh, .ssmh * { box-sizing: border-box; margin: 0; }
+
+/* the face: square clip, screen height x --face-scale, centred; red fills the sides */
+.ssmh-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--face-red); }
+.ssmh-bg > video {
+  position: absolute; top: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 1 / 1;
+  transform: translateX(-50%) scale(var(--face-scale)); object-fit: cover; border: 0;
+}
+
+.ssmh-top, .ssmh-bottom { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: max(1rem, env(safe-area-inset-top)) 1.25rem 1rem; }
+.ssmh-bottom { padding: 1rem 1.25rem max(1rem, env(safe-area-inset-bottom)); }
+.ssmh-name { font-size: 1.5rem; font-weight: var(--word-weight); }
+
+.ssmh-doors { display: flex; flex-direction: column; justify-content: center; }
+.ssmh-door {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.1em 1.25rem; border-top: 2px solid var(--white);
+  color: var(--white); text-decoration: none; overflow: hidden; isolation: isolate;
+}
+.ssmh-door:last-child { border-bottom: 2px solid var(--white); }
+/* white floods in from the side the cursor entered; text flips to black */
+.ssmh-door::before {
+  content: ""; position: absolute; inset: 0; background: var(--white);
+  transform: scaleX(0); transform-origin: var(--from, left);
+  transition: transform 0.35s cubic-bezier(.7,0,.2,1); z-index: -1;
+}
+.ssmh-door:hover::before, .ssmh-door:focus-visible::before { transform: scaleX(1); }
+.ssmh-word {
+  font-size: clamp(2rem, 10vw, 11rem); font-weight: var(--word-weight); line-height: 1.05;
+  letter-spacing: -0.02em; white-space: nowrap;
+  transition: transform 0.35s cubic-bezier(.7,0,.2,1), color 0.2s;
+}
+.ssmh-door:hover .ssmh-word, .ssmh-door:focus-visible .ssmh-word { transform: translateX(0.1em); color: var(--black); }
+.ssmh-where { font-size: 0.85rem; white-space: nowrap; opacity: 0; transition: opacity 0.25s; color: var(--black); }
+.ssmh-door:hover .ssmh-where, .ssmh-door:focus-visible .ssmh-where { opacity: 1; }
+.ssmh-door:focus-visible { outline: none; }
+
+.ssmh-mail { color: var(--white); background: none; border: 0; font: inherit; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 0.25em; }
+.ssmh-copied { opacity: 0; transition: opacity 0.2s; margin-left: 0.6em; }
+.ssmh-copied.on { opacity: 1; }
+
+@media (max-width: 640px) { .ssmh-where { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ssmh-door::before, .ssmh-word, .ssmh-where { transition: none; } }
+</style>
+
+<div class="ssmh-bg"><video src="https://media.smacadams.com/home/lapface-v5.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+
+<header class="ssmh-top"><span class="ssmh-name">Steve MacAdams</span></header>
+
+<nav class="ssmh-doors">
+  <a class="ssmh-door" href="https://smacadams.com/werk"><span class="ssmh-word">WERK</span><span class="ssmh-where">stuff i made &rarr;</span></a>
+  <a class="ssmh-door" href="https://lab.smacadams.com"><span class="ssmh-word">LAB</span><span class="ssmh-where">stuff i'm making &rarr;</span></a>
+  <a class="ssmh-door" href="https://robotsketchbook.smacadams.com"><span class="ssmh-word">Writing Robot</span><span class="ssmh-where">robotsketchbook &rarr;</span></a>
+  <a class="ssmh-door" href="https://webexperiments.smacadams.com"><span class="ssmh-word">Web Experiments</span><span class="ssmh-where">webexperiments &rarr;</span></a>
+</nav>
+
+<footer class="ssmh-bottom">
+  <span><button class="ssmh-mail" type="button" data-mail="ssm@smacadams.com">ssm@smacadams.com</button><span class="ssmh-copied">copied</span></span>
+</footer>
+
+<script>
+(function () {
+  var root = document.currentScript && document.currentScript.closest('.ssmh') || document.querySelector('.ssmh');
+  if (!root || root.dataset.ready) return;
+  root.dataset.ready = '1';
+  root.querySelectorAll('.ssmh-door').forEach(function (d) {
+    d.addEventListener('pointerenter', function (e) {
+      var r = d.getBoundingClientRect();
+      d.style.setProperty('--from', e.clientX - r.left < r.width / 2 ? 'left' : 'right');
+    });
+  });
+  // click the email: copy it; click again within 3 s to open mail
+  var mail = root.querySelector('.ssmh-mail'), note = root.querySelector('.ssmh-copied'), armed = false;
+  mail.addEventListener('click', function () {
+    var addr = mail.dataset.mail;
+    if (armed || !navigator.clipboard) { location.href = 'mailto:' + addr; return; }
+    navigator.clipboard.writeText(addr).then(function () {
+      note.classList.add('on'); armed = true;
+      setTimeout(function () { note.classList.remove('on'); armed = false; }, 3000);
+    }, function () { location.href = 'mailto:' + addr; });
+  });
+})();
+</script>
+</div>
