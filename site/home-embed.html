@@ -1,4 +1,5 @@
-<!-- Steve MacAdams home page for Webstudio: paste into one HTML Embed, the only thing on the page (it covers the whole screen).
+<!-- Steve MacAdams home page for Webstudio: paste into one HTML Embed (best the only thing on the page; it covers the whole screen and
+     moves itself to the top of the page, so it works even inside an Animation Group). Publish to see it on smacadams.com.
      Same as site/index.html (keep the two in step): face video from media.smacadams.com, font from smacadams.stevemacadams.workers.dev.
      WERK goes to the Webstudio page https://smacadams.com/werk. Set the page title/description/social image in Webstudio's page settings. -->
 <div class="ssmh">
@@ -11,13 +12,14 @@
   --face-scale: 1.53;  /* face size: 1 = the clip as rendered */
   --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
   --word-weight: 900;
-  position: fixed; inset: 0; z-index: 1;
+  position: fixed; inset: 0; z-index: 2147483000;   /* above everything else on the Webstudio page */
   display: grid; grid-template-rows: auto 1fr auto;
   overflow-x: hidden; overflow-y: auto;
   color: var(--white); font-family: var(--font-round); font-weight: 700;
   background: var(--face-red);
 }
 .ssmh, .ssmh * { box-sizing: border-box; margin: 0; }
+html.ssmh-on, html.ssmh-on body { overflow: hidden; }   /* the Webstudio page behind doesn't scroll */
 
 /* the face: square clip, screen height x --face-scale, centred; red fills the sides */
 .ssmh-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--face-red); }
@@ -82,6 +84,9 @@
   var root = document.currentScript && document.currentScript.closest('.ssmh') || document.querySelector('.ssmh');
   if (!root || root.dataset.ready) return;
   root.dataset.ready = '1';
+  // move to the top of the page: a parent with a transform (Webstudio Animation Group, animated box) would trap the full-screen layer
+  if (root.parentNode !== document.body) document.body.appendChild(root);
+  document.documentElement.classList.add('ssmh-on');
   root.querySelectorAll('.ssmh-door').forEach(function (d) {
     d.addEventListener('pointerenter', function (e) {
       var r = d.getBoundingClientRect();
