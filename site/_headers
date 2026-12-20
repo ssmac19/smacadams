@@ -5,3 +5,7 @@
 # The St00pid card embed (site/stoopid/card-embed.html) uses the site font from Webstudio pages
 /fonts/*
   Access-Control-Allow-Origin: *
+
+# The pads face embed (site/tiltpads-embed-full.html) draws this video in WebGL on Webstudio pages: needs CORS
+/media/lapflip-v2-tilt.mp4
+  Access-Control-Allow-Origin: *

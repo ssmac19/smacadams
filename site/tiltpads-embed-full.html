@@ -1,0 +1,262 @@
+<!-- smacadams.com home face, PADS version: ONE self-contained HTML Embed for Webstudio (Client Only ON). No iframe.
+     Put the HTML Embed inside a Box and style the Box:
+       Position fixed · Top 0 · Left 0 · Width 100vw · Height 100dvh · Z-index 0
+     and give the nav's Box Position relative · Z-index 1, so the nav sits on top and its links work.
+     The face is transparent: the page/Body background colour shows around the head.
+     Click anywhere that isn't a link or button = a random camera move; the pads (bottom right) pick one; the cursor tilts the head.
+     The pads sit inside the face Box, so keep the nav's Box from covering the bottom-right corner.
+     The packed video comes from the workers.dev test site (it sends the CORS header WebGL needs, via site/_headers).
+     When smacadams.com moves to the new site, swap the domain in VIDEO below. three.js comes from jsdelivr. -->
+<style>
+.ssmp { position: absolute; inset: 0; overflow: hidden; }
+.ssmp canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ssmp-ui { position: absolute; right: 0.75rem; bottom: 0.75rem; z-index: 2; display: grid; gap: 0.3rem; width: min(16rem, calc(100% - 1.5rem)); font: 600 11px/1.1 system-ui, sans-serif; }
+.ssmp-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
+.ssmp-row button {
+  --pat: none; aspect-ratio: 1.3; padding: 0.15rem; font: inherit; cursor: pointer; touch-action: none;
+  border: 0; border-radius: 3px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.7);
+  transition: background-color 0.25s, color 0.25s;
+}
+.ssmp-row button:hover { background-color: rgba(255, 255, 255, 0.14); }
+.ssmp-row button.on { background-color: #ff453a; background-image: var(--pat); color: #fff; transition: none; }
+.ssmp-mode button { aspect-ratio: 2.2; }
+.ssmp-mode button[aria-pressed="true"] { background-color: rgba(255, 255, 255, 0.85); color: #000; }
+.ssmp-pads button:nth-child(1) { --pat: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 7px); }
+.ssmp-pads button:nth-child(2) { --pat: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 7px); }
+.ssmp-pads button:nth-child(3) { --pat: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 5px); }
+.ssmp-pads button:nth-child(4) { --pat: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 5px); }
+.ssmp-pads button:nth-child(5) { --pat: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.6px) 0 0 / 6px 6px; }
+.ssmp-pads button:nth-child(6) { --pat: repeating-radial-gradient(circle, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 5px); }
+.ssmp-pads button:nth-child(7) { --pat: repeating-conic-gradient(rgba(255, 255, 255, 0.3) 0 25%, transparent 0 50%) 0 0 / 8px 8px; }
+.ssmp-pads button:nth-child(8) { --pat: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.4) 0 1px, transparent 1px 4px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.4) 0 1px, transparent 1px 4px); }
+</style>
+<div class="ssmp">
+  <div class="ssmp-ui">
+    <div class="ssmp-row ssmp-pads"></div>
+    <div class="ssmp-row ssmp-mode">
+      <button type="button" data-q="16" aria-pressed="false">1/16</button>
+      <button type="button" data-q="32" aria-pressed="false">1/32</button>
+      <button type="button" data-q="0" aria-pressed="true">free</button>
+      <button type="button" data-ab aria-pressed="false" title="the plain video, no 3D">A/B</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+{
+  const VIDEO = 'https://smacadams.stevemacadams.workers.dev/media/lapflip-v2-tilt.mp4'; // 1700x1280: colour | matte over depth
+  const root = document.querySelector('.ssmp:not([data-on])');
+  if (root) {
+    root.dataset.on = '1';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---- the settings the liked version used (tilttest 0e00f9e) ----
+    const S = { tilt: 4, depth: 0.06, fov: 28, size: 152, fish: 0.12, ease: 3, speed: 1 };
+    // how far each control drifts round its value ("sine noise", never quite repeats)
+    const DRIFT = { depth: { amp: 0.24, s: 1.3, rate: 0.55 }, fov: { amp: 8, s: 4.2, rate: 0.35 }, size: { amp: 5, s: 2.1, rate: 0.4 }, fish: { amp: 0.14, s: 7.7, rate: 0.5 } };
+    const noise = (t, s) => Math.sin(t * 0.61 + s) * 0.5 + Math.sin(t * 1.43 + s * 2.7) * 0.3 + Math.sin(t * 3.07 + s * 5.1) * 0.2;
+
+    const video = document.createElement('video');
+    Object.assign(video, { src: VIDEO, muted: true, loop: true, autoplay: true, playsInline: true, crossOrigin: 'anonymous', preload: 'auto' });
+    video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+    root.prepend(renderer.domElement);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 1000);
+    const D = 10;
+
+    const tex = new THREE.VideoTexture(video);
+    tex.minFilter = tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.colorSpace = THREE.NoColorSpace;
+
+    const ASPECT = 850 / 1280;
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, premultipliedAlpha: true,
+      uniforms: { map: { value: tex }, uDepth: { value: 0 } },
+      vertexShader: `
+        uniform sampler2D map; uniform float uDepth; varying vec2 vUv;
+        float depthAt(vec2 uv) { return texture2D(map, vec2(0.5 + uv.x * 0.5, uv.y * 0.5)).r; }
+        void main() {
+          vUv = uv;
+          vec2 e = vec2(2.0 / 850.0, 2.0 / 1280.0);
+          float d = depthAt(uv) * 0.4 + (depthAt(uv + vec2(e.x, 0.0)) + depthAt(uv - vec2(e.x, 0.0)) + depthAt(uv + vec2(0.0, e.y)) + depthAt(uv - vec2(0.0, e.y))) * 0.15;
+          vec3 p = position; p.z += d * uDepth;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: `
+        uniform sampler2D map; varying vec2 vUv;
+        void main() {
+          vec3 c = texture2D(map, vec2(vUv.x * 0.5, vUv.y)).rgb;
+          float a = texture2D(map, vec2(0.5 + vUv.x * 0.5, 0.5 + vUv.y * 0.5)).r;
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(c, a);
+        }`,
+    });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(ASPECT, 1, 170, 256), mat);
+    scene.add(face);
+
+    // fisheye lens pass
+    const rt = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      blending: THREE.NoBlending, depthTest: false, depthWrite: false,
+      uniforms: { tDiffuse: { value: rt.texture }, uFish: { value: 0 }, uAspect: { value: 1 } },
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+      fragmentShader: `
+        uniform sampler2D tDiffuse; uniform float uFish, uAspect; varying vec2 vUv;
+        void main() {
+          vec2 p = vUv * 2.0 - 1.0; p.x *= uAspect;
+          p *= (1.0 + uFish * dot(p, p)) / (1.0 + uFish * 0.5);
+          p.x /= uAspect; vec2 uv = p * 0.5 + 0.5;
+          gl_FragColor = (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? vec4(0.0) : texture2D(tDiffuse, uv);
+        }`,
+    }));
+    const postScene = new THREE.Scene(); postScene.add(post);
+    const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    // size: the face plane is `size` % of the box height at the plane (like the live page's face height)
+    let W = 0, H = 0;
+    function layout(fov, size) {
+      const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight;
+      if (w !== W || h !== H) {
+        W = w; H = h; renderer.setSize(w, h, false);
+        const pr = renderer.getPixelRatio(); rt.setSize(Math.round(w * pr), Math.round(h * pr));
+      }
+      post.material.uniforms.uAspect.value = w / h;
+      camera.aspect = w / h; camera.fov = fov; camera.updateProjectionMatrix();
+      const visH = 2 * D * Math.tan(THREE.MathUtils.degToRad(fov / 2));
+      const planeH = visH * size / 100;
+      face.scale.set(planeH, planeH, planeH);
+      return planeH;
+    }
+
+    // ---- cursor (or finger) always drives the tilt ----
+    const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+    const aim = e => { target.x = (e.clientX / innerWidth) * 2 - 1; target.y = (e.clientY / innerHeight) * 2 - 1; };
+    addEventListener('pointermove', aim);
+    addEventListener('pointerdown', aim);
+
+    // ---- pads: camera "samples" ----
+    const PADS = [
+      { name: 'zoom in',  k: { size: 24 },  rel: 0.35 },
+      { name: 'zoom out', k: { size: -26 }, rel: 0.45 },
+      { name: 'wide',     k: { fov: 22 },   rel: 0.4 },
+      { name: 'long',     k: { fov: -14 },  rel: 0.4 },
+      { name: 'deep',     k: { depth: 0.28 }, rel: 0.3 },
+      { name: 'hollow',   k: { depth: -0.32 }, rel: 0.4 },
+      { name: 'fish',     k: { fish: 0.32 }, rel: 0.3 },
+      { name: 'stab',     k: { size: 14, depth: 0.18, fish: 0.12 }, rel: 0.12, short: true },
+    ];
+    const padBox = root.querySelector('.ssmp-pads');
+    const padEls = PADS.map((p, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(i); });
+      b.addEventListener('pointerup', () => release(i));
+      b.addEventListener('pointercancel', () => release(i));
+      padBox.appendChild(b); return b;
+    });
+
+    // timing: free, or snapped to 1/16 or 1/32 of the clip's loop
+    let quant = 0, flat = false;
+    root.querySelectorAll('.ssmp-mode [data-q]').forEach(b => b.addEventListener('click', () => {
+      quant = +b.dataset.q;
+      root.querySelectorAll('.ssmp-mode [data-q]').forEach(o => o.setAttribute('aria-pressed', o === b));
+    }));
+    const ab = root.querySelector('[data-ab]');
+    ab.addEventListener('click', () => { flat = !flat; ab.setAttribute('aria-pressed', flat); });
+
+    const loopPos = () => video.duration ? (video.currentTime % video.duration) / video.duration : 0;
+    const stepLen = () => (video.duration || 13.67) / (quant || 64);
+    const held = {};
+    let voices = [], nextFree = 0;
+    const now = () => performance.now() / 1000;
+    function press(i) {
+      let wait = 0;
+      if (quant) { const p = loopPos() * quant, f = p - Math.floor(p); wait = f < 0.35 ? 0 : (Math.ceil(p) - p) * stepLen(); }
+      held[i] = { t0: now() + wait };
+      setTimeout(() => { if (held[i] && !held[i].voice) held[i].voice = start(i, Infinity); }, wait * 1000);
+    }
+    function release(i) {
+      const h = held[i]; if (!h) return;
+      delete held[i];
+      const tn = now(), dur = Math.max(stepLen(), tn - h.t0);
+      const len = PADS[i].short ? 0.08 : quant ? Math.max(1, Math.round(dur / stepLen())) * stepLen() : dur;
+      const end = () => { if (h.voice) h.voice.dur = Math.min(h.voice.dur, len); else start(i, len); };
+      if (tn < h.t0) setTimeout(end, (h.t0 - tn) * 1000); else end();
+    }
+    // smooth handoff: a new move waits until the current one has finished arriving, then they crossfade
+    const ATTACK = 0.4;
+    function start(i, dur) {
+      const t0 = Math.max(now(), nextFree);
+      for (const o of voices) if (o.t0 + o.dur > t0) o.dur = Math.max(t0 - o.t0, ATTACK);
+      const v = { pad: i, t0, dur: Math.max(dur, ATTACK) };
+      nextFree = t0 + ATTACK; voices.push(v); return v;
+    }
+    const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    function env(v, tn) {
+      const x = tn - v.t0, rel = Math.max(ATTACK, PADS[v.pad].rel * 2);
+      if (x < 0) return 0;
+      return smooth(x / ATTACK) * (x < v.dur ? 1 : 1 - smooth((x - v.dur) / rel));
+    }
+    const padSp = { size: { x: 0, v: 0 }, fov: { x: 0, v: 0 }, depth: { x: 0, v: 0 }, fish: { x: 0, v: 0 } };
+    function padOffsets(dt) {
+      const tn = now(), tgt = { size: 0, fov: 0, depth: 0, fish: 0 }, lit = new Set();
+      voices = voices.filter(v => {
+        const g = env(v, tn); if (g <= 0 && tn - v.t0 > v.dur + 0.1) return false;
+        for (const k in PADS[v.pad].k) tgt[k] += PADS[v.pad].k[k] * g;
+        if (g > 0.05) lit.add(v.pad);
+        return true;
+      });
+      padEls.forEach((b, i) => b.classList.toggle('on', lit.has(i)));
+      const w = 2 * Math.PI * 2.2, z = 0.62, n = Math.ceil(dt / (1 / 240)), h = dt / n;
+      for (const k in padSp) { const p = padSp[k]; for (let j = 0; j < n; j++) { p.v += (w * w * (tgt[k] - p.x) - 2 * z * w * p.v) * h; p.x += p.v * h; } }
+      return padSp;
+    }
+
+    // click anywhere that isn't a link / button / field (the page's nav keeps working): a random move
+    let lastRand = -1;
+    addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('.ssmp-ui, a, button, input, select, textarea, label, [role="button"]')) return;
+      let i; do i = Math.floor(Math.random() * PADS.length); while (i === lastRand);
+      lastRand = i; press(i);
+      setTimeout(() => release(i), (PADS[i].short ? 0.1 : 0.5 + Math.random() * 1.1) * 1000);
+    });
+
+    // ---- frame ----
+    const clock = new THREE.Clock();
+    let t = 0;
+    function frame() {
+      const dt = Math.min(clock.getDelta(), 0.1), still = flat || reduced;
+      t += dt * S.speed;
+      const val = {};
+      for (const k of ['depth', 'fov', 'size', 'fish']) val[k] = S[k] + (still ? 0 : DRIFT[k].amp * noise(t * DRIFT[k].rate * 2, DRIFT[k].s));
+      const po = padOffsets(dt);
+      if (!flat) for (const k in po) val[k] += po[k].x;
+      val.fish = THREE.MathUtils.clamp(val.fish, -0.3, 0.9);
+      const planeH = layout(flat ? S.fov : val.fov, flat ? S.size : val.size);
+
+      const k = 1 - Math.exp(-S.ease * dt);
+      const tx = still ? 0 : target.x, ty = still ? 0 : target.y;
+      cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
+
+      const depth = flat ? 0 : val.depth;
+      mat.uniforms.uDepth.value = depth;
+      const deg = THREE.MathUtils.degToRad(S.tilt) * (flat ? 0 : 1);
+      const yaw = -deg * cur.x, pitch = deg * cur.y;   // the face turns toward the cursor
+      const pivot = new THREE.Vector3(0, 0, depth * planeH * 0.45);
+      camera.position.set(pivot.x + D * Math.sin(yaw) * Math.cos(pitch), pivot.y + D * Math.sin(pitch), pivot.z + D * Math.cos(yaw) * Math.cos(pitch));
+      camera.lookAt(pivot);
+
+      post.material.uniforms.uFish.value = flat ? 0 : val.fish;
+      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
+      renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+      requestAnimationFrame(frame);
+    }
+    video.play().catch(() => addEventListener('pointerdown', () => video.play(), { once: true }));
+    frame();
+  }
+}
+</script>
