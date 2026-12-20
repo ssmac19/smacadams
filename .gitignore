@@ -2,3 +2,5 @@
 node_modules/
 .DS_Store
 Thumbs.db
+work/phone-takes/*.mp4
+work/phone-takes/*.mov
