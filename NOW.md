@@ -13,6 +13,7 @@
 - Needs from Steve: Therman Merman clip (not found); name for the shatSideStack piece.
 
 ## Waiting on Steve
+- Mint alt background: make a mint-baked (#7bf1a8) face mp4 for iPhone/Safari if mint stays in the random mix.
 - Tilt face test, live on workers.dev: https://smacadams.stevemacadams.workers.dev/tilttest.html (the 3-take version Steve liked; pads/looper on it at /tiltpads.html; also /tiltmove.html, /tiltshots.html) (noindex, not linked; local: preview server /tilttest.html). Steve to try it and say: keep the 4 dials? which steps look bad? auto cut on every pop or slower? fisheye on/off? Then it can go on the home page (busket `home/lapflip-v2-tilt.mp4`, wire into index/home-embed/face-embed with a plain-video fallback).
 - Cloudflare â†’ Workers & Pages â†’ smacadams â†’ Settings â†’ Builds â†’ Connect `ssmac19/smacadams`, branch main (repo pushed 2026-12-14).
 - Fresh Webstudio export of smacadams.com before cutover (archive repo is Dec 2025; pages made since are missing). Needs a Webstudio share link with build access for `webstudio` CLI.
@@ -20,6 +21,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-21: `site/nav-random-embed.html` (not served): nav + random page colour per load, red #ff453a / mint #7bf1a8 (Steve picked mint as the alt), nav ink flips white/black. Open: iPhone gets the red-baked face mp4, so mint loads show a red box there until a mint-baked face video is made.
 - 2026-12-21: **one self-contained Webstudio embed** for the pads face: `site/tiltpads-embed-full.html` (not served; no iframe). Scoped CSS (`.ssmp*`), three.js from jsdelivr, video `https://smacadams.stevemacadams.workers.dev/media/lapflip-v2-tilt.mp4` (CORS added in `site/_headers`, needed for WebGL; busket sends no CORS header). Liked-version settings baked in (drift on, cursor always, pads, 1/16 1/32 free A/B). Clicks on links/buttons are ignored, so the nav works. Tested in a stand-in parent page on another origin: renders, nav link works, random click plays, nav press doesn't. Swap the domain when smacadams.com moves.
 - 2026-12-21: **Webstudio embed for the pads face**: `site/tiltpads-embed.html` (not served). Full-screen transparent iframe of `tiltpads.html?embed` (embed mode: transparent background, no name/doors/email, pads stay) + a parent script that posts the cursor into the iframe so the tilt follows it over Webstudio's nav too. Box: fixed, 0/0, 100vw x 100dvh, z 0; nav Box relative z 1. Tested in a stand-in parent page: nav link clicks work, cursor messages arrive. Points at workers.dev for now; swap the domain when smacadams.com moves. Not pasted into Webstudio (Steve does that).
 - 2026-12-21: tiltpads.html is now just buttons: no panel box, no text, take menu + settings + hide hidden (lapflip-v2). 8 pads + a bottom row 1/16 / 1/32 / free / A/B (A/B = plain live-page video). The cursor (or a finger) always drives the tilt; idle drift is off on this page.
