@@ -74,7 +74,7 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
-<body>
+<body class="nodoors">
 <div class="bg" id="bg"></div>
 <video id="src" src="media/lapflip-v2-tilt.mp4" autoplay muted loop playsinline preload="auto" crossorigin="anonymous" hidden></video>
 
@@ -117,7 +117,7 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
     <button type="button" id="invert" aria-pressed="false">Turn away</button>
     <button type="button" id="flat" aria-pressed="false">Flat (A/B, all off)</button>
     <button type="button" id="showdepth" aria-pressed="false">Show depth</button>
-    <button type="button" id="doors" aria-pressed="true">Doors</button>
+    <button type="button" id="doors" aria-pressed="false">Doors</button>
     <button type="button" id="gyro" hidden>Phone tilt</button>
   </div>
   <div class="row keep"><button type="button" id="hide">Hide panel (H)</button></div>
