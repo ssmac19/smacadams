@@ -3,7 +3,7 @@
 Run with the ComfyUI venv (has torch + the DepthAnythingV2 node pack):
   C:/Users/steve/Documents/ComfyUI/.venv/Scripts/python.exe tools/face-depth.py <src.mov> <out.mp4> [workdir]
 
-src = Steve's AE ProRes 4444 with alpha (lapFlipCut_v2.mov, 1280x1280). Cropped centred to 850x1280 like lapflip-v2.
+src = a folder of RGBA 850x1280 PNGs (tools/phone-matte.py), or Steve's AE ProRes 4444 with alpha (lapFlipCut_v2.mov, 1280x1280). Cropped centred to 850x1280 like lapflip-v2.
 out = one H.264 mp4, 1700x1280: left half colour (premultiplied on black), right top = matte (850x640),
 right bottom = depth (850x640, white = near). One file so the three stay frame-locked; works in Safari too.
 """
@@ -23,8 +23,12 @@ from safetensors.torch import load_file  # noqa: E402
 
 src, out = sys.argv[1], sys.argv[2]
 work = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(out), "_depthwork")
-fr = os.path.join(work, "rgba")
+if os.path.isdir(src):  # already an RGBA 850x1280 PNG sequence (phone-matte.py output)
+    fr = src
+else:
+    fr = os.path.join(work, "rgba")
 os.makedirs(fr, exist_ok=True)
+os.makedirs(work, exist_ok=True)
 
 if not glob.glob(os.path.join(fr, "*.png")):
     subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vf", "crop=850:1280:(iw-850)/2:0",
