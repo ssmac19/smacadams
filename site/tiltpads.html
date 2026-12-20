@@ -76,6 +76,11 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
 .panel output { text-align: right; }
 .panel select { font: inherit; grid-column: 2 / 5; }
 .panel.hidden > :not(.keep) { display: none; }
+/* bare: just the buttons, no box, no text */
+.panel.bare { background: none; padding: 0; width: min(16rem, calc(100vw - 1.5rem)); }
+.mode button[aria-pressed="true"] { background-color: rgba(255, 255, 255, 0.85); color: var(--black); }
+.mode button { aspect-ratio: 2.2; }
+.panel [hidden] { display: none; }
 .pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
 /* pads: no outlines; a faint fill at rest, lit with its own pattern while its move plays */
 .pads button {
@@ -118,8 +123,8 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
 </nav>
 <footer class="bottom"><span>ssm@smacadams.com</span></footer>
 
-<div class="panel" id="panel">
-  <label>Take<select id="take">
+<div class="panel bare" id="panel">
+  <label hidden>Take<select id="take">
     <option value="media/lapflip-v2-tilt.mp4">lapflip-v2 (Houdini/AE)</option>
     <option value="media/phone1507-tilt.mp4">phone IMG_1507</option>
     <option value="media/phone1509-tilt.mp4">phone IMG_1509</option>
@@ -132,10 +137,15 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
     <button type="button" id="undo" title="drop the last recorded pass (Z)">undo</button>
     <button type="button" id="clear" title="wipe the loop">clear</button>
     </span>
-    <select id="quant" title="the grid hits snap to"><option value="16">1/16</option><option value="32">1/32</option><option value="0" selected>free</option></select>
+    <select id="quant" hidden><option value="16">1/16</option><option value="32">1/32</option><option value="0" selected>free</option></select>
   </div>
-  <p class="hint">click anywhere = a random move. pads pick one. timing: free, or snapped to 1/16 or 1/32 of the loop.</p>
-  <details><summary>settings</summary>
+  <div class="pads mode" id="mode">
+    <button type="button" data-q="16" aria-pressed="false">1/16</button>
+    <button type="button" data-q="32" aria-pressed="false">1/32</button>
+    <button type="button" data-q="0" aria-pressed="true">free</button>
+    <button type="button" id="ab" aria-pressed="false" title="the plain video as the live page shows it">A/B</button>
+  </div>
+  <details hidden><summary>settings</summary>
   <p class="hint">~ = animated (on by default). Slider = centre, the drift swings round it.</p>
   <label>Tilt (deg)<input id="tilt" type="range" min="0" max="12" step="0.5" value="4"><output for="tilt"></output><button type="button" class="anim" data-for="tilt" aria-pressed="true" title="drift when the cursor rests">~</button></label>
   <label>Depth<input id="depth" type="range" min="-0.4" max="0.4" step="0.01" value="0.06"><output for="depth"></output><button type="button" class="anim" data-for="depth" aria-pressed="true" title="swings through negative (hollow face)">~</button></label>
@@ -164,7 +174,7 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
     <button type="button" id="gyro" hidden>Phone tilt</button>
   </div>
   </details>
-  <div class="row keep"><button type="button" id="hide">Hide panel (H)</button></div>
+  <div class="row keep" hidden><button type="button" id="hide">Hide panel (H)</button></div>
 </div>
 
 <script type="module">
@@ -305,13 +315,15 @@ addEventListener('resize', () => layout());
 // ---------- pointer / phone tilt -> target angles (-1..1) ----------
 const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
 let lastMove = -1e9;
-addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') return;
+// the cursor (or a finger) always drives the tilt; it stays where you left it
+const aim = e => {
+  if (e.target.closest && e.target.closest('.panel')) return;
   target.x = (e.clientX / innerWidth) * 2 - 1;
   target.y = (e.clientY / innerHeight) * 2 - 1;
   lastMove = performance.now();
-});
-document.documentElement.addEventListener('pointerleave', () => { lastMove = -1e9; });
+};
+addEventListener('pointermove', aim);
+addEventListener('pointerdown', aim);
 
 let gyroBase = null;
 function onOrient(e) {
@@ -450,6 +462,11 @@ let loop = [], layer = 0, recOn = false, voices = [], held = {}, lastStep = -1;
 $('rec').addEventListener('click', () => { recOn = !recOn; $('rec').setAttribute('aria-pressed', recOn); if (recOn) layer++; });
 $('undo').addEventListener('click', () => { const top = Math.max(0, ...loop.map(e => e.layer)); loop = loop.filter(e => e.layer !== top); drawSteps(); });
 $('clear').addEventListener('click', () => { loop = []; drawSteps(); });
+document.querySelectorAll('#mode [data-q]').forEach(b => b.addEventListener('click', () => {
+  $('quant').value = b.dataset.q; $('quant').dispatchEvent(new Event('change'));
+  document.querySelectorAll('#mode [data-q]').forEach(o => o.setAttribute('aria-pressed', o === b));
+}));
+$('ab').addEventListener('click', () => { $('flat').click(); $('ab').setAttribute('aria-pressed', $('flat').getAttribute('aria-pressed')); });
 $('quant').addEventListener('change', () => { loop = loop.map(e => ({ ...e, pos: Math.round(e.pos * steps()) / steps() })); drawSteps(); });
 
 // press: a hit early in a step lands now (pulled back onto the line); later in the step it waits for the next line
@@ -557,7 +574,7 @@ function frame() {
   layout(val.fov, val.size);
 
   // tilt: the cursor leads; after 1.5 s of rest the camera drifts on a slow Lissajous loop (if tilt's ~ is on)
-  const idle = performance.now() - lastMove > 1500;
+  const idle = false; // pads page: no idle drift, the cursor always leads
   let tx = target.x, ty = target.y;
   if (idle) {
     tx = anim.tilt ? Math.sin(t * 0.37) * 0.8 + noise(t * 0.5, 9.1) * 0.2 : 0;
