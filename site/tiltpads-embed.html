@@ -1,0 +1,20 @@
+<!-- smacadams.com home face, PADS version (test), for a Webstudio HTML Embed (Client Only ON).
+     Put the HTML Embed inside a Box and style the Box:
+       Position fixed · Top 0 · Left 0 · Width 100vw · Height 100dvh · Z-index 0
+     and give the nav's Box Position relative · Z-index 1, so the nav sits on top and its links work.
+     The page/Body background colour shows around the head (the face is transparent).
+     Click anywhere that isn't the nav = a random camera move; the cursor tilts the head everywhere, nav included.
+     Runs from the workers.dev test site for now: when smacadams.com moves to the new site, swap the domain in both places below. -->
+<style>
+.ssmt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+</style>
+<iframe class="ssmt" src="https://smacadams.stevemacadams.workers.dev/tiltpads.html?embed" title="Steve MacAdams face" allow="autoplay"></iframe>
+<script>
+{
+  const origin = 'https://smacadams.stevemacadams.workers.dev';
+  addEventListener('pointermove', e => {
+    document.querySelectorAll('iframe.ssmt').forEach(f => f.contentWindow && f.contentWindow.postMessage(
+      { ssmTilt: 1, x: e.clientX / innerWidth * 2 - 1, y: e.clientY / innerHeight * 2 - 1 }, origin));
+  });
+}
+</script>

@@ -77,6 +77,9 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
 .panel select { font: inherit; grid-column: 2 / 5; }
 .panel.hidden > :not(.keep) { display: none; }
 /* bare: just the buttons, no box, no text */
+/* ?embed (inside a Webstudio page): transparent, so the page's own colour shows; Webstudio's nav sits on top */
+html.embed, html.embed .bg { background: transparent; }
+html.embed .top, html.embed .doors, html.embed .bottom { display: none; }
 .panel.bare { background: none; padding: 0; width: min(16rem, calc(100vw - 1.5rem)); }
 .mode button[aria-pressed="true"] { background-color: rgba(255, 255, 255, 0.85); color: var(--black); }
 .mode button { aspect-ratio: 2.2; }
@@ -108,6 +111,7 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
 .panel details { display: grid; gap: 0.35rem; }
 .panel summary { cursor: pointer; }
 </style>
+<script>if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('embed');</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
 <body>
@@ -323,6 +327,13 @@ const aim = e => {
   lastMove = performance.now();
 };
 addEventListener('pointermove', aim);
+// embedded: the parent page passes the cursor in when it's over the parent's own nav (where the iframe can't see it)
+addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.ssmTilt !== 1 || !isFinite(d.x) || !isFinite(d.y)) return;
+  target.x = Math.max(-1, Math.min(1, d.x)); target.y = Math.max(-1, Math.min(1, d.y));
+  lastMove = performance.now();
+});
 addEventListener('pointerdown', aim);
 
 let gyroBase = null;
