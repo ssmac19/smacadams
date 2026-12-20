@@ -3,8 +3,7 @@ stoopid/*.txt
 .claude
 bgtest.html
 embedtest.html
-tilttest.html
-media/lapflip-v2-tilt.mp4
 media/phone*-tilt.mp4
 media/blend-*.mp4
-media/*-motion.json
+.vscode
+index - Copy.html
