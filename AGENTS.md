@@ -11,3 +11,7 @@ Same rules as `CLAUDE.md` in this folder (Claude reads that one). Short version:
 - Media is on busket R2 (media.smacadams.com). Before any upload/delete read `C:\Users\steve\.claude\notes\busket.md`:
   new work → new path, never delete without Steve's OK, log every upload there.
 - Cross-agent note with the latest embed/card state: `E:\webExperiments\NOTE-from-smacadams.md`.
+- Home face video (2026-12-19): alpha WebM + a WebKit fallback mp4 baked on the page colour; see the 2026-12-19 lines in `NOW.md`.
+  Don't delete or move files in `site/media/` (lapface-v6.webm was deleted on disk once by something outside the chat; restored from git).
+- Local preview: `site/.claude/launch.json` (http-server on port 8788, serves `site/`). `bgtest.html` and `.claude` are kept off the
+  deployed site by `site/.assetsignore`.
