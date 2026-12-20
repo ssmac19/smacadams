@@ -9,7 +9,9 @@
      8 pads = 8 camera "samples" (zoom in/out, wide/long lens, deep/hollow, fisheye, stab). A hit is quantized to the
      clip's grid (the clip loop is the bar, 16 or 32 steps); hold = longer note. REC records hits into the loop, which
      replays every time the clip comes round; keep playing on top to overdub, UNDO drops the last pass, CLEAR wipes it.
-     Keys 1-8 play the pads, R = rec, Z = undo. Sliders are under "settings". Later versions: tiltmove.html (click glides the camera), tiltshots.html (click-to-cycle shots). The home face as a depth-displaced plane in three.js;
+     Keys 1-8 play the pads, R = rec, Z = undo. Sliders are under "settings".
+     2026-12-21: free timing by default; a click anywhere plays a random pad. New moves wait for the current one to finish
+     arriving, then crossfade (smoothstep in/out into a softer spring), so nothing interrupts abruptly. Later versions: tiltmove.html (click glides the camera), tiltshots.html (click-to-cycle shots). The home face as a depth-displaced plane in three.js;
      the camera tilts a few degrees with the cursor. Media: media/lapflip-v2-tilt.mp4 (left = colour on black, right top = matte,
      right bottom = depth), made by tools/face-depth.py. One mp4, so Safari/iPhone get real transparency too.
      Every control drifts by default (~ buttons); depth swings through negative (hollow face). Sound menu = local test tracks
@@ -113,9 +115,9 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
     <button type="button" id="rec" aria-pressed="false" title="record hits into the loop (R)">rec</button>
     <button type="button" id="undo" title="drop the last recorded pass (Z)">undo</button>
     <button type="button" id="clear" title="wipe the loop">clear</button>
-    <select id="quant" title="the grid hits snap to"><option value="16">1/16</option><option value="32" selected>1/32</option><option value="0">free</option></select>
+    <select id="quant" title="the grid hits snap to"><option value="16">1/16</option><option value="32">1/32</option><option value="0" selected>free</option></select>
   </div>
-  <p class="hint">pads or keys 1-8; hold = longer. hits land on the clip's beat.</p>
+  <p class="hint">click anywhere = a random move. pads / keys 1-8 pick one. moves wait their turn and blend, never cut.</p>
   <details><summary>settings</summary>
   <p class="hint">~ = animated (on by default). Slider = centre, the drift swings round it.</p>
   <label>Tilt (deg)<input id="tilt" type="range" min="0" max="12" step="0.5" value="4"><output for="tilt"></output><button type="button" class="anim" data-for="tilt" aria-pressed="true" title="drift when the cursor rests">~</button></label>
@@ -411,6 +413,16 @@ addEventListener('keydown', e => {
   if (e.key === 'r' || e.key === 'R') $('rec').click();
   if (e.key === 'z' || e.key === 'Z') $('undo').click();
 });
+// click anywhere on the page (not the panel): a random move, never the same one twice running
+let lastRand = -1;
+addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.target.closest('.panel')) return;
+  let i; do i = Math.floor(Math.random() * PADS.length); while (i === lastRand);
+  lastRand = i;
+  press(i);
+  const hold = PADS[i].short ? 0.1 : 0.5 + Math.random() * 1.1;   // random note length
+  setTimeout(() => release(i), hold * 1000);
+});
 addEventListener('keyup', e => { const i = '12345678'.indexOf(e.key); if (i >= 0) release(i); });
 
 // the clip is the bar: position 0..1 through the loop, cut into N steps
@@ -436,18 +448,29 @@ function release(i) {
   delete held[i];
   const tn = performance.now() / 1000, dur = Math.max(PADS[i].short ? 0.08 : stepLen(), tn - h.t0);
   const len = PADS[i].short ? 0.08 : Math.max(1, Math.round(dur / stepLen())) * stepLen();  // note length snaps to whole steps
-  const end = () => { if (h.voice) h.voice.dur = len; else start(i, len); };
+  const end = () => { if (h.voice) h.voice.dur = Math.min(h.voice.dur, len); else start(i, len); }; // don't revive a move another one has eased out
   if (tn < h.t0) setTimeout(end, (h.t0 - tn) * 1000); else end();
   // fresh = its step hasn't come round yet this pass (it's already playing live, so don't double it)
   if (recOn) { loop.push({ pad: i, pos: (h.atStep % steps()) / steps(), len, layer, fresh: h.atStep > Math.floor(loopPos() * steps()) }); drawSteps(); }
 }
-function start(i, dur) { const v = { pad: i, t0: performance.now() / 1000, dur }; voices.push(v); return v; }
+// smooth handoff ("quantize" to the motion, not the beat): a new move waits until the move in progress has finished
+// arriving (its attack), then the old one eases out while the new one eases in, so the camera never jerks
+const ATTACK = 0.4;
+let nextFree = 0;
+function start(i, dur) {
+  const tn = performance.now() / 1000, t0 = Math.max(tn, nextFree);
+  for (const o of voices) if (o.t0 + o.dur > t0) o.dur = Math.max(t0 - o.t0, ATTACK); // others release from t0
+  const v = { pad: i, t0, dur: Math.max(dur, ATTACK) };
+  nextFree = t0 + ATTACK;
+  voices.push(v); return v;
+}
 // envelope: quick attack, hold for the note, then release (the camera springs smooth + overshoot it)
+const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 function env(v, tn) {
-  const x = tn - v.t0, a = 0.05, rel = PADS[v.pad].rel;
-  if (x < a) return x / a;
-  if (x < v.dur) return 1;
-  return Math.max(0, 1 - (x - v.dur) / rel);
+  const x = tn - v.t0, rel = Math.max(ATTACK, PADS[v.pad].rel * 2);
+  if (x < 0) return 0;
+  if (x < v.dur) return smooth(x / ATTACK);
+  return smooth(x / ATTACK) * (1 - smooth((x - v.dur) / rel));
 }
 // loop playback: when the playhead crosses a recorded hit, play it
 function playLoop() {
@@ -475,13 +498,13 @@ const padSp = { size: { x: 0, v: 0 }, fov: { x: 0, v: 0 }, depth: { x: 0, v: 0 }
 function padOffsets(dt) {
   const tn = performance.now() / 1000, tgt = { size: 0, fov: 0, depth: 0, fish: 0 }, lit = new Set();
   voices = voices.filter(v => {
-    const g = env(v, tn); if (g <= 0 && tn - v.t0 > v.dur) return false;
+    const g = env(v, tn); if (g <= 0 && tn - v.t0 > v.dur + 0.1) return false;
     for (const k in PADS[v.pad].k) tgt[k] += PADS[v.pad].k[k] * g;
     if (g > 0.05) lit.add(v.pad);
     return true;
   });
   padEls.forEach((b, i) => b.classList.toggle('on', lit.has(i)));
-  const w = 2 * Math.PI * 3.2, z = 0.45, n = Math.ceil(dt / (1 / 240)), h = dt / n;
+  const w = 2 * Math.PI * 2.2, z = 0.62, n = Math.ceil(dt / (1 / 240)), h = dt / n;
   for (const k in padSp) { const p = padSp[k]; for (let j = 0; j < n; j++) { p.v += (w * w * (tgt[k] - p.x) - 2 * z * w * p.v) * h; p.x += p.v * h; } }
   return padSp;
 }
