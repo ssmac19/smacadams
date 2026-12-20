@@ -86,8 +86,6 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
   <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output for="ease"></output></label>
   <label>Lens (fov)<input id="fov" type="range" min="10" max="60" step="1" value="28"><output for="fov"></output></label>
   <label>Size (%)<input id="size" type="range" min="100" max="180" step="1" value="152"><output for="size"></output></label>
-  <label>Aberration<input id="ca" type="range" min="0" max="0.03" step="0.001" value="0.004"><output for="ca"></output></label>
-  <label>+ on move<input id="camove" type="range" min="0" max="0.08" step="0.002" value="0.02"><output for="camove"></output></label>
   <label>Fisheye<input id="fish" type="range" min="0" max="0.6" step="0.01" value="0.12"><output for="fish"></output></label>
   <label>Page colour<input id="col" type="color" value="#ff453a"><output></output></label>
   <div class="row">
@@ -155,15 +153,15 @@ const mat = new THREE.ShaderMaterial({
 const face = new THREE.Mesh(geo, mat);
 scene.add(face);
 
-// lens pass: the face renders into a target, then a full-screen quad bends it (fisheye) and splits the colours
-// (chromatic aberration, stronger while the camera moves). Everything stays premultiplied so the page colour shows through.
+// lens pass: the face renders into a target, then a full-screen quad bends it (fisheye). Premultiplied, so the page colour
+// shows through. (Chromatic aberration was tried 2026-12-20; Steve: no aberration.)
 const rt = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
 const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
   blending: THREE.NoBlending, depthTest: false, depthWrite: false,
-  uniforms: { tDiffuse: { value: rt.texture }, uCA: { value: 0 }, uFish: { value: 0 }, uAspect: { value: 1 } },
+  uniforms: { tDiffuse: { value: rt.texture }, uFish: { value: 0 }, uAspect: { value: 1 } },
   vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse; uniform float uCA, uFish, uAspect;
+    uniform sampler2D tDiffuse; uniform float uFish, uAspect;
     varying vec2 vUv;
     vec2 lens(vec2 uv, float k) {
       vec2 p = uv * 2.0 - 1.0; p.x *= uAspect;
@@ -172,12 +170,7 @@ const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMater
     }
     vec4 tap(vec2 uv) { return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? vec4(0.0) : texture2D(tDiffuse, uv); }
     void main() {
-      vec2 c = vec2(0.5);
-      vec2 uv = lens(vUv, uFish);
-      vec4 r = tap(c + (uv - c) * (1.0 - uCA));
-      vec4 g = tap(uv);
-      vec4 b = tap(c + (uv - c) * (1.0 + uCA));
-      gl_FragColor = vec4(r.r, g.g, b.b, max(max(r.a, g.a), b.a));
+      gl_FragColor = tap(lens(vUv, uFish));
     }`,
 }));
 const postScene = new THREE.Scene(); postScene.add(post);
@@ -185,7 +178,7 @@ const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
 // settings
 const S = {};
-const inputs = ['tilt', 'depth', 'ease', 'fov', 'size', 'ca', 'camove', 'fish'];
+const inputs = ['tilt', 'depth', 'ease', 'fov', 'size', 'fish'];
 function readInputs() {
   for (const k of inputs) { S[k] = parseFloat($(k).value); $(k).nextElementSibling.textContent = $(k).value; }
   layout();
@@ -250,16 +243,12 @@ if (matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in windo
 }
 
 const clock = new THREE.Clock();
-let moveCA = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
   const k = 1 - Math.exp(-S.ease * dt); // frame-rate independent easing
   const flat = toggles.flat;
   const tx = reduced ? 0 : target.x, ty = reduced ? 0 : target.y;
-  const px = cur.x, py = cur.y;
   cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
-  const speed = Math.min(Math.hypot(cur.x - px, cur.y - py) / Math.max(dt, 1e-3), 3); // screen-widths per second, capped
-  moveCA += (speed - moveCA) * (1 - Math.exp(-8 * dt));
 
   const depth = flat ? 0 : S.depth;             // in face-heights (the mesh is scaled by planeH)
   mat.uniforms.uDepth.value = depth;
@@ -276,7 +265,6 @@ function frame() {
     pivot.z + D * Math.cos(yaw) * Math.cos(pitch));
   camera.lookAt(pivot);
   const fx = !flat;
-  post.material.uniforms.uCA.value = fx ? S.ca + S.camove * moveCA : 0;
   post.material.uniforms.uFish.value = fx ? S.fish : 0;
   renderer.setRenderTarget(rt);
   renderer.clear();
