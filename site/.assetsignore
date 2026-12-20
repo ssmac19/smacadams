@@ -6,4 +6,5 @@ embedtest.html
 tilttest.html
 media/lapflip-v2-tilt.mp4
 media/phone*-tilt.mp4
-media/audio-local
+media/blend-*.mp4
+media/*-motion.json
