@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- local tool, not deployed (.assetsignore): the real home page in a frame, background and text colour swapped from the swatches -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bg test</title>
+<style id="gl-design-system-variables">
+:root {
+  --bar-bg: #111111;
+  --bar-ink: #ffffff;
+  --swatch: 2.25rem;
+}
+</style>
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--bar-bg); color: var(--bar-ink); font: 13px/1.2 system-ui, sans-serif; }
+body { display: grid; grid-template-rows: 1fr auto; }
+iframe { width: 100%; height: 100%; border: 0; display: block; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; }
+.sw { width: var(--swatch); height: var(--swatch); border: 2px solid transparent; border-radius: 50%; cursor: pointer; background: var(--c); }
+.sw.on { border-color: var(--bar-ink); }
+.bar label { display: flex; align-items: center; gap: 0.35rem; margin-left: 0.5rem; }
+.hex { font-family: ui-monospace, monospace; min-width: 6em; }
+.bar button { font: inherit; padding: 0.3rem 0.6rem; cursor: pointer; }
+</style>
+</head>
+<body>
+<iframe id="page" src="index.html"></iframe>
+<div class="bar">
+  <span id="swatches"></span>
+  <label>pick <input type="color" id="pick" value="#ff453a"></label>
+  <span class="hex" id="hex">#ff453a</span>
+  <label>text <button type="button" id="ink">white</button></label>
+</div>
+<script>
+const COLOURS = ['#ff453a', '#ef452e', '#e9ffb8', '#d1ffc6', '#f7fff7', '#7bf1a8', '#ebac2b', '#f26c3c'];
+const frame = document.getElementById('page'), hex = document.getElementById('hex'), pick = document.getElementById('pick'), ink = document.getElementById('ink');
+const box = document.getElementById('swatches');
+let bg = COLOURS[0], text = 'white';
+function apply() {
+  const d = frame.contentDocument; if (!d) return;
+  const r = d.documentElement.style;
+  r.setProperty('--face-red', bg);
+  r.setProperty('--white', text === 'white' ? '#ffffff' : '#000000');
+  r.setProperty('--black', text === 'white' ? '#000000' : '#ffffff');
+  hex.textContent = bg; pick.value = bg; ink.textContent = text;
+  box.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', s.dataset.c === bg));
+}
+COLOURS.forEach(c => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sw'; b.dataset.c = c; b.title = c; b.style.setProperty('--c', c);
+  b.addEventListener('click', () => { bg = c; apply(); });
+  box.appendChild(b);
+});
+pick.addEventListener('input', () => { bg = pick.value; apply(); });
+ink.addEventListener('click', () => { text = text === 'white' ? 'black' : 'white'; apply(); });
+frame.addEventListener('load', apply);
+</script>
+</body>
+</html>
