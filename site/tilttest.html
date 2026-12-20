@@ -11,7 +11,7 @@
      Springs everywhere: pops kick depth (overshoots through negative = hollow face), fisheye follows through, the
      framing re-frames late, the lens does a dolly zoom. The cursor tilts and zooms. Click the head = punch: he's
      knocked back into space (pushed away, turned away from the hit, panned off) and springs back on his own.
-     The nav can be closed (x) and animates out; the menu button brings it back. -->
+     Nav doors removed from this page for now (Steve, 2026-12-20); the close/animate-out version is in git (255ea64). -->
 <style id="gl-design-system-variables">
 :root {
   --black: #000000;
@@ -24,9 +24,6 @@
   --tele-dim: rgba(255, 255, 255, 0.38);
   --tele-fill: rgba(255, 255, 255, 0.9);
   --tele-size: 10px;
-  --nav-ease: cubic-bezier(.7, 0, .2, 1);
-  --nav-dur: 0.6s;
-  --nav-stagger: 70ms;
 }
 </style>
 <style>
@@ -46,41 +43,10 @@ body {
 }
 .bg { position: fixed; inset: 0; z-index: -2; background: var(--face-red); }
 .bg > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-body.punch .bg, body.punch.navclosed { cursor: crosshair; }
+body.punch { cursor: crosshair; }
 
 .top, .bottom { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; }
 .name { font-size: 1.5rem; font-weight: var(--word-weight); }
-
-/* ---- nav: closes with x, doors slide out staggered (alternate sides), menu button brings them back ---- */
-.doors { position: relative; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
-.door {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 0.1em 1.25rem; border-top: 2px solid var(--white); color: var(--white); text-decoration: none;
-  transition: transform var(--nav-dur) var(--nav-ease), opacity var(--nav-dur) var(--nav-ease);
-}
-.door:last-of-type { border-bottom: 2px solid var(--white); }
-.word { font-size: clamp(2rem, 10vw, 11rem); font-weight: var(--word-weight); line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
-/* opening: bottom door first; closing: top door first */
-.door:nth-of-type(1) { transition-delay: calc(3 * var(--nav-stagger)); }
-.door:nth-of-type(2) { transition-delay: calc(2 * var(--nav-stagger)); }
-.door:nth-of-type(3) { transition-delay: calc(1 * var(--nav-stagger)); }
-.door:nth-of-type(4) { transition-delay: 0ms; }
-body.navclosed .door { pointer-events: none; opacity: 0; }
-body.navclosed .door:nth-of-type(odd) { transform: translateX(-105%); }
-body.navclosed .door:nth-of-type(even) { transform: translateX(105%); }
-body.navclosed .door:nth-of-type(1) { transition-delay: 0ms; }
-body.navclosed .door:nth-of-type(2) { transition-delay: calc(1 * var(--nav-stagger)); }
-body.navclosed .door:nth-of-type(3) { transition-delay: calc(2 * var(--nav-stagger)); }
-body.navclosed .door:nth-of-type(4) { transition-delay: calc(3 * var(--nav-stagger)); }
-.navbtn {
-  font: var(--word-weight) 1.5rem/1 var(--font-round); color: var(--white); background: none; border: 0; cursor: pointer;
-  padding: 0.2rem 0.4rem; transition: opacity 0.3s, transform var(--nav-dur) var(--nav-ease);
-}
-.navclose { position: absolute; top: 0.5rem; right: 1rem; z-index: 2; transition-delay: calc(4 * var(--nav-stagger)); }
-body.navclosed .navclose { opacity: 0; pointer-events: none; transform: rotate(90deg); transition-delay: 0ms; }
-.navopen { opacity: 0; pointer-events: none; transform: rotate(-90deg); }
-body.navclosed .navopen { opacity: 1; pointer-events: auto; transform: none; transition-delay: calc(4 * var(--nav-stagger)); }
-@media (prefers-reduced-motion: reduce) { .door, .navbtn { transition: opacity 0.2s; transition-delay: 0ms !important; } }
 
 /* ---- telemetry: no box, thin lines, mono caps, live numbers + traces ---- */
 .tele {
@@ -119,14 +85,8 @@ body.navclosed .navopen { opacity: 1; pointer-events: auto; transform: none; tra
 <div class="bg" id="bg"></div>
 <video id="src" src="media/lapflip-v2-tilt.mp4" autoplay muted loop playsinline preload="auto" crossorigin="anonymous" hidden></video>
 
-<header class="top"><span class="name">Steve MacAdams</span><button type="button" class="navbtn navopen" id="navopen" aria-label="open menu">&equiv;</button></header>
-<nav class="doors" id="nav">
-  <button type="button" class="navbtn navclose" id="navclose" aria-label="close menu">&times;</button>
-  <a class="door" href="#"><span class="word">WERK</span></a>
-  <a class="door" href="#"><span class="word">LAB</span></a>
-  <a class="door" href="#"><span class="word">Writing Robot</span></a>
-  <a class="door" href="#"><span class="word">Web Experiments</span></a>
-</nav>
+<header class="top"><span class="name">Steve MacAdams</span></header>
+<main></main>
 <footer class="bottom"><span>ssm@smacadams.com</span></footer>
 
 <div class="tele" id="tele">
@@ -281,8 +241,6 @@ $('col').addEventListener('input', e => document.documentElement.style.setProper
 const hide = () => $('tele').classList.toggle('hidden');
 $('hide').addEventListener('click', hide);
 addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H') hide(); });
-$('navclose').addEventListener('click', () => document.body.classList.add('navclosed'));
-$('navopen').addEventListener('click', () => document.body.classList.remove('navclosed'));
 
 // ---------- pointer / phone tilt ----------
 const target = { x: 0, y: 0 };
@@ -330,7 +288,7 @@ const noise = (t, s) => Math.sin(t * 0.61 + s) * 0.5 + Math.sin(t * 1.43 + s * 2
 const px = new Uint8Array(4);
 let fishNow = 0;
 addEventListener('pointerdown', e => {
-  if (!toggles.punch || toggles.flat || e.button !== 0 || e.target.closest('.tele, .door, .navbtn')) return;
+  if (!toggles.punch || toggles.flat || e.button !== 0 || e.target.closest('.tele')) return;
   const u = e.clientX / innerWidth, v = 1 - e.clientY / innerHeight;
   const [ru, rv] = lensUV(u, v, fishNow);
   if (ru < 0 || rv < 0 || ru > 1 || rv > 1) return;
