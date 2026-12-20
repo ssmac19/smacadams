@@ -1,0 +1,52 @@
+<!-- smacadams.com navigation only (the four doors from site/index.html), for Webstudio: paste into an HTML Embed,
+     or into an empty div so Webstudio turns it into its own elements. Transparent: sits on whatever background the page has.
+     The white bar floods in from the left on hover (CSS only); the script just makes it come from the side the mouse entered.
+     Font: Nunito (loaded below from smacadams.stevemacadams.workers.dev; with native elements, pick Nunito 900 in Webstudio). -->
+<style>
+@font-face { font-family: "NunitoSite"; src: url("https://smacadams.stevemacadams.workers.dev/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+.ssmn {
+  --white: #ffffff;
+  --black: #000000;
+  --word-weight: 900;
+  display: flex; flex-direction: column; justify-content: center; width: 100%;
+  font-family: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 700;
+}
+.ssmn-door {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.1em 1.25rem; border-top: 2px solid var(--white);
+  color: var(--white); text-decoration: none; overflow: hidden; isolation: isolate; box-sizing: border-box;
+}
+.ssmn-door:last-child { border-bottom: 2px solid var(--white); }
+.ssmn-door::before {
+  content: ""; position: absolute; inset: 0; background: var(--white);
+  transform: scaleX(0); transform-origin: var(--from, left);
+  transition: transform 0.35s cubic-bezier(.7,0,.2,1); z-index: -1;
+}
+.ssmn-door:hover::before, .ssmn-door:focus-visible::before { transform: scaleX(1); }
+.ssmn-word {
+  margin: 0; font-size: clamp(2rem, 10vw, 11rem); font-weight: var(--word-weight); line-height: 1.05;
+  letter-spacing: -0.02em; white-space: nowrap;
+  transition: transform 0.35s cubic-bezier(.7,0,.2,1), color 0.2s;
+}
+.ssmn-door:hover .ssmn-word, .ssmn-door:focus-visible .ssmn-word { transform: translateX(0.1em); color: var(--black); }
+.ssmn-where { font-size: 0.85rem; white-space: nowrap; opacity: 0; transition: opacity 0.25s; color: var(--black); }
+.ssmn-door:hover .ssmn-where, .ssmn-door:focus-visible .ssmn-where { opacity: 1; }
+.ssmn-door:focus-visible { outline: none; }
+@media (max-width: 640px) { .ssmn-where { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ssmn-door::before, .ssmn-word, .ssmn-where { transition: none; } }
+</style>
+<nav class="ssmn">
+  <a class="ssmn-door" href="https://smacadams.com/werk"><span class="ssmn-word">WERK</span><span class="ssmn-where">stuff i made &rarr;</span></a>
+  <a class="ssmn-door" href="https://lab.smacadams.com"><span class="ssmn-word">LAB</span><span class="ssmn-where">stuff i'm making &rarr;</span></a>
+  <a class="ssmn-door" href="https://robotsketchbook.smacadams.com"><span class="ssmn-word">Writing Robot</span><span class="ssmn-where">robotsketchbook &rarr;</span></a>
+  <a class="ssmn-door" href="https://webexperiments.smacadams.com"><span class="ssmn-word">Web Experiments</span><span class="ssmn-where">webexperiments &rarr;</span></a>
+</nav>
+<script>
+document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
+  d.setAttribute('data-ready', '');
+  d.addEventListener('pointerenter', function (e) {
+    var r = d.getBoundingClientRect();
+    d.style.setProperty('--from', e.clientX - r.left < r.width / 2 ? 'left' : 'right');
+  });
+});
+</script>
