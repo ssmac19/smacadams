@@ -9,7 +9,7 @@
   --black: #000000;
   --white: #ffffff;
   --face-red: #ff453a; /* the clip's red as browsers draw it; the screen around the clip matches it */
-  --face-height: 131%;  /* face clip height vs screen height (131% = same head size as before) */
+  --face-height: 152%;  /* face clip height vs screen height (152% = head ~91% of the screen) */
   --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
   --word-weight: 900;
   position: fixed; inset: 0; z-index: 2147483000;   /* above everything else on the Webstudio page */
@@ -21,10 +21,10 @@
 .ssmh, .ssmh * { box-sizing: border-box; margin: 0; }
 html.ssmh-on, html.ssmh-on body { overflow: hidden; }   /* the Webstudio page behind doesn't scroll */
 
-/* the face: 1:2 clip, transparent around the head (WebM alpha; Safari/iPhone get the same clip on red), centred */
+/* the face: 850x1280 clip, transparent around the head (WebM alpha; Safari/iPhone get the same clip on red), centred */
 .ssmh-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--face-red); }
 .ssmh-bg > video {
-  position: absolute; top: 50%; left: 50%; height: var(--face-height); width: auto; aspect-ratio: 1 / 2;
+  position: absolute; top: 50%; left: 50%; height: var(--face-height); width: auto; aspect-ratio: 85 / 128;
   transform: translate(-50%, -50%); object-fit: contain; border: 0;
 }
 
@@ -64,7 +64,7 @@ html.ssmh-on, html.ssmh-on body { overflow: hidden; }   /* the Webstudio page be
 @media (prefers-reduced-motion: reduce) { .ssmh-door::before, .ssmh-word, .ssmh-where { transition: none; } }
 </style>
 
-<div class="ssmh-bg"><video data-alpha="https://media.smacadams.com/home/lapface-v6.webm" data-red="https://media.smacadams.com/home/lapface-v6-red.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+<div class="ssmh-bg"><video data-alpha="https://media.smacadams.com/home/lapflip-v2.webm" data-red="https://media.smacadams.com/home/lapflip-v2-red.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
 
 <header class="ssmh-top"><span class="ssmh-name">Steve MacAdams</span></header>
 

@@ -1,16 +1,16 @@
 <!-- smacadams.com home face video only, for a Webstudio HTML Embed. No size of its own: the video fills whatever box the embed sits in
      (whole clip visible, centred), so size and place it with Webstudio's own style panel and breakpoints:
        put the HTML Embed inside a Box, and style the Box, e.g.
-       Position fixed · Top 50% · Left 50% · Transform translate -50% -50% · Height 131vh · Aspect ratio 1 / 2 · Z-index 0
+       Position fixed · Top 50% · Left 50% · Transform translate -50% -50% · Height 152vh · Aspect ratio 85 / 128 · Z-index 0
        and give the nav's Box Position relative · Z-index 1 (a negative z-index hides the face behind the Body background)
-       (131vh = head about 91% of the screen height; taller = bigger head, the clip's top/bottom just run off-screen).
+       (152vh = head about 91% of the screen height; taller = bigger head, the clip's top/bottom just run off-screen).
      Transparent around the head: the page background colour shows through (set it on the page/Body in Webstudio).
      Chrome / Edge / Firefox get the alpha WebM. Safari and every iPhone browser can't show WebM alpha, so they get the same clip
-     baked onto #ff453a (lapface-v6-red.mp4): if the page colour changes, that file has to be re-made on the new colour. -->
+     baked onto #ff453a (lapflip-v2-red.mp4): if the page colour changes, that file has to be re-made on the new colour. -->
 <style>
 .ssmf { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; pointer-events: none; }
 </style>
-<video class="ssmf" data-alpha="https://media.smacadams.com/home/lapface-v6.webm" data-red="https://media.smacadams.com/home/lapface-v6-red.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+<video class="ssmf" data-alpha="https://media.smacadams.com/home/lapflip-v2.webm" data-red="https://media.smacadams.com/home/lapflip-v2-red.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
 <script>
 document.querySelectorAll('video.ssmf:not([src])').forEach(function (v) {
   var ua = navigator.userAgent;
