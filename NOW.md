@@ -21,6 +21,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-21: tiltdrive click driver = one swell per click (left thumb base, right thumb peak), clicks take turns depth / lens / both, clicks during a swell queue, spring rebound back to base. Defaults: depth+lens on click, size hand (locked at 150), tilt cursor. Steve: no scroll driver.
 - 2026-12-21: `site/tiltdrive.html` (new, deployed): tilt/depth/lens/size each a full-range two-thumb slider (range) + red live line + driver select (hand/cursor/sine/click). Tilt signed -12..12 (range - to + = toward cursor, + to - = away), Turn away gone. Fisheye plain slider; ease + drift speed kept. tilttest.html left as is (Steve's values as defaults).
 - 2026-12-21: tilttest.html opens with the doors/nav hidden (Doors button brings them back); deployed. Opening it from file:// shows no head (the browser blocks the video in WebGL); use the workers.dev URL.
 - 2026-12-21: `site/nav-random-embed.html` (not served): nav + random page colour per load, red #ff453a / mint #7bf1a8 (Steve picked mint as the alt), nav ink flips white/black. Open: iPhone gets the red-baked face mp4, so mint loads show a red box there until a mint-baked face video is made.

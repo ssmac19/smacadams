@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <!-- Test page (workers.dev, noindex), 2026-12-21. Built from tilttest.html (kept as it was). Tilt, depth, lens and size each get a
      full-range slider with two thumbs (the range) and a red line (the live value), plus a driver: hand (left thumb is the
-     value), cursor, sine (sweeps the range) or click (each click anywhere glides to a random spot in the range).
+     value), cursor, sine (sweeps the range) or click (one swell out and back per click; clicks take turns: depth, lens, both; springs back to base).
      Tilt is signed: -12..12 deg, so a range from - to + turns toward the cursor and + to - turns away. Fisheye stays a
      plain slider. Ease = how softly every value follows its driver; drift speed = sine speed. Media as tilttest. -->
 <style id="gl-design-system-variables">
@@ -60,6 +60,7 @@ body { min-height: 100vh; min-height: 100dvh; overflow: hidden; }
 .dr input::-moz-range-track { background: none; }
 .dr input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 10px; height: 1.1rem; border-radius: 3px; background: var(--panel-text); cursor: ew-resize; }
 .dr input::-moz-range-thumb { pointer-events: auto; width: 10px; height: 1.1rem; border: 0; border-radius: 3px; background: var(--panel-text); cursor: ew-resize; }
+.panel .next { text-align: left; opacity: 0.75; }
 .drv.hand .hi, .drv.hand .band { display: none; }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
@@ -75,6 +76,7 @@ body { min-height: 100vh; min-height: 100dvh; overflow: hidden; }
     <option value="media/phone1509-tilt.mp4">phone IMG_1509</option>
   </select></label>
   <div id="drivers"></div>
+  <output id="next" class="next"></output>
   <label>Fisheye<input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.07"><output></output></label>
   <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output></output></label>
   <label>Drift speed<input id="speed" type="range" min="0.1" max="3" step="0.05" value="1"><output></output></label>
@@ -166,9 +168,9 @@ const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 // (tilt 1.5 each way, depth .30, fov 29, size 150, each drifting round that the way the ~ drift did).
 const P = {
   tilt:  { name: 'Tilt (deg)', min: -12, max: 12, step: 0.5, lo: -1.5, hi: 1.5, mode: 'cursor', dp: 1, rate: 0.37 },
-  depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: 0.06, hi: 0.5, mode: 'sine', dp: 2, rate: 0.55 },
-  fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 21, hi: 37, mode: 'sine', dp: 0, rate: 0.35 },
-  size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 145, hi: 155, mode: 'sine', dp: 0, rate: 0.4 },
+  depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: 0.06, hi: 0.45, mode: 'click', dp: 2, rate: 0.55 },
+  fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 29, hi: 52, mode: 'click', dp: 0, rate: 0.35 },
+  size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 150, hi: 155, mode: 'hand', dp: 0, rate: 0.4 },
 };
 const MODES = ['hand', 'cursor', 'sine', 'click'];
 for (const [k, p] of Object.entries(P)) {
@@ -188,6 +190,7 @@ for (const [k, p] of Object.entries(P)) {
   const out = document.createElement('output');
   const sel = document.createElement('select');
   sel.title = 'what moves it';
+  sel.addEventListener('change', () => showNext());
   for (const m of MODES) sel.add(new Option(m, m, false, m === p.mode));
   row.append(nm, dr, out, sel);
   $('drivers').append(row);
@@ -199,7 +202,7 @@ for (const [k, p] of Object.entries(P)) {
   };
   lo.addEventListener('input', sync); hi.addEventListener('input', sync); sel.addEventListener('change', sync);
   sync();
-  Object.assign(p, { el: { dr, out }, f, v: (p.lo + p.hi) / 2, vy: 0, cx: Math.random(), cy: Math.random() });
+  Object.assign(p, { el: { dr, out }, f, v: p.lo, vy: 0, vel: 0, t0: -1e9 });
 }
 
 // ---------- plain sliders + buttons ----------
@@ -248,8 +251,31 @@ addEventListener('pointerdown', e => {
   if (e.target.closest('.panel')) return;
   ptr.x = (e.clientX / innerWidth) * 2 - 1;
   ptr.y = (e.clientY / innerHeight) * 2 - 1;
-  for (const p of Object.values(P)) if (p.mode === 'click') { p.cx = Math.random(); p.cy = Math.random(); }
+  if (performance.now() < busyUntil) queued = true; else fire();
 });
+
+// click: one swell per click (left thumb = base, right thumb = how far it goes), taking turns: each click-mode control on
+// its own, then all of them together (depth, lens, both). A click during a swell waits for it to finish (one queued).
+// The value follows on a spring, so it overshoots a little coming back to base (the rebound).
+let step = 0, busyUntil = 0, queued = false;
+const swellDur = () => 1800 / Math.sqrt(S.speed);
+function sequence() {
+  const ks = Object.keys(P).filter(k => P[k].mode === 'click');
+  return ks.length > 1 ? [...ks.map(k => [k]), ks] : ks.map(k => [k]);
+}
+function fire() {
+  const seq = sequence();
+  if (!seq.length) return;
+  const now = performance.now();
+  for (const k of seq[step % seq.length]) P[k].t0 = now;
+  step++;
+  busyUntil = now + swellDur();
+  showNext();
+}
+function showNext() {
+  const seq = sequence();
+  $('next').textContent = seq.length ? 'next click: ' + seq[step % seq.length].map(k => P[k].name.split(' ')[0].toLowerCase()).join(' + ') : '';
+}
 let gyroBase = null;
 function onOrient(e) {
   if (e.beta == null) return;
@@ -270,7 +296,7 @@ if (matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in windo
 // Where each driver puts the value, as 0..1 across lo -> hi:
 //   cursor: tilt follows x (and y for the nod); depth/lens/size follow how far the cursor is from the middle
 //   sine:   a sine sweep at its own rate (drift speed scales them all)
-//   click:  a random spot, new on every click
+//   click:  one swell base -> far -> base per click, in turns (see fire())
 const clock = new THREE.Clock();
 let t = 0;
 function frame() {
@@ -279,16 +305,23 @@ function frame() {
   t += dt * S.speed;
   const k = 1 - Math.exp(-S.ease * dt);
   const r = Math.min(1, Math.hypot(ptr.x, ptr.y) / Math.SQRT2);
+  const now = performance.now();
+  if (queued && now >= busyUntil) { queued = false; fire(); }
   for (const [key, p] of Object.entries(P)) {
     let x, y = 0.5;
     if (p.mode === 'hand') x = 0;
     else if (p.mode === 'cursor') { if (key === 'tilt') { x = (ptr.x + 1) / 2; y = (ptr.y + 1) / 2; } else x = r; }
     else if (p.mode === 'sine') { x = 0.5 + 0.5 * Math.sin(t * p.rate * 2); y = 0.5 + 0.5 * Math.sin(t * p.rate * 2 * 1.43 + 1.1); }
-    else { x = p.cx; y = p.cy; }
+    else { const u = (now - p.t0) / swellDur(); x = u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0; y = 0.5; }
     let tv = p.lo + (p.hi - p.lo) * x;
-    let ty = p.mode === 'hand' ? 0 : p.lo + (p.hi - p.lo) * y;
+    let ty = p.mode === 'hand' || p.mode === 'click' ? 0 : p.lo + (p.hi - p.lo) * y;
     if (still && key !== 'fov' && key !== 'size') { tv = 0; ty = 0; }
-    p.v += (tv - p.v) * k;
+    if (p.mode === 'click') {
+      // spring: ease sets how stiff, damping .4 = a small overshoot and settle
+      const w = 2 * Math.PI * (0.4 + S.ease * 0.2), z = 0.4;
+      p.vel += (w * w * (tv - p.v) - 2 * z * w * p.vel) * dt;
+      p.v += p.vel * dt;
+    } else { p.v += (tv - p.v) * k; p.vel = 0; }
     p.vy += (ty - p.vy) * k;
     p.el.dr.style.setProperty('--v', THREE.MathUtils.clamp(p.f(p.v), 0, 1));
     p.el.out.textContent = p.v.toFixed(p.dp);
@@ -317,6 +350,7 @@ function frame() {
   renderer.render(postScene, postCam);
   requestAnimationFrame(frame);
 }
+showNext();
 video.play().catch(() => addEventListener('pointerdown', () => video.play(), { once: true }));
 frame();
 </script>
