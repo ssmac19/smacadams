@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- local tool, not deployed (.assetsignore): face-embed + nav-embed placed the way Steve would in Webstudio, to test them -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>embed test</title>
+<style id="gl-design-system-variables">
+:root { --page-bg: #ff453a; --face-h: 131vh; }
+@media (min-width: 2200px) { :root { --face-h: 150vh; } }
+</style>
+<style>
+html, body { margin: 0; min-height: 100vh; background: var(--page-bg); }
+/* stand-ins for Webstudio Boxes styled in the panel */
+.face-box { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); height: var(--face-h); aspect-ratio: 1 / 2; z-index: 0; }
+.nav-box { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; }
+.embed { display: contents; } /* Webstudio's HTML Embed wrapper */
+</style>
+</head>
+<body>
+<div class="face-box"><div class="embed" data-src="face-embed.html"></div></div>
+<div class="nav-box"><div class="embed" data-src="nav-embed.html"></div></div>
+<script>
+// inject each embed like an HTML Embed does (scripts re-created so they run)
+document.querySelectorAll('.embed').forEach(async el => {
+  el.innerHTML = await (await fetch(el.dataset.src)).text();
+  el.querySelectorAll('script').forEach(old => { const s = document.createElement('script'); s.textContent = old.textContent; old.replaceWith(s); });
+});
+</script>
+</body>
+</html>
