@@ -22,7 +22,7 @@
   --black: #000000;
   --white: #ffffff;
   --face-red: #ff453a; /* the clip's red as browsers draw it (sampled from Chrome); the screen around the clip matches it */
-  --face-scale: 1.53; /* lapface-v5 (vimeo 1199005564) has the face ~1.53x smaller than v4; 1.53 = same size as v4, 1 = the clip as rendered */
+  --face-height: 131%; /* lapface-v6 frame height vs screen height; 131% = head the same size as v5 at 1.53 (head ~91% of screen). Top/bottom run off-screen. */
   --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
   --word-weight: 900;
 }
@@ -63,16 +63,17 @@ body {
   object-position: center;
   border: 0;
 }
-/* the lapface clip is square: screen height x --face-scale, centred (at scale 1 its top/bottom edge = top/bottom of screen).
-   Phones: it's wider than the screen, so its plain red sides run off-screen. Wide screens: page red fills the sides. */
+/* lapface-v6: 1:2 clip, transparent around the head (WebM alpha), so the page red shows through; --face-height tall, centred.
+   Safari/iPhone get lapface-v6-red.mp4 (same clip on red, no alpha) - see the script after the video. */
 .bg > video.face {
-  inset: 0 auto;
+  inset: auto;
+  top: 50%;
   left: 50%;
   width: auto;
-  height: 100%;
-  aspect-ratio: 1 / 1;
-  transform: translateX(-50%) scale(var(--face-scale));
-  object-fit: cover;
+  height: var(--face-height);
+  aspect-ratio: 1 / 2;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
 }
 
 .top, .bottom {
@@ -159,7 +160,15 @@ body {
 <body>
 
 <!-- BACKGROUND: the laplacian filter face goes inside this div (video / img / iframe / canvas all fill the screen) -->
-<div class="bg" id="bg"><video class="face" src="media/lapface-v5.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+<div class="bg" id="bg"><video class="face" data-alpha="media/lapface-v6.webm" data-red="media/lapface-v6-red.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+<script>
+// Safari and every iPhone browser (WebKit) can't show WebM alpha: give them the clip on red. Everyone else: the WebM with alpha.
+(() => {
+  const v = document.querySelector('.bg > video.face'), ua = navigator.userAgent;
+  const webkit = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua);
+  v.src = webkit ? v.dataset.red : v.dataset.alpha;
+})();
+</script>
 
 <header class="top">
   <span class="name">Steve MacAdams</span>

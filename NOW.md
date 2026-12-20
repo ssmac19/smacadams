@@ -15,10 +15,11 @@
 ## Waiting on Steve
 - Cloudflare â†’ Workers & Pages â†’ smacadams â†’ Settings â†’ Builds â†’ Connect `ssmac19/smacadams`, branch main (repo pushed 2026-12-14).
 - Fresh Webstudio export of smacadams.com before cutover (archive repo is Dec 2025; pages made since are missing). Needs a Webstudio share link with build access for `webstudio` CLI.
-- Look at home full-screen on a wide monitor: at `--face-scale: 1.53` the clip may not reach the sides (faint seam stripes). Fix if seen.
+- Home face v6: decide on the pop frames (hard side edges on desktop): live with it or re-export wider. Check on an iPhone (gets the red mp4). Re-paste home-embed.html in Webstudio.
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-19: Home face → **lapface-v6** with alpha (Steve's AE ProRes 4444 `E:\ssSM_initials\ssmaecomps (converted).aep_AME\lapFaceV6.mov`, 960x1920). `media/lapface-v6.webm` (VP9 alpha) for Chrome/Edge/Firefox; WebKit (Safari, all iPhone browsers) gets `media/lapface-v6-red.mp4` (same clip on #ff453a) via a small UA script after the video: this ffmpeg can't encode HEVC alpha. `--face-scale` replaced by `--face-height: 131%` (head same size as v5). Also on busket `home/`; **home-embed.html needs re-pasting in Webstudio**. Known: ~30 frames (pops, worst 279–288) the head is wider than the comp, so on wide desktops it shows hard left/right edges for a moment; fix = re-export from AE with a wider comp. Preview server config: `site/.claude/launch.json` (kept off the site by .assetsignore).
 - 2026-12-19: `site/home-embed.html`: the home page as one Webstudio HTML Embed (lone element on the smacadams.com home page; WERK → https://smacadams.com/werk). Hand-written copy of site/index.html with ssmh- prefixed classes: keep the two in step. Face video now also on busket `home/lapface-v5.mp4`.
 - 2026-12-17: `site/reelcard/opener-embed.html` (generated): paste once into any page (Webstudio), loads the card engine from workers.dev; then any element with data-reelcard="boxdust"/"stoopid" opens the card (no Webstudio Dialog needed). Engine ✕ now written as \u2715 (showed as mojibake on pages without UTF-8).
 - 2026-12-17: Box Dust stills swapped for 1920 frames (Drive "hermes stills seq" download + "stills from basement"), new rows under sftface, bvface, glitch, and the bottom small row; picks sheet `boxdust_web\stills-sorted.jpg`. Reel now boxreel3 (vimeo 1136237951, the edit with the green part). Box Dust card-embed needs re-pasting in Webstudio.

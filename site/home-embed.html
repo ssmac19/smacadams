@@ -9,7 +9,7 @@
   --black: #000000;
   --white: #ffffff;
   --face-red: #ff453a; /* the clip's red as browsers draw it; the screen around the clip matches it */
-  --face-scale: 1.53;  /* face size: 1 = the clip as rendered */
+  --face-height: 131%;  /* face clip height vs screen height (131% = same head size as before) */
   --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
   --word-weight: 900;
   position: fixed; inset: 0; z-index: 2147483000;   /* above everything else on the Webstudio page */
@@ -21,11 +21,11 @@
 .ssmh, .ssmh * { box-sizing: border-box; margin: 0; }
 html.ssmh-on, html.ssmh-on body { overflow: hidden; }   /* the Webstudio page behind doesn't scroll */
 
-/* the face: square clip, screen height x --face-scale, centred; red fills the sides */
+/* the face: 1:2 clip, transparent around the head (WebM alpha; Safari/iPhone get the same clip on red), centred */
 .ssmh-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--face-red); }
 .ssmh-bg > video {
-  position: absolute; top: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 1 / 1;
-  transform: translateX(-50%) scale(var(--face-scale)); object-fit: cover; border: 0;
+  position: absolute; top: 50%; left: 50%; height: var(--face-height); width: auto; aspect-ratio: 1 / 2;
+  transform: translate(-50%, -50%); object-fit: contain; border: 0;
 }
 
 .ssmh-top, .ssmh-bottom { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: max(1rem, env(safe-area-inset-top)) 1.25rem 1rem; }
@@ -64,7 +64,7 @@ html.ssmh-on, html.ssmh-on body { overflow: hidden; }   /* the Webstudio page be
 @media (prefers-reduced-motion: reduce) { .ssmh-door::before, .ssmh-word, .ssmh-where { transition: none; } }
 </style>
 
-<div class="ssmh-bg"><video src="https://media.smacadams.com/home/lapface-v5.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+<div class="ssmh-bg"><video data-alpha="https://media.smacadams.com/home/lapface-v6.webm" data-red="https://media.smacadams.com/home/lapface-v6-red.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
 
 <header class="ssmh-top"><span class="ssmh-name">Steve MacAdams</span></header>
 
@@ -87,6 +87,9 @@ html.ssmh-on, html.ssmh-on body { overflow: hidden; }   /* the Webstudio page be
   // move to the top of the page: a parent with a transform (Webstudio Animation Group, animated box) would trap the full-screen layer
   if (root.parentNode !== document.body) document.body.appendChild(root);
   document.documentElement.classList.add('ssmh-on');
+  // Safari and every iPhone browser (WebKit) can't show WebM alpha: they get the clip on red
+  var v = root.querySelector('.ssmh-bg > video'), ua = navigator.userAgent;
+  v.src = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua) ? v.dataset.red : v.dataset.alpha;
   root.querySelectorAll('.ssmh-door').forEach(function (d) {
     d.addEventListener('pointerenter', function (e) {
       var r = d.getBoundingClientRect();
