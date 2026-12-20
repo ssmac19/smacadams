@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tilt test: face follows the cursor</title>
+<!-- Local test page (kept off the deployed site by .assetsignore). The home face as a depth-displaced plane in three.js;
+     the camera tilts a few degrees with the cursor. Media: media/lapflip-v2-tilt.mp4 (left = colour on black, right top = matte,
+     right bottom = depth), made by tools/face-depth.py. One mp4, so Safari/iPhone get real transparency too. -->
+<style id="gl-design-system-variables">
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --face-red: #ff453a;
+  --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --word-weight: 900;
+  --panel-bg: rgba(0, 0, 0, 0.72);
+  --panel-text: #ffffff;
+}
+</style>
+<style>
+@font-face { font-family: "NunitoSite"; src: url("fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--black); }
+body {
+  color: var(--white);
+  font-family: var(--font-round);
+  font-weight: 700;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+.bg { position: fixed; inset: 0; z-index: -2; background: var(--face-red); }
+.bg > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.top, .bottom { display: flex; justify-content: space-between; padding: 1rem 1.25rem; }
+.name { font-size: 1.5rem; font-weight: var(--word-weight); }
+.doors { display: flex; flex-direction: column; justify-content: center; }
+.door {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.1em 1.25rem; border-top: 2px solid var(--white); color: var(--white); text-decoration: none;
+}
+.door:last-child { border-bottom: 2px solid var(--white); }
+.word { font-size: clamp(2rem, 10vw, 11rem); font-weight: var(--word-weight); line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
+body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidden; }
+
+.panel {
+  position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 5;
+  background: var(--panel-bg); color: var(--panel-text);
+  font: 600 12px/1.4 system-ui, sans-serif; padding: 0.7rem 0.8rem; border-radius: 8px;
+  display: grid; gap: 0.35rem; width: 15rem;
+}
+.panel label { display: grid; grid-template-columns: 5.5rem 1fr 2.4rem; align-items: center; gap: 0.4rem; }
+.panel .row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.panel button { font: inherit; padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid var(--panel-text); background: none; color: inherit; cursor: pointer; }
+.panel button[aria-pressed="true"] { background: var(--panel-text); color: var(--black); }
+.panel output { text-align: right; }
+.panel.hidden > :not(.keep) { display: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<video id="src" src="media/lapflip-v2-tilt.mp4" autoplay muted loop playsinline preload="auto" crossorigin="anonymous" hidden></video>
+
+<header class="top"><span class="name">Steve MacAdams</span></header>
+<nav class="doors">
+  <a class="door" href="#"><span class="word">WERK</span></a>
+  <a class="door" href="#"><span class="word">LAB</span></a>
+  <a class="door" href="#"><span class="word">Writing Robot</span></a>
+  <a class="door" href="#"><span class="word">Web Experiments</span></a>
+</nav>
+<footer class="bottom"><span>ssm@smacadams.com</span></footer>
+
+<div class="panel" id="panel">
+  <label>Tilt (deg)<input id="tilt" type="range" min="0" max="12" step="0.5" value="4"><output for="tilt"></output></label>
+  <label>Depth<input id="depth" type="range" min="0" max="0.4" step="0.01" value="0.14"><output for="depth"></output></label>
+  <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output for="ease"></output></label>
+  <label>Lens (fov)<input id="fov" type="range" min="10" max="60" step="1" value="28"><output for="fov"></output></label>
+  <label>Size (%)<input id="size" type="range" min="100" max="180" step="1" value="152"><output for="size"></output></label>
+  <label>Page colour<input id="col" type="color" value="#ff453a"><output></output></label>
+  <div class="row">
+    <button type="button" id="invert" aria-pressed="false">Turn away</button>
+    <button type="button" id="flat" aria-pressed="false">Flat (A/B)</button>
+    <button type="button" id="showdepth" aria-pressed="false">Show depth</button>
+    <button type="button" id="doors" aria-pressed="true">Doors</button>
+    <button type="button" id="gyro" hidden>Phone tilt</button>
+  </div>
+  <div class="row keep"><button type="button" id="hide">Hide panel (H)</button></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const $ = id => document.getElementById(id);
+const video = $('src');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+$('bg').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 1000);
+const D = 10; // camera distance to the face plane
+
+const tex = new THREE.VideoTexture(video);
+tex.minFilter = tex.magFilter = THREE.LinearFilter;
+tex.generateMipmaps = false;
+tex.colorSpace = THREE.NoColorSpace; // pass the video's colours straight through (matches the <video> on the live page)
+
+// 850x1280 face; packed video is 1700x1280: colour on the left, matte top-right, depth bottom-right (white = near)
+const ASPECT = 850 / 1280;
+const geo = new THREE.PlaneGeometry(ASPECT, 1, 170, 256);
+const mat = new THREE.ShaderMaterial({
+  transparent: true,
+  premultipliedAlpha: true,
+  uniforms: { map: { value: tex }, uDepth: { value: 0 }, uShowDepth: { value: 0 } },
+  vertexShader: /* glsl */`
+    uniform sampler2D map; uniform float uDepth;
+    varying vec2 vUv;
+    float depthAt(vec2 uv) { return texture2D(map, vec2(0.5 + uv.x * 0.5, uv.y * 0.5)).r; }
+    void main() {
+      vUv = uv;
+      // a small blur so the mesh doesn't pick up pixel noise from the depth map
+      vec2 e = vec2(2.0 / 850.0, 2.0 / 1280.0);
+      float d = depthAt(uv) * 0.4 + (depthAt(uv + vec2(e.x, 0.0)) + depthAt(uv - vec2(e.x, 0.0)) + depthAt(uv + vec2(0.0, e.y)) + depthAt(uv - vec2(0.0, e.y))) * 0.15;
+      vec3 p = position; p.z += d * uDepth;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D map; uniform float uShowDepth;
+    varying vec2 vUv;
+    void main() {
+      vec3 c = texture2D(map, vec2(vUv.x * 0.5, vUv.y)).rgb;           // already premultiplied (on black)
+      float a = texture2D(map, vec2(0.5 + vUv.x * 0.5, 0.5 + vUv.y * 0.5)).r;
+      float d = texture2D(map, vec2(0.5 + vUv.x * 0.5, vUv.y * 0.5)).r;
+      c = mix(c, vec3(d) * a, uShowDepth);
+      if (a < 0.004) discard;
+      gl_FragColor = vec4(c, a);
+    }`,
+});
+const face = new THREE.Mesh(geo, mat);
+scene.add(face);
+
+// settings
+const S = {};
+const inputs = ['tilt', 'depth', 'ease', 'fov', 'size'];
+function readInputs() {
+  for (const k of inputs) { S[k] = parseFloat($(k).value); $(k).nextElementSibling.textContent = $(k).value; }
+  layout();
+}
+inputs.forEach(k => $(k).addEventListener('input', readInputs));
+$('col').addEventListener('input', e => document.documentElement.style.setProperty('--face-red', e.target.value));
+const toggles = {};
+for (const id of ['invert', 'flat', 'showdepth', 'doors']) {
+  const b = $(id);
+  toggles[id] = b.getAttribute('aria-pressed') === 'true';
+  b.addEventListener('click', () => {
+    toggles[id] = !toggles[id]; b.setAttribute('aria-pressed', toggles[id]);
+    document.body.classList.toggle('nodoors', !toggles.doors);
+  });
+}
+const hide = () => $('panel').classList.toggle('hidden');
+$('hide').addEventListener('click', hide);
+addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H') hide(); });
+
+// size: the face plane is --size % of the screen height at the plane, like --face-height on the live page
+function layout() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = S.fov;
+  camera.updateProjectionMatrix();
+  const visH = 2 * D * Math.tan(THREE.MathUtils.degToRad(S.fov / 2));
+  const H = visH * S.size / 100;
+  face.scale.set(H, H, H);
+  S.planeH = H;
+}
+addEventListener('resize', layout);
+
+// pointer / phone tilt -> target angles (-1..1)
+const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  target.x = (e.clientX / innerWidth) * 2 - 1;
+  target.y = (e.clientY / innerHeight) * 2 - 1;
+});
+document.documentElement.addEventListener('pointerleave', () => { target.x = 0; target.y = 0; });
+
+let gyroBase = null;
+function onOrient(e) {
+  if (e.beta == null) return;
+  if (!gyroBase) gyroBase = { b: e.beta, g: e.gamma };
+  target.x = THREE.MathUtils.clamp((e.gamma - gyroBase.g) / 20, -1, 1);
+  target.y = THREE.MathUtils.clamp((e.beta - gyroBase.b) / 20, -1, 1);
+}
+if (matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window) {
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    // iPhone: needs a tap to ask
+    $('gyro').hidden = false;
+    $('gyro').addEventListener('click', async () => {
+      if (await DeviceOrientationEvent.requestPermission() === 'granted') addEventListener('deviceorientation', onOrient);
+    });
+  } else addEventListener('deviceorientation', onOrient);
+}
+
+const clock = new THREE.Clock();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  const k = 1 - Math.exp(-S.ease * dt); // frame-rate independent easing
+  const flat = toggles.flat;
+  const tx = reduced ? 0 : target.x, ty = reduced ? 0 : target.y;
+  cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
+
+  const depth = flat ? 0 : S.depth;             // in face-heights (the mesh is scaled by planeH)
+  mat.uniforms.uDepth.value = depth;
+  mat.uniforms.uShowDepth.value = toggles.showdepth ? 1 : 0;
+
+  // orbit the camera around a point inside the head; default: the face turns toward the cursor
+  const dir = toggles.invert ? 1 : -1;
+  const yaw = THREE.MathUtils.degToRad(S.tilt) * cur.x * dir * (flat ? 0 : 1);
+  const pitch = THREE.MathUtils.degToRad(S.tilt) * cur.y * -dir * (flat ? 0 : 1);
+  const pivot = new THREE.Vector3(0, 0, depth * S.planeH * 0.45);
+  camera.position.set(
+    pivot.x + D * Math.sin(yaw) * Math.cos(pitch),
+    pivot.y + D * Math.sin(pitch),
+    pivot.z + D * Math.cos(yaw) * Math.cos(pitch));
+  camera.lookAt(pivot);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+readInputs();
+video.play().catch(() => addEventListener('pointerdown', () => video.play(), { once: true }));
+frame();
+</script>
+</body>
+</html>
