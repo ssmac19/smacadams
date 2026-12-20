@@ -9,7 +9,7 @@
        media/lapflip-v2-tilt.mp4    1700x1280 pack: left colour (premultiplied on black), right top matte, right bottom depth
        media/lapflip-v2-motion.json per-frame head size, so the camera reacts to the clip's own pops
      The face (depth, fisheye) stays as set; the clip's pops and the drift move the CAMERA on springs: it recoils back
-     and springs in, rolls, orbits, and the lens does a dolly zoom. The cursor tilts and zooms. Click the head = punch: he's
+     and springs in, orbits, and the lens does a dolly zoom. The cursor tilts and zooms. Click the head = punch: he's
      knocked back into space (pushed away, turned away from the hit, panned off) and springs back on his own.
      Nav doors removed from this page for now (Steve, 2026-12-20); the close/animate-out version is in git (255ea64). -->
 <style id="gl-design-system-variables">
@@ -95,7 +95,6 @@ body.punch { cursor: crosshair; }
 
   <div class="sec"><span>camera &middot; [~] = live</span></div>
   <div class="p" data-k="tilt"><button type="button" class="lfo" aria-pressed="true" title="drift when the cursor rests">~</button><span>orbit deg</span><output></output><input type="range" min="0" max="12" step="0.5" value="4"></div>
-  <div class="p" data-k="roll"><button type="button" class="lfo" aria-pressed="true" title="camera roll (dutch angle): drifts, kicks on pops and punches">~</button><span>roll deg</span><output></output><input type="range" min="0" max="10" step="0.5" value="2.5"></div>
   <div class="p" data-k="czoom"><span></span><span>cursor zoom %</span><output></output><input type="range" min="0" max="40" step="1" value="12" title="cursor toward the middle = push in, toward the edges = pull back"></div>
   <div class="p" data-k="fov"><button type="button" class="lfo" aria-pressed="true" title="dolly zoom on pops">~</button><span>lens fov</span><output></output><input type="range" min="10" max="70" step="1" value="28"></div>
   <div class="p" data-k="size"><button type="button" class="lfo" aria-pressed="true" title="camera distance: recoils back on pops, a late operator re-frames">~</button><span>dolly / framing %</span><output></output><input type="range" min="100" max="180" step="1" value="152"></div>
@@ -283,7 +282,7 @@ class Spring {
   }
 }
 const sp = { yaw: new Spring(), pitch: new Spring(), depth: new Spring(S.depth), fov: new Spring(S.fov), size: new Spring(S.size),
-             fish: new Spring(S.fish), push: new Spring(), panX: new Spring(), panY: new Spring(), roll: new Spring() };
+             fish: new Spring(S.fish), push: new Spring(), panX: new Spring(), panY: new Spring() };
 // "sine noise": three sines at unrelated rates; -1..1
 const noise = (t, s) => Math.sin(t * 0.61 + s) * 0.5 + Math.sin(t * 1.43 + s * 2.7) * 0.3 + Math.sin(t * 3.07 + s * 5.1) * 0.2;
 
@@ -303,7 +302,6 @@ addEventListener('pointerdown', e => {
   sp.pitch.v += hy * 9 * k * dir;
   sp.panX.v += hx * 2.2 * k;                // and the whole head is shoved away from the hit
   sp.panY.v += hy * 2.2 * k;
-  sp.roll.v += hx * 40 * k;                 // camera rolls with the hit (deg/s)
 });
 
 // clip frame from the video's own clock (requestVideoFrameCallback when there is one)
@@ -380,9 +378,6 @@ function frame() {
   // fisheye: follows the head size, lagging behind (follow-through)
   const fish = S.fish;
 
-  // roll (dutch angle): slow drift; pops kick it, alternating sides
-  if (live.roll && R) sp.roll.v += vk * R * S.roll * 0.8 * (Math.floor(fi / 40) % 2 ? 1 : -1); // side flips every ~1.7 s, not per frame
-  const roll = THREE.MathUtils.clamp(sp.roll.step(live.roll ? Dr * S.roll * noise(t * 0.45, 5.5) : 0, dt, hz * 0.7, zeta), -S.roll * 3, S.roll * 3);
 
   // punch springs: heavier (slower) than the rest, same bounce
   const push = THREE.MathUtils.clamp(sp.push.step(0, dt, hz * 0.6, zeta), -0.5, 4);
@@ -409,7 +404,6 @@ function frame() {
   const pivot = new THREE.Vector3(pan[0], pan[1], dUsed * H0 * 0.45);
   camera.position.set(pivot.x + D * Math.sin(yaw) * Math.cos(pitch), pivot.y + D * Math.sin(pitch), pivot.z + D * Math.cos(yaw) * Math.cos(pitch));
   camera.lookAt(pivot);
-  camera.rotateZ(THREE.MathUtils.degToRad(flat ? 0 : roll));
   fishNow = flat ? 0 : fish;
   post.material.uniforms.uFish.value = fishNow;
 
@@ -418,7 +412,7 @@ function frame() {
 
   // telemetry (every other frame)
   if (!$('tele').classList.contains('hidden') && (tick++ & 1) === 0) {
-    const vals = { tilt: [deg ? Math.hypot(yaw, pitch) * 180 / Math.PI : 0, 0, 12, 1], czoom: [(zoomIn - 1) * 100, -40, 40, 1], roll: [flat ? 0 : roll, -10, 10, 1],
+    const vals = { tilt: [deg ? Math.hypot(yaw, pitch) * 180 / Math.PI : 0, 0, 12, 1], czoom: [(zoomIn - 1) * 100, -40, 40, 1],
       depth: [dUsed, -0.4, 0.4, 3], fov: [fovUsed, 10, 70, 1], size: [sizeUsed, 100, 180, 1], fish: [fishNow, -0.2, 0.6, 3],
       spring: [S.spring, 0.5, 8, 1], bounce: [S.bounce, 0, 1, 2], react: [R, 0, 2, 2], drift: [Dr, 0, 1, 2], speed: [S.speed, 0.1, 3, 2],
       hit: [S.hit, 0.2, 3, 2], push: [push, -0.5, 3, 2] };
