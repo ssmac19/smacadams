@@ -134,7 +134,7 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
     </span>
     <select id="quant" title="the grid hits snap to"><option value="16">1/16</option><option value="32">1/32</option><option value="0" selected>free</option></select>
   </div>
-  <p class="hint">click anywhere = a random move. pads / keys 1-8 pick one. timing: free, or snapped to 1/16 or 1/32 of the loop.</p>
+  <p class="hint">click anywhere = a random move. pads pick one. timing: free, or snapped to 1/16 or 1/32 of the loop.</p>
   <details><summary>settings</summary>
   <p class="hint">~ = animated (on by default). Slider = centre, the drift swings round it.</p>
   <label>Tilt (deg)<input id="tilt" type="range" min="0" max="12" step="0.5" value="4"><output for="tilt"></output><button type="button" class="anim" data-for="tilt" aria-pressed="true" title="drift when the cursor rests">~</button></label>
@@ -418,7 +418,7 @@ const PADS = [
   { name: 'stab',     k: { size: 14, depth: 0.18, fish: 0.12 }, rel: 0.12, short: true },
 ];
 const padEls = PADS.map((p, i) => {
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = `${i + 1} ${p.name}`;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.title = `key ${i + 1}`;
   b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(i); });
   b.addEventListener('pointerup', () => release(i));
   b.addEventListener('pointercancel', () => release(i));
