@@ -5,34 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>tilt test: face follows the cursor</title>
 <meta name="robots" content="noindex">
-<!-- Local test page (kept off the deployed site by .assetsignore). The home face (lapflip-v2, Steve's keeper) as a
-     depth-displaced plane in three.js.
-       media/lapflip-v2-tilt.mp4    1700x1280 pack: left colour (premultiplied on black), right top matte, right bottom depth
-       media/lapflip-v2-motion.json per-frame head size, so the camera reacts to the clip's own pops
-     The face (depth, fisheye) stays as set; the clip's pops and the drift move the CAMERA on springs: it recoils back
-     and springs in, orbits, and the lens does a dolly zoom. The cursor tilts and zooms. Click the head = punch: he's
-     knocked back into space (pushed away, turned away from the hit, panned off) and springs back on his own.
-     MOVE: a click anywhere glides the camera sliders (framing, lens, depth, rest push) to new settings, like a slow
-     pan-zoom; the head stays centred. Left alone, a move starts by itself on the clip's pops. (The "shots" version of
-     2026-12-21 is kept as tiltshots.html.)
-     Nav doors removed from this page for now (Steve, 2026-12-20); the close/animate-out version is in git (255ea64). -->
+<!-- Test page (workers.dev, noindex). Restored 2026-12-21 to the 0e00f9e version Steve liked (three takes, every control
+     drifting), minus the music. Later versions: tiltmove.html (click glides the camera), tiltshots.html (click-to-cycle shots). The home face as a depth-displaced plane in three.js;
+     the camera tilts a few degrees with the cursor. Media: media/lapflip-v2-tilt.mp4 (left = colour on black, right top = matte,
+     right bottom = depth), made by tools/face-depth.py. One mp4, so Safari/iPhone get real transparency too.
+     Every control drifts by default (~ buttons); depth swings through negative (hollow face). Sound menu = local test tracks
+     in media/audio-local/ (commercial music: .assetsignore'd and gitignored, never deployed). -->
 <style id="gl-design-system-variables">
 :root {
   --black: #000000;
   --white: #ffffff;
   --face-red: #ff453a;
   --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
-  --font-mono: "JetBrainsSite", "JetBrains Mono", ui-monospace, monospace;
   --word-weight: 900;
-  --tele: rgba(255, 255, 255, 0.82);       /* telemetry text + lines */
-  --tele-dim: rgba(255, 255, 255, 0.38);
-  --tele-fill: rgba(255, 255, 255, 0.9);
-  --tele-size: 10px;
+  --panel-bg: rgba(0, 0, 0, 0.72);
+  --panel-text: #ffffff;
 }
 </style>
 <style>
 @font-face { font-family: "NunitoSite"; src: url("fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
-@font-face { font-family: "JetBrainsSite"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-display: swap; }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--black); }
 body {
@@ -47,42 +38,39 @@ body {
 }
 .bg { position: fixed; inset: 0; z-index: -2; background: var(--face-red); }
 .bg > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-body { cursor: pointer; }
-.tele { cursor: default; }
 
-.top, .bottom { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; }
+.top, .bottom { display: flex; justify-content: space-between; padding: 1rem 1.25rem; }
 .name { font-size: 1.5rem; font-weight: var(--word-weight); }
+.doors { display: flex; flex-direction: column; justify-content: center; }
+.door {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.1em 1.25rem; border-top: 2px solid var(--white); color: var(--white); text-decoration: none;
+}
+.door:last-child { border-bottom: 2px solid var(--white); }
+.word { font-size: clamp(2rem, 10vw, 11rem); font-weight: var(--word-weight); line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
+body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidden; }
 
-/* ---- telemetry: no box, thin lines, mono caps, live numbers + traces ---- */
-.tele {
-  position: fixed; right: 1rem; bottom: 1rem; z-index: 5;
-  width: min(19rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; overflow-x: hidden;
-  font: var(--tele-size)/1.5 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--tele); text-shadow: 0 0 6px rgba(0, 0, 0, 0.25);
-  display: grid; gap: 0.15rem; scrollbar-width: none;
+.panel {
+  position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 5;
+  background: var(--panel-bg); color: var(--panel-text);
+  font: 600 12px/1.4 system-ui, sans-serif; padding: 0.7rem 0.8rem; border-radius: 8px;
+  display: grid; gap: 0.35rem; width: 15rem;
 }
-.tele .head { display: flex; justify-content: space-between; color: var(--tele-dim); border-bottom: 1px solid var(--tele-dim); padding-bottom: 0.2rem; }
-.tele canvas.clip { width: 100%; height: 22px; display: block; }
-.tele .sec { display: flex; justify-content: space-between; align-items: center; color: var(--tele-dim); margin-top: 0.4rem; border-top: 1px solid var(--tele-dim); padding-top: 0.2rem; }
-.tele .p { display: grid; grid-template-columns: 1.5rem 5.6rem 3.6rem 1fr; align-items: center; gap: 0.4rem; }
-.tele .p output { text-align: right; font-variant-numeric: tabular-nums; }
-.tele .p .trace { grid-column: 4; grid-row: 1; width: 100%; height: 16px; pointer-events: none; }
-.tele .p input[type=range] { grid-column: 4; grid-row: 1; width: 100%; min-width: 0; margin: 0; background: none; -webkit-appearance: none; appearance: none; height: 16px; cursor: ew-resize; }
-.tele input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--tele-dim); }
-.tele input[type=range]::-moz-range-track { height: 1px; background: var(--tele-dim); }
-.tele input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 2px; height: 11px; margin-top: -5px; background: var(--tele-fill); border: 0; }
-.tele input[type=range]::-moz-range-thumb { width: 2px; height: 11px; background: var(--tele-fill); border: 0; border-radius: 0; }
-.tele button {
-  font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none;
-  border: 1px solid var(--tele-dim); border-radius: 0; padding: 0.05rem 0.35rem; cursor: pointer;
-}
-.tele button[aria-pressed="true"] { background: var(--tele-fill); color: var(--black); border-color: var(--tele-fill); text-shadow: none; }
-.tele .lfo { padding: 0; width: 1.5rem; }
-.tele .row { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.3rem; }
-.tele .pick { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.4rem; align-items: center; }
-.tele .off { opacity: 0.3; }
-.tele input[type=color] { width: 100%; height: 14px; border: 1px solid var(--tele-dim); background: none; padding: 0; }
-.tele.hidden > :not(.keep) { display: none; }
+.panel label { display: grid; grid-template-columns: 6rem 1fr 2.6rem 1.6rem; align-items: center; gap: 0.4rem; }
+.panel { max-height: calc(100dvh - 1.5rem); overflow-y: auto; overflow-x: hidden; width: min(18rem, calc(100vw - 1.5rem)); }
+.panel .hint { font-weight: 400; opacity: 0.75; }
+.panel input[type=range] { min-width: 0; width: 100%; }
+.panel .row button { flex: 0 1 auto; }
+.panel button.anim { padding: 0; width: 1.6rem; }
+.meters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
+.meters span { --lvl: 0; position: relative; text-align: center; padding: 0.1rem 0; border: 1px solid var(--panel-text); border-radius: 3px; overflow: hidden; isolation: isolate; }
+.meters span::before { content: ""; position: absolute; inset: 0; background: var(--panel-text); opacity: 0.45; transform: scaleX(var(--lvl)); transform-origin: left; z-index: -1; }
+.panel .row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.panel button { font: inherit; padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid var(--panel-text); background: none; color: inherit; cursor: pointer; }
+.panel button[aria-pressed="true"] { background: var(--panel-text); color: var(--black); }
+.panel output { text-align: right; }
+.panel select { font: inherit; grid-column: 2 / 5; }
+.panel.hidden > :not(.keep) { display: none; }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
@@ -91,48 +79,48 @@ body { cursor: pointer; }
 <video id="src" src="media/lapflip-v2-tilt.mp4" autoplay muted loop playsinline preload="auto" crossorigin="anonymous" hidden></video>
 
 <header class="top"><span class="name">Steve MacAdams</span></header>
-<main></main>
+<nav class="doors">
+  <a class="door" href="#"><span class="word">WERK</span></a>
+  <a class="door" href="#"><span class="word">LAB</span></a>
+  <a class="door" href="#"><span class="word">Writing Robot</span></a>
+  <a class="door" href="#"><span class="word">Web Experiments</span></a>
+</nav>
 <footer class="bottom"><span>ssm@smacadams.com</span></footer>
 
-<div class="tele" id="tele">
-  <div class="head keep"><span id="hdr">face/tilt</span><span id="hdr2"></span></div>
-  <canvas class="clip" id="clip" title="head size over the loop; line = now"></canvas>
-
-  <div class="sec"><span>camera &middot; [~] = live</span></div>
-  <div class="p" data-k="tilt"><button type="button" class="lfo" aria-pressed="true" title="drift when the cursor rests">~</button><span>orbit deg</span><output></output><input type="range" min="0" max="12" step="0.5" value="4"></div>
-  <div class="p" data-k="czoom"><span></span><span>cursor zoom %</span><output></output><input type="range" min="0" max="40" step="1" value="12" title="cursor toward the middle = push in, toward the edges = pull back"></div>
-  <div class="p" data-k="fov"><button type="button" class="lfo" aria-pressed="true" title="dolly zoom on pops">~</button><span>lens fov</span><output></output><input type="range" min="10" max="70" step="1" value="28"></div>
-  <div class="p" data-k="size"><button type="button" class="lfo" aria-pressed="true" title="camera distance: recoils back on pops, a late operator re-frames">~</button><span>dolly / framing %</span><output></output><input type="range" min="100" max="180" step="1" value="152"></div>
-
-  <div class="sec"><span>face &middot; fixed</span></div>
-  <div class="p" data-k="depth"><span></span><span>depth</span><output></output><input type="range" min="-0.4" max="0.4" step="0.01" value="0.08" title="the face's 3D shape; doesn't animate (negative = hollow face)"></div>
-  <div class="p" data-k="fish"><span></span><span>fisheye</span><output></output><input type="range" min="-0.2" max="0.6" step="0.01" value="0.1"></div>
-
-  <div class="sec"><span>motion</span><button type="button" id="motion" aria-pressed="true" title="the clip's pops drive the camera + slow drift. off = only the cursor and punches move it">on</button></div>
-  <div class="p" data-k="spring"><span></span><span>spring hz</span><output></output><input type="range" min="0.5" max="8" step="0.1" value="2.2"></div>
-  <div class="p" data-k="bounce"><span></span><span>bounce</span><output></output><input type="range" min="0" max="1" step="0.01" value="0.55"></div>
-  <div class="p mot" data-k="react"><span></span><span>react to pops</span><output></output><input type="range" min="0" max="2" step="0.05" value="1"></div>
-  <div class="p mot" data-k="drift"><span></span><span>drift</span><output></output><input type="range" min="0" max="1" step="0.05" value="0.35"></div>
-  <div class="p mot" data-k="speed"><span></span><span>drift speed</span><output></output><input type="range" min="0.1" max="3" step="0.05" value="1"></div>
-
-  <div class="sec"><span>move &middot; click anywhere</span><button type="button" id="move" aria-pressed="true" title="a click glides framing, lens, depth + rest push to new settings (a pan-zoom move)">on</button></div>
-  <div class="p mov" data-k="glide"><span></span><span>glide s</span><output></output><input type="range" min="0.5" max="5" step="0.1" value="1.8" title="how long a move takes"></div>
-  <div class="p mov" data-k="rest"><span></span><span>rest push</span><output></output><input type="range" min="0" max="0.6" step="0.01" value="0" title="how far back he sits (moves change it)"></div>
-  <div class="row"><button type="button" id="automove" aria-pressed="true" title="left alone 5 s, a move starts by itself on the clip's pops">auto move</button></div>
-
-  <div class="sec"><span>punch &middot; click the head</span><button type="button" id="punch" aria-pressed="false" title="click on the head knocks him back; he springs back on his own">on</button></div>
-  <div class="p pun" data-k="hit"><span></span><span>strength</span><output></output><input type="range" min="0.2" max="3" step="0.05" value="1"></div>
-  <div class="p pun" data-k="push"><span></span><span>pushed back</span><output></output><input type="range" min="-0.5" max="3" step="0.01" value="0" disabled title="live: how far he's knocked back (read only)"></div>
-
-  <div class="pick"><span>page colour</span><input id="col" type="color" value="#ff453a"></div>
-  <div class="row">
-    <button type="button" id="invert" aria-pressed="false" title="off: the face turns toward the cursor. on: it turns away">turn away</button>
-    <button type="button" id="dolly" aria-pressed="true" title="fov changes perspective while the framing holds">dolly zoom</button>
-    <button type="button" id="flat" aria-pressed="false" title="plain video exactly as the live home page shows it now: no depth, tilt, lens or motion, to compare">plain (live page)</button>
-    <button type="button" id="showdepth" aria-pressed="false">depth map</button>
-    <button type="button" id="gyro" hidden>phone tilt</button>
+<div class="panel" id="panel">
+  <label>Take<select id="take">
+    <option value="media/lapflip-v2-tilt.mp4">lapflip-v2 (Houdini/AE)</option>
+    <option value="media/phone1507-tilt.mp4">phone IMG_1507</option>
+    <option value="media/phone1509-tilt.mp4">phone IMG_1509</option>
+  </select></label>
+  <p class="hint">~ = animated (on by default). Slider = centre, the drift swings round it.</p>
+  <label>Tilt (deg)<input id="tilt" type="range" min="0" max="12" step="0.5" value="4"><output for="tilt"></output><button type="button" class="anim" data-for="tilt" aria-pressed="true" title="drift when the cursor rests">~</button></label>
+  <label>Depth<input id="depth" type="range" min="-0.4" max="0.4" step="0.01" value="0.06"><output for="depth"></output><button type="button" class="anim" data-for="depth" aria-pressed="true" title="swings through negative (hollow face)">~</button></label>
+  <label>Lens (fov)<input id="fov" type="range" min="10" max="60" step="1" value="28"><output for="fov"></output><button type="button" class="anim" data-for="fov" aria-pressed="true">~</button></label>
+  <label>Size (%)<input id="size" type="range" min="100" max="180" step="1" value="152"><output for="size"></output><button type="button" class="anim" data-for="size" aria-pressed="true">~</button></label>
+  <label>Fisheye<input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.12"><output for="fish"></output><button type="button" class="anim" data-for="fish" aria-pressed="true">~</button></label>
+  <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output for="ease"></output></label>
+  <label>Drift speed<input id="speed" type="range" min="0.1" max="3" step="0.05" value="1"><output for="speed"></output></label>
+  <div hidden><!-- sound removed (Steve, 2026-12-20); kept hidden so the script still finds its controls -->
+  <label>Sound<select id="sound">
+    <option value="">off</option>
+  </select></label>
+  <label>Volume<input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"><output for="vol"></output></label>
+  <label>Kick &rarr; depth<input id="sdepth" type="range" min="0" max="0.6" step="0.01" value="0.2"><output for="sdepth"></output></label>
+  <label>Bass &rarr; fisheye<input id="sfish" type="range" min="0" max="0.6" step="0.01" value="0.15"><output for="sfish"></output></label>
+  <label>Vocal &rarr; nod<input id="snod" type="range" min="0" max="1" step="0.05" value="0.35"><output for="snod"></output></label>
+  <label>Rest &rarr; size<input id="ssize" type="range" min="0" max="20" step="0.5" value="4"><output for="ssize"></output></label>
+  <div class="meters" id="meters"><span>kick</span><span>bass</span><span>vocal</span><span>rest</span></div>
   </div>
-  <div class="row keep"><button type="button" id="hide">hide (h)</button></div>
+  <label>Page colour<input id="col" type="color" value="#ff453a"><output></output></label>
+  <div class="row">
+    <button type="button" id="invert" aria-pressed="false">Turn away</button>
+    <button type="button" id="flat" aria-pressed="false">Flat (A/B, all off)</button>
+    <button type="button" id="showdepth" aria-pressed="false">Show depth</button>
+    <button type="button" id="doors" aria-pressed="true">Doors</button>
+    <button type="button" id="gyro" hidden>Phone tilt</button>
+  </div>
+  <div class="row keep"><button type="button" id="hide">Hide panel (H)</button></div>
 </div>
 
 <script type="module">
@@ -141,24 +129,23 @@ import * as THREE from 'three';
 const $ = id => document.getElementById(id);
 const video = $('src');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let track = null;
-fetch('media/lapflip-v2-motion.json').then(r => r.json()).then(j => { track = j; });
 
-// ---------- three ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setClearColor(0x000000, 0);
 $('bg').appendChild(renderer.domElement);
+
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 2000);
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 1000);
+const D = 10; // camera distance to the face plane
 
 const tex = new THREE.VideoTexture(video);
 tex.minFilter = tex.magFilter = THREE.LinearFilter;
 tex.generateMipmaps = false;
 tex.colorSpace = THREE.NoColorSpace; // pass the video's colours straight through (matches the <video> on the live page)
 
+// 850x1280 face; packed video is 1700x1280: colour on the left, matte top-right, depth bottom-right (white = near)
 const ASPECT = 850 / 1280;
-const H0 = 10; // face plane height in world units (fixed; the camera moves instead)
 const geo = new THREE.PlaneGeometry(ASPECT, 1, 170, 256);
 const mat = new THREE.ShaderMaterial({
   transparent: true,
@@ -170,7 +157,8 @@ const mat = new THREE.ShaderMaterial({
     float depthAt(vec2 uv) { return texture2D(map, vec2(0.5 + uv.x * 0.5, uv.y * 0.5)).r; }
     void main() {
       vUv = uv;
-      vec2 e = vec2(2.0 / 850.0, 2.0 / 1280.0); // small blur so the mesh skips pixel noise
+      // a small blur so the mesh doesn't pick up pixel noise from the depth map
+      vec2 e = vec2(2.0 / 850.0, 2.0 / 1280.0);
       float d = depthAt(uv) * 0.4 + (depthAt(uv + vec2(e.x, 0.0)) + depthAt(uv - vec2(e.x, 0.0)) + depthAt(uv + vec2(0.0, e.y)) + depthAt(uv - vec2(0.0, e.y))) * 0.15;
       vec3 p = position; p.z += d * uDepth;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
@@ -188,10 +176,10 @@ const mat = new THREE.ShaderMaterial({
     }`,
 });
 const face = new THREE.Mesh(geo, mat);
-face.scale.setScalar(H0);
 scene.add(face);
 
-// lens pass: render to a target, bend it (fisheye) on a full-screen quad. Premultiplied, so the page colour shows through.
+// lens pass: the face renders into a target, then a full-screen quad bends it (fisheye). Premultiplied, so the page colour
+// shows through. (Chromatic aberration was tried 2026-12-20; Steve: no aberration.)
 const rt = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
 const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
   blending: THREE.NoBlending, depthTest: false, depthWrite: false,
@@ -200,70 +188,86 @@ const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMater
   fragmentShader: /* glsl */`
     uniform sampler2D tDiffuse; uniform float uFish, uAspect;
     varying vec2 vUv;
+    vec2 lens(vec2 uv, float k) {
+      vec2 p = uv * 2.0 - 1.0; p.x *= uAspect;
+      p *= (1.0 + k * dot(p, p)) / (1.0 + k * 0.5);  // barrel; divide keeps the middle of the screen about the same size
+      p.x /= uAspect; return p * 0.5 + 0.5;
+    }
+    vec4 tap(vec2 uv) { return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? vec4(0.0) : texture2D(tDiffuse, uv); }
     void main() {
-      vec2 p = vUv * 2.0 - 1.0; p.x *= uAspect;
-      p *= (1.0 + uFish * dot(p, p)) / (1.0 + uFish * 0.5);
-      p.x /= uAspect; vec2 uv = p * 0.5 + 0.5;
-      gl_FragColor = (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? vec4(0.0) : texture2D(tDiffuse, uv);
+      gl_FragColor = tap(lens(vUv, uFish));
     }`,
 }));
 const postScene = new THREE.Scene(); postScene.add(post);
 const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-// same bend in JS: screen uv -> uv in the render target (to test clicks against the head)
-function lensUV(u, v, k) {
-  const a = innerWidth / innerHeight;
-  let x = (u * 2 - 1) * a, y = v * 2 - 1;
-  const f = (1 + k * (x * x + y * y)) / (1 + k * 0.5);
-  return [(x * f / a) * 0.5 + 0.5, y * f * 0.5 + 0.5];
-}
 
-function resize() {
-  const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio();
-  renderer.setSize(w, h, false);
-  rt.setSize(Math.round(w * pr), Math.round(h * pr));
-  post.material.uniforms.uAspect.value = w / h;
-  camera.aspect = w / h;
+// ---------- settings ----------
+const S = {};
+const inputs = ['tilt', 'depth', 'fov', 'size', 'fish', 'ease', 'speed', 'vol', 'sdepth', 'sfish', 'snod', 'ssize'];
+function readInputs() {
+  for (const k of inputs) S[k] = parseFloat($(k).value);
+  layout();
 }
-addEventListener('resize', resize);
-
-// ---------- controls ----------
-const S = {}, live = {}, rows = {};
-document.querySelectorAll('.tele .p').forEach(r => {
-  const k = r.dataset.k, inp = r.querySelector('input'), lfo = r.querySelector('.lfo');
-  const trace = document.createElement('canvas'); trace.className = 'trace'; r.insertBefore(trace, inp);
-  rows[k] = { r, inp, out: r.querySelector('output'), lfo, trace, hist: new Float32Array(120), hi: 0 };
-  live[k] = lfo ? lfo.getAttribute('aria-pressed') === 'true' : false;
-  const read = () => { S[k] = parseFloat(inp.value); };
-  inp.addEventListener('input', read); read();
-  if (lfo) lfo.addEventListener('click', () => { live[k] = !live[k]; lfo.setAttribute('aria-pressed', live[k]); });
-});
+inputs.forEach(k => $(k).addEventListener('input', readInputs));
+$('take').addEventListener('change', e => { video.src = e.target.value; video.play().catch(() => {}); });
+$('col').addEventListener('input', e => document.documentElement.style.setProperty('--face-red', e.target.value));
 const toggles = {};
-for (const id of ['invert', 'dolly', 'flat', 'showdepth', 'motion', 'punch', 'move', 'automove']) {
+for (const id of ['invert', 'flat', 'showdepth', 'doors']) {
   const b = $(id);
   toggles[id] = b.getAttribute('aria-pressed') === 'true';
   b.addEventListener('click', () => {
     toggles[id] = !toggles[id]; b.setAttribute('aria-pressed', toggles[id]);
-    if (id === 'motion' || id === 'punch' || id === 'move') b.textContent = toggles[id] ? 'on' : 'off';
-    document.querySelectorAll('.mot').forEach(el => el.classList.toggle('off', !toggles.motion));
-    document.querySelectorAll('.pun').forEach(el => el.classList.toggle('off', !toggles.punch));
-    document.querySelectorAll('.mov').forEach(el => el.classList.toggle('off', !toggles.move));
+    document.body.classList.toggle('nodoors', !toggles.doors);
   });
 }
-$('col').addEventListener('input', e => document.documentElement.style.setProperty('--face-red', e.target.value));
-const hide = () => $('tele').classList.toggle('hidden');
+// ~ buttons: each control drifts by default
+const anim = {};
+document.querySelectorAll('.anim').forEach(b => {
+  anim[b.dataset.for] = b.getAttribute('aria-pressed') === 'true';
+  b.addEventListener('click', e => {
+    e.preventDefault();
+    anim[b.dataset.for] = !anim[b.dataset.for]; b.setAttribute('aria-pressed', anim[b.dataset.for]);
+  });
+});
+const hide = () => $('panel').classList.toggle('hidden');
 $('hide').addEventListener('click', hide);
 addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H') hide(); });
 
-// ---------- pointer / phone tilt ----------
-const target = { x: 0, y: 0 };
+// "sine noise": three sines at unrelated rates, so it never quite repeats; -1..1
+const noise = (t, s) => Math.sin(t * 0.61 + s) * 0.5 + Math.sin(t * 1.43 + s * 2.7) * 0.3 + Math.sin(t * 3.07 + s * 5.1) * 0.2;
+// how far each control drifts round its slider value
+const DRIFT = { depth: { amp: 0.24, s: 1.3, rate: 0.55 }, fov: { amp: 8, s: 4.2, rate: 0.35 }, size: { amp: 5, s: 2.1, rate: 0.4 }, fish: { amp: 0.14, s: 7.7, rate: 0.5 } };
+
+// size: the face plane is --size % of the screen height at the plane, like --face-height on the live page
+function layout(fov = S.fov, size = S.size) {
+  const w = innerWidth, h = innerHeight;
+  if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio())) {
+    renderer.setSize(w, h, false);
+    const pr = renderer.getPixelRatio();
+    rt.setSize(Math.round(w * pr), Math.round(h * pr));
+  }
+  post.material.uniforms.uAspect.value = w / h;
+  camera.aspect = w / h;
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+  const visH = 2 * D * Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  const H = visH * size / 100;
+  face.scale.set(H, H, H);
+  S.planeH = H;
+}
+addEventListener('resize', () => layout());
+
+// ---------- pointer / phone tilt -> target angles (-1..1) ----------
+const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
 let lastMove = -1e9;
 addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch' || e.target.closest('.tele')) return;
+  if (e.pointerType === 'touch') return;
   target.x = (e.clientX / innerWidth) * 2 - 1;
   target.y = (e.clientY / innerHeight) * 2 - 1;
   lastMove = performance.now();
 });
 document.documentElement.addEventListener('pointerleave', () => { lastMove = -1e9; });
+
 let gyroBase = null;
 function onOrient(e) {
   if (e.beta == null) return;
@@ -274,203 +278,153 @@ function onOrient(e) {
 }
 if (matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window) {
   if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-    $('gyro').hidden = false;
+    $('gyro').hidden = false; // iPhone: needs a tap to ask
     $('gyro').addEventListener('click', async () => {
       if (await DeviceOrientationEvent.requestPermission() === 'granted') addEventListener('deviceorientation', onOrient);
     });
   } else addEventListener('deviceorientation', onOrient);
 }
 
-// ---------- springs ----------
-// damped spring: hz = how fast, zeta < 1 overshoots. Sub-stepped so big frames stay stable.
-class Spring {
-  constructor(x = 0) { this.x = x; this.v = 0; }
-  step(to, dt, hz, zeta) {
-    const w = 2 * Math.PI * hz, n = Math.ceil(dt / (1 / 240)), h = dt / n;
-    for (let i = 0; i < n; i++) { this.v += (w * w * (to - this.x) - 2 * zeta * w * this.v) * h; this.x += this.v * h; }
-    return this.x;
-  }
+// ---------- sound (local test files only: commercial tracks, never deployed) ----------
+// Each source feeds four levels: kick, bass, vocal, rest. Stems get one analyser each; a single mix is split by frequency.
+const A = 'media/audio-local/';
+const SOUNDS = {
+  toussaint: [{ url: A + 'toussaint-loop.wav', ch: 'mix' }],
+  mack: [{ url: A + 'mack-drum.m4a', ch: 'kick' }, { url: A + 'mack-bass.m4a', ch: 'bass' }, { url: A + 'mack-vocal.m4a', ch: 'vocal' },
+         { url: A + 'mack-other.m4a', ch: 'rest' }, { url: A + 'mack-piano.m4a', ch: 'rest' }],
+  snip: [{ url: A + 'mack-snip.mp3', ch: 'mix' }],
+  rev: [{ url: A + 'mack-inreverse.mp3', ch: 'mix' }],
+  notorious: [{ url: A + 'notorious-instrumental.m4a', ch: 'mix' }],
+};
+const CH = ['kick', 'bass', 'vocal', 'rest'];
+let actx = null, master = null, playing = [], analysers = {}, mixAn = null;
+const buffers = {};
+const lv = Object.fromEntries(CH.map(c => [c, { env: 0, peak: 1e-3, slow: 0, out: 0, hit: 0 }]));
+async function loadBuf(url) {
+  if (!buffers[url]) buffers[url] = fetch(url).then(r => r.arrayBuffer()).then(b => actx.decodeAudioData(b));
+  return buffers[url];
 }
-const sp = { yaw: new Spring(), pitch: new Spring(), depth: new Spring(S.depth), fov: new Spring(S.fov), size: new Spring(S.size),
-             fish: new Spring(S.fish), push: new Spring(), panX: new Spring(), panY: new Spring() };
-// "sine noise": three sines at unrelated rates; -1..1
-const noise = (t, s) => Math.sin(t * 0.61 + s) * 0.5 + Math.sin(t * 1.43 + s * 2.7) * 0.3 + Math.sin(t * 3.07 + s * 5.1) * 0.2;
-
-// ---------- move: a click glides the camera sliders to new settings (pan-zoom) ----------
-// each slider eases (in-out) to its new value, slightly staggered; the camera springs downstream keep it alive
-const MOVE = { fov: [16, 48], size: [128, 176], depth: [0.02, 0.18], rest: [0, 0.4] };
-const MOVE_ORDER = ['fov', 'rest', 'size', 'depth'];
-let tweens = [], lastUser = -1e9, lastMoveAt = -1e9;
-const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-function startMove() {
-  const t0 = performance.now() / 1000, g = S.glide;
-  tweens = MOVE_ORDER.map((k, i) => {
-    const [lo, hi] = MOVE[k], from = S[k];
-    let to = from;
-    for (let n = 0; n < 20 && Math.abs(to - from) < (hi - lo) * 0.3; n++) to = lo + Math.random() * (hi - lo); // move far enough to read
-    return { k, from, to, t0: t0 + i * g * 0.08, dur: g };
+function stopSound() {
+  playing.forEach(s => { try { s.stop(); } catch (_) {} });
+  playing = []; analysers = {}; mixAn = null;
+  for (const c of CH) Object.assign(lv[c], { env: 0, peak: 1e-3, slow: 0, out: 0, hit: 0 }); // fresh auto gain per track
+}
+$('sound').addEventListener('change', async e => {
+  const key = e.target.value;
+  if (!actx) { actx = new AudioContext(); master = actx.createGain(); master.connect(actx.destination); }
+  await actx.resume();
+  stopSound();
+  if (!key) return;
+  const list = SOUNDS[key];
+  const bufs = await Promise.all(list.map(f => loadBuf(f.url)));
+  if ($('sound').value !== key) return; // changed while loading
+  const t0 = actx.currentTime + 0.05;
+  list.forEach((f, i) => {
+    const src = actx.createBufferSource();
+    src.buffer = bufs[i]; src.loop = true;
+    let an;
+    if (f.ch === 'mix') { an = mixAn = actx.createAnalyser(); an.fftSize = 2048; }
+    else { an = analysers[f.ch] || (analysers[f.ch] = actx.createAnalyser()); an.fftSize = 1024; }
+    an.smoothingTimeConstant = 0.5;
+    src.connect(an); an.connect(master);
+    src.start(t0);
+    playing.push(src);
   });
-  lastMoveAt = t0;
+});
+const td = new Float32Array(2048), fd = new Uint8Array(1024);
+function rms(an) { an.getFloatTimeDomainData(td.subarray(0, an.fftSize)); let s = 0; for (let i = 0; i < an.fftSize; i++) s += td[i] * td[i]; return Math.sqrt(s / an.fftSize); }
+function band(lo, hi) { // mean magnitude of mixAn between lo and hi Hz
+  const n = mixAn.frequencyBinCount, hz = actx.sampleRate / 2 / n;
+  let s = 0, c = 0; for (let i = Math.floor(lo / hz); i <= Math.min(n - 1, Math.ceil(hi / hz)); i++) { s += fd[i]; c++; }
+  return c ? s / c / 255 : 0;
 }
-function stepTweens(tn) {
-  tweens = tweens.filter(tw => {
-    const x = Math.min(1, Math.max(0, (tn - tw.t0) / tw.dur));
-    S[tw.k] = tw.from + (tw.to - tw.from) * ease(x);
-    rows[tw.k].inp.value = S[tw.k];
-    return x < 1;
+function readSound(dt) {
+  if (master) master.gain.value = S.vol;
+  const raw = {};
+  if (mixAn) {
+    mixAn.getByteFrequencyData(fd);
+    raw.kick = band(35, 120); raw.bass = band(120, 400); raw.vocal = band(700, 3000); raw.rest = band(3000, 10000);
+  } else for (const c of CH) raw[c] = analysers[c] ? rms(analysers[c]) : 0;
+  const rel = Math.exp(-dt / 0.18), pk = Math.exp(-dt / 6), sl = 1 - Math.exp(-dt / 0.5);
+  CH.forEach((c, i) => {
+    const L = lv[c];
+    L.env = Math.max(raw[c] || 0, L.env * rel);         // fast attack, short release
+    L.peak = Math.max(L.env, L.peak * pk, 1e-3);         // auto gain: follows the loudest recent level
+    const v = L.env / L.peak;
+    L.slow += (v - L.slow) * sl;
+    L.out = v;
+    L.hit = Math.max(0, v - L.slow) * 3;                 // onsets: how far above its own recent average
+    meters[i].style.setProperty('--lvl', (c === 'kick' ? Math.min(1, L.hit) : v).toFixed(3));
   });
 }
-addEventListener('pointerdown', e => {
-  if (e.button !== 0 || e.target.closest('.tele')) return;
-  lastUser = performance.now() / 1000;
-  if (toggles.move && !toggles.flat) startMove();
-});
-
-// ---------- punch: click on the head ----------
-const px = new Uint8Array(4);
-let fishNow = 0;
-addEventListener('pointerdown', e => {
-  if (!toggles.punch || toggles.flat || e.button !== 0 || e.target.closest('.tele')) return;
-  const u = e.clientX / innerWidth, v = 1 - e.clientY / innerHeight;
-  const [ru, rv] = lensUV(u, v, fishNow);
-  if (ru < 0 || rv < 0 || ru > 1 || rv > 1) return;
-  renderer.readRenderTargetPixels(rt, Math.floor(ru * rt.width), Math.floor(rv * rt.height), 1, 1, px);
-  if (px[3] < 30) return; // missed: not on the head
-  const hx = u * 2 - 1, hy = v * 2 - 1, k = S.hit, dir = toggles.invert ? 1 : -1;
-  sp.push.v += 3.2 * k;                     // knocked back into space
-  sp.yaw.v += hx * 9 * k * -dir;            // the side you hit turns away
-  sp.pitch.v += hy * 9 * k * dir;
-  sp.panX.v += hx * 2.2 * k;                // and the whole head is shoved away from the hit
-  sp.panY.v += hy * 2.2 * k;
-});
-
-// clip frame from the video's own clock (requestVideoFrameCallback when there is one)
-let mediaTime = 0;
-if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
-  const onVF = (_, m) => { mediaTime = m.mediaTime; video.requestVideoFrameCallback(onVF); };
-  video.requestVideoFrameCallback(onVF);
-}
-
-// ---------- telemetry drawing ----------
-const clip = $('clip');
-const css = getComputedStyle(document.documentElement);
-const C_LINE = css.getPropertyValue('--tele').trim(), C_DIM = css.getPropertyValue('--tele-dim').trim();
-function fitCanvas(c) { const r = c.getBoundingClientRect(), pr = Math.min(devicePixelRatio, 2); if (c.width !== Math.round(r.width * pr)) { c.width = Math.round(r.width * pr); c.height = Math.round(r.height * pr); } return c.getContext('2d'); }
-function drawClip(fi) {
-  if (!track) return;
-  const g = fitCanvas(clip), w = clip.width, h = clip.height, n = track.n;
-  g.clearRect(0, 0, w, h);
-  g.strokeStyle = C_DIM; g.lineWidth = 1; g.beginPath();
-  for (let i = 0; i < n; i++) { const x = i / (n - 1) * w, y = h - (track.s[i] - 0.6) / 1.4 * h; i ? g.lineTo(x, y) : g.moveTo(x, y); }
-  g.stroke();
-  g.fillStyle = C_LINE; g.fillRect(fi / (n - 1) * w, 0, Math.max(1, w / 300), h);
-}
-function drawTrace(row, v, lo, hi) {
-  row.hist[row.hi = (row.hi + 1) % row.hist.length] = (v - lo) / (hi - lo);
-  const g = fitCanvas(row.trace), w = row.trace.width, h = row.trace.height, n = row.hist.length;
-  g.clearRect(0, 0, w, h); g.strokeStyle = C_DIM; g.lineWidth = 1; g.beginPath();
-  for (let i = 0; i < n; i++) { const y = h - Math.min(1, Math.max(0, row.hist[(row.hi + 1 + i) % n])) * h; i ? g.lineTo(i / (n - 1) * w, y) : g.moveTo(0, y); }
-  g.stroke();
-}
+const meters = [...$('meters').children];
+window.tiltDebug = () => ({ state: actx && actx.state, playing: playing.length, lv }); // console check
 
 // ---------- frame ----------
 const clock = new THREE.Clock();
-let t = 0, sPrev = 1, vsSm = 0, tick = 0;
+let t = 0, nod = 0;
+const out = k => $(k).nextElementSibling;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
   const flat = toggles.flat, still = flat || reduced;
   t += dt * S.speed;
-  const hz = S.spring, zeta = 1 - S.bounce * 0.88;
+  readSound(dt);
+  const snd = actx && playing.length && !still;
 
-  const tn = performance.now() / 1000;
-  stepTweens(tn);
-
-  // the clip's own motion: head size s (1 = usual) and how fast it's changing (pops)
-  let s = 1, fi = 0;
-  if (track) {
-    const mt = mediaTime || video.currentTime;
-    fi = Math.floor(mt * track.fps + 0.001) % track.n;
-    s = track.s[fi];
+  // each control: slider value, plus drift if its ~ is on, plus sound
+  const val = {};
+  for (const k of ['depth', 'fov', 'size', 'fish']) {
+    const d = DRIFT[k];
+    val[k] = S[k] + (anim[k] && !still ? d.amp * noise(t * d.rate * 2, d.s) : 0);
   }
-  const vs = (s - sPrev) / Math.max(dt, 1 / 120);
-  // left alone: start a move on a pop (the head starts growing fast)
-  if (toggles.automove && toggles.move && !still && !tweens.length && vs > 1.2 && (s - sPrev) > 0 && tn - lastUser > 5 && tn - lastMoveAt > 5) startMove();
-  sPrev = s;
-  vsSm += (vs - vsSm) * Math.min(1, dt * 20);
-  const mot = toggles.motion && !still;
-  const R = mot ? S.react : 0, Dr = mot ? S.drift : 0;
-  const sR = mot ? s : 1; // with motion off the camera ignores the pops
+  if (snd) {
+    val.depth += S.sdepth * Math.min(1.5, lv.kick.hit);
+    val.fish += S.sfish * lv.bass.out;
+    val.size += S.ssize * lv.rest.out;
+  }
+  val.fish = THREE.MathUtils.clamp(val.fish, -0.3, 0.9);
+  for (const k of ['depth', 'fov', 'size', 'fish']) out(k).textContent = val[k].toFixed(k === 'fov' || k === 'size' ? 0 : 2);
+  for (const k of ['tilt', 'ease', 'speed', 'vol', 'sdepth', 'sfish', 'snod', 'ssize']) out(k).textContent = $(k).value;
+  layout(val.fov, val.size);
 
-  // cursor (or the idle loop after 1.5 s of rest) -> tilt + zoom targets
+  // tilt: the cursor leads; after 1.5 s of rest the camera drifts on a slow Lissajous loop (if tilt's ~ is on)
   const idle = performance.now() - lastMove > 1500;
   let tx = target.x, ty = target.y;
-  if (idle) { tx = live.tilt && mot ? Math.sin(t * 0.37) * 0.8 + noise(t * 0.5, 9.1) * 0.2 : 0; ty = live.tilt && mot ? Math.sin(t * 0.53 + 1.1) * 0.5 + noise(t * 0.5, 3.3) * 0.15 : 0; }
+  if (idle) {
+    tx = anim.tilt ? Math.sin(t * 0.37) * 0.8 + noise(t * 0.5, 9.1) * 0.2 : 0;
+    ty = anim.tilt ? Math.sin(t * 0.53 + 1.1) * 0.5 + noise(t * 0.5, 3.3) * 0.15 : 0;
+  }
   if (still) { tx = 0; ty = 0; }
-  const near = 1 - Math.min(1, Math.hypot(tx, ty) / 1.2);  // 1 = cursor on the middle, 0 = at the edges
+  const k = 1 - Math.exp(-S.ease * dt); // frame-rate independent easing
+  const kIdle = idle ? k * 0.5 : k;     // slide into the drift more gently
+  cur.x += (tx - cur.x) * kIdle; cur.y += (ty - cur.y) * kIdle;
+  nod += ((snd ? S.snod * lv.vocal.out : 0) - nod) * (1 - Math.exp(-10 * dt));
 
-  // depth: rests at the slider; pops kick it (velocity impulse), the spring overshoots through negative (hollow face)
-  // the face itself stays as set: only the camera moves
-  const depth = S.depth;
-  const vk = THREE.MathUtils.clamp(vs, -40, 40); // pop speed, clamped
+  const depth = flat ? 0 : val.depth;  // in face-heights (the mesh is scaled by planeH); negative = pushed in (hollow face)
+  mat.uniforms.uDepth.value = depth;
+  mat.uniforms.uShowDepth.value = toggles.showdepth ? 1 : 0;
 
-  // lens: wider when the head pops big; with dolly zoom the camera moves to hold the framing, so only perspective changes
-  const fov = THREE.MathUtils.clamp(sp.fov.step(S.fov + (live.fov ? R * 18 * (sR - 1) + Dr * 6 * noise(t * 0.5, 4.2) : 0), dt, hz * 0.8, zeta), 6, 90);
-
-  // framing: cursor toward the middle pushes in; after a pop a late "operator" pulls back, overshoots, settles
-  const zoomIn = still ? 1 : 1 + (S.czoom / 100) * (near - 0.5) * 2;
-  if (live.size && R) sp.size.v -= vk * R * 6;  // pop -> camera recoils back, springs in again
-  const size = sp.size.step(S.size * zoomIn * (live.size ? 1 - R * 0.16 * (sR - 1) + Dr * 0.03 * noise(t * 0.4, 2.1) : 1), dt, hz * 0.55, zeta);
-
-  // fisheye: follows the head size, lagging behind (follow-through)
-  const fish = S.fish;
-
-
-  // punch springs: heavier (slower) than the rest, same bounce
-  const push = THREE.MathUtils.clamp(sp.push.step(S.rest, dt, hz * 0.6, zeta), -0.5, 4);
-  const panX = sp.panX.step(0, dt, hz * 0.6, zeta), panY = sp.panY.step(0, dt, hz * 0.6, zeta);
-
-  // tilt springs; pops add a little recoil
-  if (R && live.tilt) { sp.pitch.v -= vk * R * 0.025; sp.yaw.v += vk * R * 0.012 * (Math.floor(fi / 55) % 2 ? 1 : -1); }
-  const cx = sp.yaw.step(tx, dt, hz * (idle ? 0.4 : 1), zeta), cy = sp.pitch.step(ty, dt, hz * (idle ? 0.4 : 1), zeta);
-
-  // camera
+  // orbit the camera round a point inside the head; default: the face turns toward the cursor
   const dir = toggles.invert ? 1 : -1;
   const deg = THREE.MathUtils.degToRad(S.tilt) * (flat ? 0 : 1);
-  const yaw = deg * THREE.MathUtils.clamp(cx, -4, 4) * dir, pitch = deg * THREE.MathUtils.clamp(cy, -4, 4) * -dir;
-  const fovUsed = flat ? S.fov : fov;
-  const sizeUsed = flat ? 152 : size;
-  const visH = H0 / (sizeUsed / 100);                                   // visible height at the face plane
-  const fovForDist = toggles.dolly || flat ? fovUsed : S.fov;           // dolly: distance follows the lens
-  const D = visH / (2 * Math.tan(THREE.MathUtils.degToRad(fovForDist / 2))) * (1 + (flat ? 0 : push));
-  camera.fov = fovUsed; camera.near = D * 0.05; camera.far = D * 10; camera.updateProjectionMatrix();
-  const dUsed = flat ? 0 : depth;
-  mat.uniforms.uDepth.value = dUsed;
-  mat.uniforms.uShowDepth.value = toggles.showdepth ? 1 : 0;
-  const pan = flat ? [0, 0] : [panX * visH * 0.25, panY * visH * 0.25];
-  const pivot = new THREE.Vector3(pan[0], pan[1], dUsed * H0 * 0.45);
-  camera.position.set(pivot.x + D * Math.sin(yaw) * Math.cos(pitch), pivot.y + D * Math.sin(pitch), pivot.z + D * Math.cos(yaw) * Math.cos(pitch));
+  const yaw = deg * cur.x * dir;
+  const pitch = deg * (cur.y + nod) * -dir;
+  const pivot = new THREE.Vector3(0, 0, depth * S.planeH * 0.45);
+  camera.position.set(
+    pivot.x + D * Math.sin(yaw) * Math.cos(pitch),
+    pivot.y + D * Math.sin(pitch),
+    pivot.z + D * Math.cos(yaw) * Math.cos(pitch));
   camera.lookAt(pivot);
-  fishNow = flat ? 0 : fish;
-  post.material.uniforms.uFish.value = fishNow;
 
-  renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
-  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
-
-  // telemetry (every other frame)
-  if (!$('tele').classList.contains('hidden') && (tick++ & 1) === 0) {
-    const vals = { tilt: [deg ? Math.hypot(yaw, pitch) * 180 / Math.PI : 0, 0, 12, 1], czoom: [(zoomIn - 1) * 100, -40, 40, 1],
-      depth: [dUsed, -0.4, 0.4, 3], fov: [fovUsed, 10, 70, 1], size: [sizeUsed, 100, 180, 1], fish: [fishNow, -0.2, 0.6, 3],
-      spring: [S.spring, 0.5, 8, 1], bounce: [S.bounce, 0, 1, 2], react: [R, 0, 2, 2], drift: [Dr, 0, 1, 2], speed: [S.speed, 0.1, 3, 2],
-      hit: [S.hit, 0.2, 3, 2], push: [push, -0.5, 3, 2], glide: [S.glide, 0.5, 5, 1], rest: [S.rest, 0, 0.6, 2] };
-    for (const k in vals) { const [v, lo, hi, dp] = vals[k]; rows[k].out.textContent = v.toFixed(dp); drawTrace(rows[k], v, lo, hi); }
-    rows.push.inp.value = push;
-    $('hdr').textContent = `frm ${String(fi).padStart(3, '0')}/${track ? track.n : '---'}  s ${s.toFixed(2)}`;
-    $('hdr2').textContent = `ds ${vsSm >= 0 ? '+' : ''}${vsSm.toFixed(1)}  d ${D.toFixed(1)}`;
-    drawClip(fi);
-  }
+  post.material.uniforms.uFish.value = flat ? 0 : val.fish;
+  renderer.setRenderTarget(rt);
+  renderer.clear();
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.render(postScene, postCam);
   requestAnimationFrame(frame);
 }
-resize();
+readInputs();
 video.play().catch(() => addEventListener('pointerdown', () => video.play(), { once: true }));
 frame();
 </script>
