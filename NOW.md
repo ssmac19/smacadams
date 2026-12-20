@@ -21,6 +21,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-21: iPhone showed no face: workers.dev static assets ignore byte ranges (always 200), iOS Safari needs 206. Added `worker.js` (main) with `run_worker_first: ["/media/*"]`: serves ranges + CORS for /media; rest still plain static. tiltdrive-embed puts its <video> in the DOM (invisible). Verified 206 + ACAO with curl; real iPhone not yet re-checked.
 - 2026-12-21: tiltdrive click driver = one swell per click (left thumb base, right thumb peak), clicks take turns depth / lens / both, clicks during a swell queue, spring rebound back to base. Defaults: depth+lens on click, size hand (locked at 150), tilt cursor. Steve: no scroll driver.
 - 2026-12-21: `site/tiltdrive.html` (new, deployed): tilt/depth/lens/size each a full-range two-thumb slider (range) + red live line + driver select (hand/cursor/sine/click). Tilt signed -12..12 (range - to + = toward cursor, + to - = away), Turn away gone. Fisheye plain slider; ease + drift speed kept. tilttest.html left as is (Steve's values as defaults).
 - 2026-12-21: tilttest.html opens with the doors/nav hidden (Doors button brings them back); deployed. Opening it from file:// shows no head (the browser blocks the video in WebGL); use the workers.dev URL.

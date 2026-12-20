@@ -10,6 +10,7 @@
      When smacadams.com moves to the new site, swap the domain in VIDEO. three.js comes from jsdelivr. -->
 <style>
 .ssmd { position: absolute; inset: 0; overflow: hidden; }
+.ssmd-src { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 .ssmd canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 </style>
 <div class="ssmd"></div>
@@ -31,6 +32,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const video = document.createElement('video');
     Object.assign(video, { src: VIDEO, muted: true, loop: true, autoplay: true, playsInline: true, crossOrigin: 'anonymous', preload: 'auto' });
     video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+    video.className = 'ssmd-src'; root.append(video); // in the page (invisible): iPhones may not decode a video that isn't
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
