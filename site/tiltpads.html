@@ -77,9 +77,24 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
 .panel select { font: inherit; grid-column: 2 / 5; }
 .panel.hidden > :not(.keep) { display: none; }
 .pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
-.pads button { aspect-ratio: 1.3; padding: 0.15rem; font-size: 11px; line-height: 1.1; transition: background 0.08s, color 0.08s; touch-action: none; }
-.pads button.on { background: var(--face-red); border-color: var(--panel-text); color: var(--panel-text); }
+/* pads: no outlines; a faint fill at rest, lit with its own pattern while its move plays */
+.pads button {
+  --pat: none; aspect-ratio: 1.3; padding: 0.15rem; font-size: 11px; line-height: 1.1; touch-action: none;
+  border: 0; border-radius: 3px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.7);
+  transition: background-color 0.25s, color 0.25s;
+}
+.pads button:hover { background-color: rgba(255, 255, 255, 0.14); }
+.pads button.on { background-color: var(--face-red); background-image: var(--pat); color: var(--panel-text); transition: none; }
+.pads button:nth-child(1) { --pat: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 7px); }
+.pads button:nth-child(2) { --pat: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 7px); }
+.pads button:nth-child(3) { --pat: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 5px); }
+.pads button:nth-child(4) { --pat: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 5px); }
+.pads button:nth-child(5) { --pat: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.6px) 0 0 / 6px 6px; }
+.pads button:nth-child(6) { --pat: repeating-radial-gradient(circle, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 5px); }
+.pads button:nth-child(7) { --pat: repeating-conic-gradient(rgba(255, 255, 255, 0.3) 0 25%, transparent 0 50%) 0 0 / 8px 8px; }
+.pads button:nth-child(8) { --pat: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.4) 0 1px, transparent 1px 4px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.4) 0 1px, transparent 1px 4px); }
 .steps { display: grid; grid-template-columns: repeat(var(--n, 32), 1fr); gap: 1px; height: 0.9rem; }
+.steps[hidden] { display: none; }
 .steps span { border-bottom: 2px solid transparent; background: rgba(255, 255, 255, 0.12); }
 .steps span.hit { border-bottom-color: var(--panel-text); }
 .steps span.beat { background: rgba(255, 255, 255, 0.24); }
@@ -110,14 +125,16 @@ body.nodoors .top, body.nodoors .doors, body.nodoors .bottom { visibility: hidde
     <option value="media/phone1509-tilt.mp4">phone IMG_1509</option>
   </select></label>
   <div class="pads" id="pads"></div>
-  <div class="steps" id="steps"></div>
+  <div class="steps" id="steps" hidden></div>
   <div class="row">
+    <span hidden><!-- looper hidden for now (Steve, 2026-12-21); R / Z keys still work -->
     <button type="button" id="rec" aria-pressed="false" title="record hits into the loop (R)">rec</button>
     <button type="button" id="undo" title="drop the last recorded pass (Z)">undo</button>
     <button type="button" id="clear" title="wipe the loop">clear</button>
+    </span>
     <select id="quant" title="the grid hits snap to"><option value="16">1/16</option><option value="32">1/32</option><option value="0" selected>free</option></select>
   </div>
-  <p class="hint">click anywhere = a random move. pads / keys 1-8 pick one. moves wait their turn and blend, never cut.</p>
+  <p class="hint">click anywhere = a random move. pads / keys 1-8 pick one. timing: free, or snapped to 1/16 or 1/32 of the loop.</p>
   <details><summary>settings</summary>
   <p class="hint">~ = animated (on by default). Slider = centre, the drift swings round it.</p>
   <label>Tilt (deg)<input id="tilt" type="range" min="0" max="12" step="0.5" value="4"><output for="tilt"></output><button type="button" class="anim" data-for="tilt" aria-pressed="true" title="drift when the cursor rests">~</button></label>
