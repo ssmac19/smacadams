@@ -9,3 +9,7 @@
 # The pads face embed (site/tiltpads-embed-full.html) draws this video in WebGL on Webstudio pages: needs CORS
 /media/lapflip-v2-tilt.mp4
   Access-Control-Allow-Origin: *
+
+# The tilthud Webstudio embed loads this module script from smacadams.com: module scripts need CORS
+/tilthud-embed.js
+  Access-Control-Allow-Origin: *

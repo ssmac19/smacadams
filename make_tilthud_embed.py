@@ -21,6 +21,10 @@ out = re.sub(r'(src|value)="media/', rf'\1="{BASE}media/', out)
 out = out.replace("import * as THREE from 'three';", f"import * as THREE from '{THREE}';")
 # the paddle icon is read back from a canvas: cross-site, it needs CORS
 out = out.replace('<video id="paddle" ', '<video id="paddle" crossorigin="anonymous" ')
+# on a Webstudio page the Body has its own background, which would paint over a z-index -2 layer: lift the face to 0
+# (it's first in the markup, so the nav / HUD that follow still sit on top)
+assert out.count('.bg { position: fixed; inset: 0; z-index: -2;') == 1
+out = out.replace('.bg { position: fixed; inset: 0; z-index: -2;', '.bg { position: fixed; inset: 0; z-index: 0;')
 assert "from 'three'" not in out and '"media/' not in out and 'url("fonts/' not in out
 
 note = """<!-- smacadams.com home: TILTHUD, the whole page as ONE Webstudio HTML Embed (built from site/tilthud.html by
@@ -31,4 +35,30 @@ note = """<!-- smacadams.com home: TILTHUD, the whole page as ONE Webstudio HTML
      Everything loads from the workers.dev test site (fonts, videos) and three.js from jsdelivr. -->
 """
 (here / 'site' / 'tilthud-embed.html').write_text(note + out, encoding='utf-8')
+
+# ---- loader version: Webstudio's HTML Embed rejects the big paste, so the embed is ONE line that loads this .js ----
+# The .js puts tilthud's styles + body into the page, then runs its scripts. Deploying updates it: no re-paste.
+import json
+mod = re.search(r'<script type="module">\s*(.*?)</script>', out, re.S).group(1)
+imp = f"import * as THREE from '{THREE}';"
+assert mod.startswith(imp)
+mod = mod[len(imp):]
+inline = re.findall(r'<script>(.*?)</script>', out, re.S)
+markup = re.sub(r'<script[^>]*>.*?</script>\s*', '', out, flags=re.S)
+css = ''.join(re.findall(r'<style[^>]*>.*?</style>\s*', markup, re.S))
+html = re.sub(r'<style[^>]*>.*?</style>\s*', '', markup, flags=re.S)
+js = f"""// tilthud for Webstudio (built from site/tilthud.html by make_tilthud_embed.py; edit tilthud.html, not this).
+// Webstudio HTML Embed (Client Only ON):
+//   <script type="module" src="{BASE}tilthud-embed.js"></script>
+{imp}
+if (!window.__tilthud) {{
+window.__tilthud = 1;
+document.head.insertAdjacentHTML('beforeend', {json.dumps(css)});
+document.body.insertAdjacentHTML('beforeend', {json.dumps(html)});
+{''.join(inline)}
+{mod}
+}}
+"""
+(here / 'site' / 'tilthud-embed.js').write_text(js, encoding='utf-8')
+print('wrote site/tilthud-embed.js', len(js), 'bytes')
 print('wrote site/tilthud-embed.html', len(note + out), 'bytes')
