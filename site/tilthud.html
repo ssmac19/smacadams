@@ -83,7 +83,7 @@ body { min-height: 100vh; min-height: 100dvh; overflow: hidden; }
 body:not(.hudon) .hud, body.hudon .navwrap, body:not(.panelon) .panel { display: none; }
 .hbtn { pointer-events: auto; font: inherit; color: var(--hud-ink); background: none; border: 1px solid var(--hud-ink); padding: 2px 8px; margin-right: 6px; cursor: pointer; }
 .hbtn:focus-visible { outline: 2px solid var(--hud-ink); outline-offset: 2px; }
-.navwrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; }
+.navwrap { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 2; }
 .navwrap .hbtn { position: absolute; right: 1.25rem; top: -2.2rem; font: 11px/1.4 var(--font-mono); }
 .hud .dim { color: var(--hud-dim); }
 .col { position: absolute; left: 1.2rem; bottom: max(1.2rem, env(safe-area-inset-bottom));
