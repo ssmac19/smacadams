@@ -15,3 +15,4 @@ Same rules as `CLAUDE.md` in this folder (Claude reads that one). Short version:
   Don't delete or move files in `site/media/` (lapface-v6.webm was deleted on disk once by something outside the chat; restored from git).
 - Local preview: `site/.claude/launch.json` (http-server on port 8788, serves `site/`). `bgtest.html` and `.claude` are kept off the
   deployed site by `site/.assetsignore`.
+- 2026-12-21: **Motion rig idea** (reusable drivers for any parameter: sine/cursor/click swell/cycle/kick-to-zero/random-within-range, energy, spring add-ons, post options as params, copy-settings bake). Read `C:\Users\steve\.claude\notes\motion-rig.md` before building any new tweakable toy. tilthud (`site/tilthud.html`) is the reference.

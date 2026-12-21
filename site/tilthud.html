@@ -306,7 +306,7 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
   </div>
   <!-- fixed now (Steve 2026-12-21: snap only, no focus/hold, no drift/variety sliders); the focus version lives on in tiltfocus.html -->
   <div hidden>
-    <input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.6"><output></output>
+    <input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.01"><output></output>
     <select id="curve"><option value="snap" selected>snap</option></select>
     <select id="focus"><option value="off" selected>off</option></select>
     <select id="burst"><option value="on" selected>on</option></select>
@@ -401,7 +401,7 @@ const P = {
   depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: -0.4, hi: 0.19, mode: 'sine', dp: 2, rate: 0.55 },
   fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 16, hi: 49, mode: 'cursor', dp: 0, rate: 0.35 },
   size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 111, hi: 176, mode: 'cycle', dp: 0, rate: 0.4 },
-  fish:  { name: 'Fisheye', min: -0.2, max: 0.6, step: 0.01, lo: 0.6, hi: 0.6, mode: 'hand', dp: 2, rate: 0.5 },
+  fish:  { name: 'Fisheye', min: -0.2, max: 0.6, step: 0.01, lo: 0.01, hi: 0.6, mode: 'hand', dp: 2, rate: 0.5 },
 };
 // settings you change on the panel are kept in this browser (localStorage) and come back on reload; Reset forgets them
 const SAVE = 'tilthud-v2';
