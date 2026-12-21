@@ -397,7 +397,7 @@ const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 // lo/hi = the range (the two thumbs); mode = what moves the value inside it. Defaults = Steve's settings from tilttest
 // (tilt 1.5 each way, depth .30, fov 29, size 150, each drifting round that the way the ~ drift did).
 const P = {
-  tilt:  { name: 'Tilt (deg)', min: -12, max: 12, step: 0.5, lo: -8, hi: 4.5, mode: 'sine', dp: 1, rate: 0.74 },
+  tilt:  { name: 'Tilt (deg)', min: -12, max: 12, step: 0.5, lo: -8, hi: 4.5, mode: 'click', dp: 1, rate: 0.74 },
   depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: -0.4, hi: 0.19, mode: 'sine', dp: 2, rate: 0.55 },
   fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 16, hi: 49, mode: 'cursor', dp: 0, rate: 0.35 },
   size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 111, hi: 176, mode: 'click', dp: 0, rate: 0.4 },
@@ -536,6 +536,7 @@ addEventListener('pointerdown', e => {
   ptr.y = (e.clientY / innerHeight) * 2 - 1;
   rage();
   HOLD.down = true; HOLD.t0 = performance.now();
+  tiltKick();
   if (performance.now() < busyUntil) queued = true; else fire();
 });
 
@@ -554,6 +555,19 @@ const HOLD = { down: false, t0: 0, v: 0, until: 0, fish: 0.07, vel: 0, full: 0 }
 const HOLD_WAIT = 220, HOLD_BUILD = 1.8, HOLD_REBUILD = 5000;
 addEventListener('pointerup', () => { HOLD.down = false; });
 addEventListener('pointercancel', () => { HOLD.down = false; });
+// tilt on click (baked, Steve 2026-12-21): rest is 0 (face straight on). Every click kicks the turn out to one end of
+// the range (sides take turns; further with more energy), with a small random nod, then it springs back to 0 and
+// bounces. The range thumbs set how far each side goes. Its spring is its own (not Ease/Bounce): ~1.2 Hz, damping .3.
+const TK = { t0: -1e9, side: -1, x: 0, y: 0, DUR: 450, HZ: 1.2, DAMP: 0.3 };
+function tiltKick() {
+  const p = P.tilt;
+  if (p.mode !== 'click') return;
+  TK.side = -TK.side;
+  const amp = 0.45 + 1.15 * RAGE.v, end = TK.side > 0 ? p.hi : p.lo;
+  TK.x = THREE.MathUtils.clamp(end * amp, p.min, p.max);
+  TK.y = THREE.MathUtils.clamp((Math.random() * 2 - 1) * 0.35 * Math.abs(TK.x), p.min, p.max);
+  TK.t0 = performance.now();
+}
 function rage() {
   const now = performance.now();
   if ($('burst').value !== 'on' || now < RAGE.until) return;
@@ -579,7 +593,7 @@ const CURVES = {
 };
 const swellDur = () => S.swell * 1000;
 function sequence() {
-  const ks = Object.keys(P).filter(k => P[k].mode === 'click');
+  const ks = Object.keys(P).filter(k => k !== 'tilt' && P[k].mode === 'click');
   return ks.length > 1 ? [...ks.map(k => [k]), ks] : ks.map(k => [k]);
 }
 // ---------- focus: each click points the camera at a feature (fixed spots on the face, no tracking: the face wobbles
@@ -736,14 +750,19 @@ function frame() {
     if (key === 'depth') { const ru = (now - RAGE.t0) / RAGE.dur; if (ru > 0 && ru < 1) tv = p.lo + (RAGE.val - p.lo) * CURVES[S.curve](ru); }
     let ty = p.mode === 'hand' || p.mode === 'click' ? 0 : p.lo + (p.hi - p.lo) * y;
     if (key === 'tilt' && p.mode === 'cursor') { const mid = (p.lo + p.hi) / 2; ty = THREE.MathUtils.clamp(mid + (ty - mid) * tiltGain, p.min, p.max); }
+    if (key === 'tilt' && p.mode === 'click') { const held = now - TK.t0 < TK.DUR; tv = held ? TK.x : 0; ty = held ? TK.y : 0; }
     if (still && key !== 'fov' && key !== 'size') { tv = 0; ty = 0; }
-    if (p.mode === 'click') {
+    if (key === 'tilt' && p.mode === 'click') {
+      const w = 2 * Math.PI * TK.HZ, z = TK.DAMP;
+      p.vel += (w * w * (tv - p.v) - 2 * z * w * p.vel) * dt; p.v += p.vel * dt;
+      p.vely = (p.vely || 0) + (w * w * (ty - p.vy) - 2 * z * w * (p.vely || 0)) * dt; p.vy += p.vely * dt;
+    } else if (p.mode === 'click') {
       // spring: ease sets how stiff, bounce sets the damping (0 = no overshoot, 1 = wobbly)
       const w = 2 * Math.PI * (0.4 + S.ease * 0.2), z = 1 - 0.85 * S.bounce;
       p.vel += (w * w * (tv - p.v) - 2 * z * w * p.vel) * dt;
       p.v += p.vel * dt;
     } else { p.v += (tv - p.v) * k; p.vel = 0; }
-    p.vy += (ty - p.vy) * k;
+    if (!(key === 'tilt' && p.mode === 'click')) p.vy += (ty - p.vy) * k;
     p.el.dr.style.setProperty('--v', THREE.MathUtils.clamp(p.f(p.v), 0, 1));
     p.el.out.textContent = p.v.toFixed(p.dp);
   }
