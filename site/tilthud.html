@@ -400,7 +400,7 @@ const P = {
   tilt:  { name: 'Tilt (deg)', min: -12, max: 12, step: 0.5, lo: -8, hi: 4.5, mode: 'click', dp: 1, rate: 0.74 },
   depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: -0.4, hi: 0.19, mode: 'sine', dp: 2, rate: 0.55 },
   fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 16, hi: 49, mode: 'cursor', dp: 0, rate: 0.35 },
-  size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 111, hi: 176, mode: 'sine', dp: 0, rate: 0.4 },
+  size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 111, hi: 176, mode: 'cycle', dp: 0, rate: 0.4 },
   fish:  { name: 'Fisheye', min: -0.2, max: 0.6, step: 0.01, lo: 0.6, hi: 0.6, mode: 'hand', dp: 2, rate: 0.5 },
 };
 // settings you change on the panel are kept in this browser (localStorage) and come back on reload; Reset forgets them
@@ -408,7 +408,9 @@ const SAVE = 'tilthud-v2';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) {}
 for (const [k, v] of Object.entries(saved.P || {})) if (P[k]) Object.assign(P[k], v);
-const MODES = ['hand', 'cursor', 'sine', 'click'];
+// cycle: every click steps to the next stop (left thumb, middle, right thumb, then round again) and stays there
+const MODES = ['hand', 'cursor', 'sine', 'click', 'cycle'];
+const STOPS = [0, 0.5, 1];
 for (const [k, p] of Object.entries(P)) {
   const row = document.createElement('div');
   row.className = 'drv';
@@ -537,6 +539,7 @@ addEventListener('pointerdown', e => {
   rage();
   HOLD.down = true; HOLD.t0 = performance.now();
   tiltKick();
+  for (const q of Object.values(P)) if (q.mode === 'cycle') q.stop = ((q.stop || 0) + 1) % STOPS.length;
   if (performance.now() < busyUntil) queued = true; else fire();
 });
 
@@ -743,12 +746,13 @@ function frame() {
       const env = 1 - S.variety * (0.5 + 0.5 * Math.sin(t * 0.21 + p.rate * 7)) * (0.5 + 0.5 * Math.sin(t * 0.077 + p.rate * 3));
       x = 0.5 + 0.5 * env * Math.sin(t * p.rate * 2); y = 0.5 + 0.5 * env * Math.sin(t * p.rate * 2 * 1.43 + 1.1);
     }
+    else if (p.mode === 'cycle') { x = STOPS[p.stop || 0]; }
     else { const u = (now - p.t0) / swellDur(); x = u > 0 && u < 1 ? p.amp * CURVES[S.curve](u) : 0; y = 0.5; }
     let tv = p.lo + (p.hi - p.lo) * x;
     if (p.mode === 'click') tv = THREE.MathUtils.clamp(tv, p.min, p.max);
     if (key === 'tilt' && p.mode === 'cursor') { const mid = (p.lo + p.hi) / 2; tv = THREE.MathUtils.clamp(mid + (tv - mid) * tiltGain, p.min, p.max); }
     if (key === 'depth') { const ru = (now - RAGE.t0) / RAGE.dur; if (ru > 0 && ru < 1) tv = p.lo + (RAGE.val - p.lo) * CURVES[S.curve](ru); }
-    let ty = p.mode === 'hand' || p.mode === 'click' ? 0 : p.lo + (p.hi - p.lo) * y;
+    let ty = p.mode === 'hand' || p.mode === 'click' || p.mode === 'cycle' ? 0 : p.lo + (p.hi - p.lo) * y;
     if (key === 'tilt' && p.mode === 'cursor') { const mid = (p.lo + p.hi) / 2; ty = THREE.MathUtils.clamp(mid + (ty - mid) * tiltGain, p.min, p.max); }
     if (key === 'tilt' && p.mode === 'click') { const held = now - TK.t0 < TK.DUR; tv = held ? TK.x : 0; ty = held ? TK.y : 0; }
     if (still && key !== 'fov' && key !== 'size') { tv = 0; ty = 0; }
@@ -756,7 +760,7 @@ function frame() {
       const w = 2 * Math.PI * TK.HZ, z = TK.DAMP;
       p.vel += (w * w * (tv - p.v) - 2 * z * w * p.vel) * dt; p.v += p.vel * dt;
       p.vely = (p.vely || 0) + (w * w * (ty - p.vy) - 2 * z * w * (p.vely || 0)) * dt; p.vy += p.vely * dt;
-    } else if (p.mode === 'click') {
+    } else if (p.mode === 'click' || p.mode === 'cycle') {
       // spring: ease sets how stiff, bounce sets the damping (0 = no overshoot, 1 = wobbly)
       const w = 2 * Math.PI * (0.4 + S.ease * 0.2), z = 1 - 0.85 * S.bounce;
       p.vel += (w * w * (tv - p.v) - 2 * z * w * p.vel) * dt;

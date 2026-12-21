@@ -21,6 +21,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-21: new driver mode **cycle**: every click steps the value to the next stop (left thumb, middle, right thumb, round again) and it springs there and stays (Ease/Bounce spring). Size defaults to cycle (111 / 143.5 / 176). Checked: 4 clicks stepped mid, high, low, mid.
 - 2026-12-21: tilthud **tilt on click** (baked): rest = 0; every click kicks the turn to one end of the range (sides alternate, -8 / +4.5 scaled by energy 0.45..1.6x, clamped +-12) with a small random nod, holds 0.45 s, then springs back to 0 with its own bounce (1.2 Hz, damping 0.3; not the Ease/Bounce sliders). Tilt left out of the depth/lens/size click turns. Default tilt mode now click; everything else as baked from Steve's Chrome. Not verified by me in the browser (Steve was using the pane).
 - 2026-12-21: **Baked Steve's Chrome settings as tilthud defaults** (read from his Chrome via Claude in Chrome, localStorage tilthud-v2): tilt -8..+4.5 sine, depth -0.4..+0.19 sine, lens 16..49 cursor, size 111..176 click, fisheye 0.6 (hand), ease 0.5, bounce 0.1, swell 2.1 s, clicks to full 4, pin eyes on. (The pane's earlier bake, 58e85ce, is superseded.)
 - 2026-12-21: tilthud: Fisheye is a driver row like tilt/depth/lens/size (range -0.2..0.6, set 0.07..0.35, default hand = 0.07; can be cursor/sine/click; joins the click turns when on click). HUD fish meter shows its bracket. Tilt sine rate doubled (0.74).
