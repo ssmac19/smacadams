@@ -45,6 +45,7 @@ body { min-height: 100vh; min-height: 100dvh; overflow: hidden; }
   display: grid; gap: 0.4rem; width: min(21rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 1.5rem); overflow-y: auto; overflow-x: hidden;
 }
+body.hudon .panel { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 5.3rem); max-height: calc(100dvh - 7rem); }
 .panel label { display: grid; grid-template-columns: 4.6rem 1fr 2.6rem; align-items: center; gap: 0.4rem; }
 .panel label.wide { grid-template-columns: 4.6rem 1fr; }
 .panel input[type=range] { min-width: 0; width: 100%; }
@@ -86,8 +87,8 @@ body:not(.hudon) .hud, body.hudon .navwrap, body:not(.panelon) .panel { display:
 .navwrap { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 2; }
 .navwrap .hbtn { position: absolute; right: 1.25rem; top: -2.2rem; font: 11px/1.4 var(--font-mono); }
 /* HUD button = the paddle loop; its black background is keyed out in the page (no alpha in the file) */
-.navwrap .hbtn.icon { border: 0; padding: 0; right: 0.75rem; top: -4.6rem; background: none; }
-.hbtn.icon canvas { display: block; width: 4.4rem; height: 4.4rem; }
+.navwrap .hbtn.icon { border: 0; padding: 0; right: 0.5rem; top: -6.4rem; background: none; }
+.hbtn.icon canvas { display: block; width: 6.2rem; height: 6.2rem; }
 .hud .dim { color: var(--hud-dim); }
 .col { position: absolute; left: 1.2rem; bottom: max(1.2rem, env(safe-area-inset-bottom));
   width: min(30rem, calc(100vw - 2.4rem)); display: grid; gap: 9px; }
@@ -124,9 +125,31 @@ body.hudwide .col { right: 1.2rem; width: auto; }
 .par circle { stroke: var(--hud-ink); stroke-width: 1; fill: none; }
 .par .acc { stroke: var(--hud-acc); }
 .par text { fill: var(--hud-ink); font: 10px var(--font-mono); }
+/* round buttons, lower right: controls (bottom) and HUD size (above it) */
+.rbtn { position: fixed; right: max(1rem, env(safe-area-inset-right)); z-index: 6; width: 4.6rem; height: 4.6rem; border-radius: 50%;
+  border: 1px solid var(--hud-ink); background: rgba(0, 0, 0, 0.18); color: var(--hud-ink); font: 10px/1.25 var(--font-mono);
+  letter-spacing: 0.02em; cursor: pointer; padding: 0; }
+.rbtn:focus-visible { outline: 2px solid var(--hud-ink); outline-offset: 3px; }
+#ctl { bottom: max(1rem, env(safe-area-inset-bottom)); }
+#hudsize { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 5.3rem); }
+body:not(.hudon) .rbtn, body.panelon #hudsize { display: none; }
+/* HUD sizes: full (as built) / mini (meters + values) / micro (bare meters) */
+body.hud-mini .hud .sub, body.hud-mini .hud .rk, body.hud-mini .hud .row.head, body.hud-mini .hud .rt, body.hud-mini .hud .rx,
+body.hud-micro .hud .sub, body.hud-micro .hud .rk, body.hud-micro .hud .row.head, body.hud-micro .hud .rt, body.hud-micro .hud .rx,
+body.hud-micro .hud .val, body.hud-micro .hud .pc, body.hud-mini .hud .pc { display: none; }
+body.hud-mini .col { width: min(17rem, calc(100vw - 7.5rem)); gap: 7px; }
+body.hud-mini .row { grid-template-columns: 3rem minmax(0, 1fr) 3.6rem; }
+body.hud-micro .hud { font-size: 9px; }
+body.hud-micro .col { width: 8.5rem; gap: 4px; }
+body.hud-micro .row { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0 6px; }
+body.hud-micro .m { height: 8px; background-size: calc(100% / 4) 5px, calc(100% / 8) 2px; }
+body.hud-micro .m .fill { height: 3px; }
+body.hud-micro .m .set { top: -3px; height: 3px; }
+body.hud-micro .m .head::before { border-width: 3px; left: -3px; }
+.m.burst .fill { background: var(--hud-acc); }
 @media (max-width: 640px) {
   .hud { font-size: 10px; }
-  .col { left: 0.8rem; width: calc(100vw - 1.6rem); gap: 6px; }
+  .col { left: 0.8rem; width: calc(100vw - 7rem); gap: 6px; }
   .row { grid-template-columns: 3rem minmax(0, 1fr) 3.6rem 2.8rem; gap: 1px 6px; }
 }
 @font-face { font-family: "NunitoSite"; src: url("fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
@@ -194,17 +217,20 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
     <text id="parT"></text>
   </svg>
   <div class="col" id="col">
-    <div class="row"><span class="k">view</span><span class="wide"><button type="button" class="hbtn" id="toNav">nav</button><button type="button" class="hbtn" id="toPanel">controls</button></span></div>
-    <div class="row"><span class="k">key</span><span class="wide key dim"><span><i class="ks"></i>set range</span><span><i class="kf"></i>0 → live</span><span><i class="kh"></i>live</span></span></div>
+    <div class="row"><span class="k">view</span><span class="wide"><button type="button" class="hbtn" id="toNav">nav</button></span></div>
+    <div class="row rk"><span class="k">key</span><span class="wide key dim"><span><i class="ks"></i>set range</span><span><i class="kf"></i>0 → live</span><span><i class="kh"></i>live</span></span></div>
     <div class="row head"><span class="k">param</span><span class="dim">ruler = full range</span><span class="val dim">live</span><span class="pc">% set</span></div>
     <div id="meters"></div>
-    <div class="row"><span class="k">trace</span><canvas class="scope" id="scope"></canvas><span class="val dim">4 s</span><span class="pc"></span><span class="sub"><span>depth ── lens ┄┄ (each on its full range)</span></span></div>
-    <div class="row"><span class="k">swell</span><span class="wide" id="hSwell">—</span></div>
-    <div class="row"><span class="k">focus</span><span class="wide" id="hFocus">—</span></div>
-    <div class="row"><span class="k">ptr</span><span class="wide" id="hPtr"></span></div>
-    <div class="row"><span class="k">tc</span><span class="wide"><span id="tc">00:00:00:00</span> <span class="dim" id="fr">F 000000</span> <span class="dim">lapflip-v2</span></span></div>
+    <div class="row rt"><span class="k">trace</span><canvas class="scope" id="scope"></canvas><span class="val dim">4 s</span><span class="pc"></span><span class="sub"><span>depth ── lens ┄┄ (each on its full range)</span></span></div>
+    <div class="row rx"><span class="k">swell</span><span class="wide" id="hSwell">—</span></div>
+    <div class="row rx"><span class="k">focus</span><span class="wide" id="hFocus">—</span></div>
+    <div class="row rx"><span class="k">ptr</span><span class="wide" id="hPtr"></span></div>
+    <div class="row rx"><span class="k">tc</span><span class="wide"><span id="tc">00:00:00:00</span> <span class="dim" id="fr">F 000000</span> <span class="dim">lapflip-v2</span></span></div>
   </div>
 </div>
+
+<button type="button" class="rbtn" id="hudsize" aria-label="HUD size">hud<br>full</button>
+<button type="button" class="rbtn" id="ctl" aria-expanded="false">show<br>controls</button>
 
 <div class="panel" id="panel">
   <label class="wide">Take<select id="take">
@@ -215,6 +241,10 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
   <div id="drivers"></div>
   <output id="next" class="next"></output>
   <label>Fisheye<input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.07"><output></output></label>
+  <label class="wide" title="fast clicking fills a charge meter; when it's full, depth throws to the far ends of its whole range (the glitchy look), then the meter needs time to rebuild">Burst<select id="burst">
+    <option value="on" selected>on (rabid clicks fill it)</option>
+    <option value="off">off</option>
+  </select></label>
   <label class="wide" title="keep both eyes where they sit on screen; depth, lens and tilt move the rest of the face round them">Pin eyes<select id="pin">
     <option value="on" selected>on (head stays put)</option>
     <option value="off">off</option>
@@ -232,10 +262,10 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
   <label>Drift speed<input id="speed" type="range" min="0.1" max="3" step="0.05" value="1"><output></output></label>
   <label title="0 = every swell goes the full range; higher = most go part way, some go all the way">Variety<input id="variety" type="range" min="0" max="1" step="0.05" value="0.6"><output></output></label>
   <label class="wide" title="shape of one click swell">Curve<select id="curve">
-    <option value="sine" selected>sine (smooth out and back)</option>
+    <option value="sine">sine (smooth out and back)</option>
     <option value="punch">punch (fast out, slow back)</option>
     <option value="hold">hold (out, stay, back)</option>
-    <option value="snap">snap (jump, spring does the rest)</option>
+    <option value="snap" selected>snap (jump, spring does the rest)</option>
   </select></label>
   <label title="how long one click swell takes, out and back">Swell (s)<input id="swell" type="range" min="0.3" max="3" step="0.05" value="0.9"><output></output></label>
   <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="0.65"><output></output></label>
@@ -246,7 +276,7 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
     <button type="button" id="hudwide" aria-pressed="false">HUD full width</button>
     <button type="button" id="gyro" hidden>Phone tilt</button>
   </div>
-  <div class="row"><button type="button" id="hide">Close (H)</button><button type="button" id="reset" title="forget the saved settings and go back to the page defaults">Reset to defaults</button></div>
+  <div class="row"><button type="button" id="reset" title="forget the saved settings and go back to the page defaults">Reset to defaults</button></div>
 </div>
 
 <script type="module">
@@ -377,18 +407,33 @@ $('curve').addEventListener('change', () => { S.curve = $('curve').value; });
 S.curve = $('curve').value;
 $('hudwide').addEventListener('click', () => $('hudwide').setAttribute('aria-pressed', document.body.classList.toggle('hudwide')));
 $('toHud').addEventListener('click', () => document.body.classList.add('hudon'));
-$('toNav').addEventListener('click', () => document.body.classList.remove('hudon', 'panelon'));
-$('toPanel').addEventListener('click', () => document.body.classList.toggle('panelon'));
+$('toNav').addEventListener('click', () => { document.body.classList.remove('hudon'); setPanel(false); });
+const setPanel = on => {
+  document.body.classList.toggle('panelon', on);
+  $('ctl').innerHTML = on ? 'hide<br>controls' : 'show<br>controls';
+  $('ctl').setAttribute('aria-expanded', on);
+};
+$('ctl').addEventListener('click', () => setPanel(!document.body.classList.contains('panelon')));
+const SIZES = ['full', 'mini', 'micro'];
+let hudSize = matchMedia('(max-width: 640px)').matches ? 'mini' : 'full';
+const setHudSize = z => {
+  hudSize = z;
+  document.body.classList.remove('hud-mini', 'hud-micro');
+  if (z !== 'full') document.body.classList.add('hud-' + z);
+  $('hudsize').innerHTML = 'hud<br>' + z;
+};
+setHudSize(hudSize);
+$('hudsize').addEventListener('click', () => setHudSize(SIZES[(SIZES.indexOf(hudSize) + 1) % 3]));
 const readPlain = () => plain.forEach(k => { S[k] = parseFloat($(k).value); $(k).nextElementSibling.textContent = $(k).value; });
 plain.forEach(k => $(k).addEventListener('input', readPlain));
-for (const k of [...plain, 'curve', 'focus', 'pin']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
+for (const k of [...plain, 'curve', 'focus', 'pin', 'burst']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
 S.curve = $('curve').value;
 readPlain();
 function save() {
   try {
     localStorage.setItem(SAVE, JSON.stringify({
       P: Object.fromEntries(Object.entries(P).map(([k, p]) => [k, { lo: p.lo, hi: p.hi, mode: p.mode }])),
-      S: Object.fromEntries([...plain, 'curve', 'focus', 'pin'].map(k => [k, $(k).value])),
+      S: Object.fromEntries([...plain, 'curve', 'focus', 'pin', 'burst'].map(k => [k, $(k).value])),
     }));
   } catch (e) {}
 }
@@ -403,8 +448,7 @@ for (const id of ['flat', 'showdepth']) {
   toggles[id] = false;
   b.addEventListener('click', () => { toggles[id] = !toggles[id]; b.setAttribute('aria-pressed', toggles[id]); });
 }
-const hide = () => document.body.classList.toggle('panelon');
-$('hide').addEventListener('click', hide);
+const hide = () => { document.body.classList.add('hudon'); setPanel(!document.body.classList.contains('panelon')); };
 addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H') hide(); });
 
 // size: the face plane is size % of the screen height at the plane
@@ -435,6 +479,7 @@ addEventListener('pointerdown', e => {
   if (e.target.closest('.panel, a, button, select, input, label')) return;
   ptr.x = (e.clientX / innerWidth) * 2 - 1;
   ptr.y = (e.clientY / innerHeight) * 2 - 1;
+  rage();
   if (performance.now() < busyUntil) queued = true; else fire();
 });
 
@@ -442,6 +487,20 @@ addEventListener('pointerdown', e => {
 // its own, then all of them together (depth, lens, both). A click during a swell waits for it to finish (one queued).
 // The value follows on a spring, so it overshoots a little coming back to base (the rebound).
 let step = 0, busyUntil = 0, queued = false, last = null;
+// burst: each click adds charge, charge leaks away; only fast, sustained clicking fills it. Full = depth throws to the
+// far end of its whole range (the glitchy extremes), then the meter is locked while it rebuilds.
+const RAGE = { v: 0, t0: -1e9, dur: 0, val: 0, until: 0, n: 0 };
+const RAGE_ADD = 0.14, RAGE_LEAK = 0.5, RAGE_REBUILD = 6000;
+function rage() {
+  const now = performance.now();
+  if ($('burst').value !== 'on' || now < RAGE.until) return;
+  RAGE.v = Math.min(1, RAGE.v + RAGE_ADD);
+  if (RAGE.v >= 1) {
+    RAGE.n++; RAGE.t0 = now; RAGE.dur = swellDur() * 1.8;
+    RAGE.val = Math.random() < 0.6 ? P.depth.max : P.depth.min;
+    RAGE.until = now + RAGE.dur + RAGE_REBUILD;
+  }
+}
 // Variety: how far this swell goes, as a share of the range. Some swells always go the whole way; the rest fall short.
 function pickAmp() {
   const v = S.variety;
@@ -563,6 +622,7 @@ function frame() {
   const r = Math.min(1, Math.hypot(ptr.x, ptr.y) / Math.SQRT2);
   const now = performance.now();
   if (queued && now >= busyUntil) { queued = false; fire(); }
+  if (now >= RAGE.t0 && now < RAGE.until) RAGE.v = 0; else RAGE.v = Math.max(0, RAGE.v - RAGE_LEAK * dt);
   for (const [key, p] of Object.entries(P)) {
     let x, y = 0.5;
     if (p.mode === 'hand') x = 0;
@@ -574,6 +634,7 @@ function frame() {
     }
     else { const u = (now - p.t0) / swellDur(); x = u > 0 && u < 1 ? p.amp * CURVES[S.curve](u) : 0; y = 0.5; }
     let tv = p.lo + (p.hi - p.lo) * x;
+    if (key === 'depth') { const ru = (now - RAGE.t0) / RAGE.dur; if (ru > 0 && ru < 1) tv = p.lo + (RAGE.val - p.lo) * CURVES[S.curve](ru); }
     let ty = p.mode === 'hand' || p.mode === 'click' ? 0 : p.lo + (p.hi - p.lo) * y;
     if (still && key !== 'fov' && key !== 'size') { tv = 0; ty = 0; }
     if (p.mode === 'click') {
@@ -640,6 +701,8 @@ const METERS = [
   { k: 'lens',  p: P.fov,   get: () => P.fov.v,   u: '°' },
   { k: 'size',  p: P.size,  get: () => P.size.v,  u: '%' },
   { k: 'fish',  p: { min: +fishIn.min, max: +fishIn.max, dp: 2 }, get: () => S.fish, u: '', sign: true, noset: true },
+  // charge: fills with fast clicks; after a burst it shows the rebuild (refilling, locked)
+  { k: 'charge', p: { min: 0, max: 1, dp: 2 }, get: () => { const n = performance.now(); return n < RAGE.until ? THREE.MathUtils.clamp((n - RAGE.t0 - RAGE.dur) / RAGE_REBUILD, 0, 1) : RAGE.v; }, u: '', noset: true },
 ];
 $('meters').outerHTML = METERS.map(m => `<div class="row"><span class="k">${m.k}</span><div class="m${m.noset ? ' noset' : ''}" data-k="${m.k}"><i class="fill"></i><i class="set"></i><i class="zero"></i><i class="head"></i></div><span class="val"></span><span class="pc"></span>`
   + `<span class="sub"><span class="mn"></span><span class="rng"></span><span class="mx"></span></span></div>`).join('');
@@ -679,6 +742,14 @@ function drawHud(planeH, depth) {
     st.setProperty('--z', p.min < 0 && p.max > 0 ? f(0) : 0);
     m.mn.textContent = num(p.min, p.dp, m.sign) + m.u; m.mx.textContent = num(p.max, p.dp, m.sign) + m.u;
     m.val.textContent = num(v, p.dp, m.sign) + m.u;
+    if (m.k === 'charge') {
+      const n = performance.now(), bursting = n >= RAGE.t0 && n < RAGE.t0 + RAGE.dur, rebuild = n < RAGE.until && !bursting;
+      m.el.classList.toggle('burst', bursting);
+      m.pc.textContent = bursting ? 'burst' : rebuild ? 'rebuild' : v >= 0.01 ? 'charging' : '—';
+      m.rng.textContent = RAGE.n ? `bursts ${RAGE.n}` : 'fast clicks fill it'; m.mn.textContent = '0'; m.mx.textContent = 'full';
+      m.val.textContent = Math.round(v * 100) + '%';
+      continue;
+    }
     if (m.noset) { m.rng.textContent = ''; m.pc.textContent = '—'; continue; }
     st.setProperty('--a', f(p.lo)); st.setProperty('--b', f(p.hi));
     m.rng.textContent = `set ${num(p.lo, p.dp, m.sign)} → ${num(p.hi, p.dp, m.sign)}`;
