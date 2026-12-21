@@ -273,9 +273,9 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
       <output id="next" class="next"></output>
     </section>
     <section class="page" role="tabpanel" aria-label="click">
-  <label title="clicks it takes to fill the energy meter (each click goes further; full = a burst to the extremes)">Clicks to full<input id="clicks" type="range" min="3" max="14" step="1" value="6"><output></output></label>
-  <label title="how long one click swell takes, out and back">Swell (s)<input id="swell" type="range" min="0.3" max="3" step="0.05" value="0.3"><output></output></label>
-  <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="1"><output></output></label>
+  <label title="clicks it takes to fill the energy meter (each click goes further; full = a burst to the extremes)">Clicks to full<input id="clicks" type="range" min="3" max="14" step="1" value="4"><output></output></label>
+  <label title="how long one click swell takes, out and back">Swell (s)<input id="swell" type="range" min="0.3" max="3" step="0.05" value="2.1"><output></output></label>
+  <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="0.1"><output></output></label>
   <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="0.5"><output></output></label>
     </section>
     <section class="page" role="tabpanel" aria-label="look">
@@ -306,7 +306,7 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
   </div>
   <!-- fixed now (Steve 2026-12-21: snap only, no focus/hold, no drift/variety sliders); the focus version lives on in tiltfocus.html -->
   <div hidden>
-    <input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.07"><output></output>
+    <input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.6"><output></output>
     <select id="curve"><option value="snap" selected>snap</option></select>
     <select id="focus"><option value="off" selected>off</option></select>
     <select id="burst"><option value="on" selected>on</option></select>
@@ -397,11 +397,11 @@ const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 // lo/hi = the range (the two thumbs); mode = what moves the value inside it. Defaults = Steve's settings from tilttest
 // (tilt 1.5 each way, depth .30, fov 29, size 150, each drifting round that the way the ~ drift did).
 const P = {
-  tilt:  { name: 'Tilt (deg)', min: -12, max: 12, step: 0.5, lo: -8, hi: 10, mode: 'cursor', dp: 1, rate: 0.74 },
-  depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: -0.34, hi: 0.35, mode: 'click', dp: 2, rate: 0.55 },
-  fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 19, hi: 52, mode: 'click', dp: 0, rate: 0.35 },
-  size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 149, hi: 155, mode: 'hand', dp: 0, rate: 0.4 },
-  fish:  { name: 'Fisheye', min: -0.2, max: 0.6, step: 0.01, lo: 0.07, hi: 0.35, mode: 'hand', dp: 2, rate: 0.5 },
+  tilt:  { name: 'Tilt (deg)', min: -12, max: 12, step: 0.5, lo: -8, hi: 4.5, mode: 'sine', dp: 1, rate: 0.74 },
+  depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: -0.4, hi: 0.19, mode: 'sine', dp: 2, rate: 0.55 },
+  fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 16, hi: 49, mode: 'cursor', dp: 0, rate: 0.35 },
+  size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 111, hi: 176, mode: 'click', dp: 0, rate: 0.4 },
+  fish:  { name: 'Fisheye', min: -0.2, max: 0.6, step: 0.01, lo: 0.6, hi: 0.6, mode: 'hand', dp: 2, rate: 0.5 },
 };
 // settings you change on the panel are kept in this browser (localStorage) and come back on reload; Reset forgets them
 const SAVE = 'tilthud-v2';

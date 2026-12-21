@@ -21,6 +21,7 @@
 - OK to move thumb + card sources into `E:\smacadams\work\<project>\`.
 
 ## Done (newest first)
+- 2026-12-21: **Baked Steve's Chrome settings as tilthud defaults** (read from his Chrome via Claude in Chrome, localStorage tilthud-v2): tilt -8..+4.5 sine, depth -0.4..+0.19 sine, lens 16..49 cursor, size 111..176 click, fisheye 0.6 (hand), ease 0.5, bounce 0.1, swell 2.1 s, clicks to full 4, pin eyes on. (The pane's earlier bake, 58e85ce, is superseded.)
 - 2026-12-21: tilthud: Fisheye is a driver row like tilt/depth/lens/size (range -0.2..0.6, set 0.07..0.35, default hand = 0.07; can be cursor/sine/click; joins the click turns when on click). HUD fish meter shows its bracket. Tilt sine rate doubled (0.74).
 - 2026-12-21: **Baked Steve's tuned settings as tilthud defaults** (read from the pane's localStorage): tilt -8..+10 cursor, depth -0.34..+0.35 click, lens 19..52 click, size 149 (hand), fisheye 0.07, ease 0.5, bounce 1, swell 0.3 s, clicks to full 6, pin eyes on. HUD set-range brackets are now a dotted grey line with filled square ends.
 - 2026-12-21: tilthud controls are a tabbed carousel (move / click / look / compare; tabs, arrows or swipe). STEVEMACADAMS line: plain title (no link, no hover), refits once Nunito loads (it was measured on the fallback font and came out small). Steve has tuned settings saved in the app pane (tilthud-v2: tilt -8..10, depth -0.34..0.35, lens 19..52, size 149) - read them from there to bake.
