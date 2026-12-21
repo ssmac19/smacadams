@@ -114,17 +114,19 @@ body.hudwide .col { right: 1.2rem; width: auto; }
   background-size: calc(100% / 4) 9px, calc(100% / 8) 4px; background-position: 0 100%; background-repeat: repeat-x; }
 .m .fill { position: absolute; bottom: 0; height: 5px; background: var(--hud-ink);
   left: calc(100% * min(var(--z), var(--v))); width: calc(100% * max(var(--z) - var(--v), var(--v) - var(--z))); }
-.m .set { position: absolute; top: -5px; height: 5px; border: 1px solid var(--hud-acc); border-bottom: 0;
+.m .set { position: absolute; top: -5px; height: 0; border-top: 2px dotted var(--hud-acc);
   left: calc(100% * min(var(--a), var(--b))); width: calc(100% * max(var(--a) - var(--b), var(--b) - var(--a))); }
 .m .zero { position: absolute; top: -2px; bottom: -4px; width: 1px; left: calc(100% * var(--z)); background: var(--hud-ink); }
 .m .head { position: absolute; top: -3px; bottom: -1px; width: 1px; left: calc(100% * var(--v)); background: var(--hud-acc); }
 .m .head::before { content: ""; position: absolute; left: -4px; top: -2px; border: 4.5px solid transparent; border-top-color: var(--hud-acc); }
+.m .set::before, .m .set::after { content: ""; position: absolute; top: -4px; width: 6px; height: 6px; background: var(--hud-acc); }
+.m .set::before { left: -3px; } .m .set::after { right: -3px; }
 .m.noset .set { display: none; }
 .sub { grid-column: 2; display: flex; justify-content: space-between; color: var(--hud-dim); font-size: 9.5px; line-height: 1.2; }
 .sub .rng { color: var(--hud-ink); }
 .key { display: inline-flex; gap: 14px; flex-wrap: wrap; }
 .key i { display: inline-block; vertical-align: 1px; margin-right: 5px; }
-.key .ks { width: 12px; height: 4px; border: 1px solid var(--hud-acc); border-bottom: 0; }
+.key .ks { width: 14px; height: 0; border-top: 2px dotted var(--hud-acc); position: relative; }
 .key .kf { width: 12px; height: 5px; background: var(--hud-ink); }
 .key .kh { width: 1px; height: 9px; background: var(--hud-acc); vertical-align: -1px; }
 .scope { width: 100%; height: 3rem; display: block; border-bottom: 1px solid var(--hud-ink); }
@@ -160,7 +162,8 @@ body.hud-micro .col { width: 8.5rem; gap: 4px; }
 body.hud-micro .row { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0 6px; }
 body.hud-micro .m { height: 8px; background-size: calc(100% / 4) 5px, calc(100% / 8) 2px; }
 body.hud-micro .m .fill { height: 3px; }
-body.hud-micro .m .set { top: -3px; height: 3px; }
+body.hud-micro .m .set { top: -3px; }
+body.hud-micro .m .set::before, body.hud-micro .m .set::after { top: -3px; width: 4px; height: 4px; }
 body.hud-micro .m .head::before { border-width: 3px; left: -3px; }
 .m.burst .fill { background: var(--hud-acc); }
 @media (max-width: 640px) {
@@ -271,9 +274,9 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
     </section>
     <section class="page" role="tabpanel" aria-label="click">
   <label title="clicks it takes to fill the energy meter (each click goes further; full = a burst to the extremes)">Clicks to full<input id="clicks" type="range" min="3" max="14" step="1" value="6"><output></output></label>
-  <label title="how long one click swell takes, out and back">Swell (s)<input id="swell" type="range" min="0.3" max="3" step="0.05" value="0.9"><output></output></label>
-  <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="0.65"><output></output></label>
-  <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output></output></label>
+  <label title="how long one click swell takes, out and back">Swell (s)<input id="swell" type="range" min="0.3" max="3" step="0.05" value="0.3"><output></output></label>
+  <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="1"><output></output></label>
+  <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="0.5"><output></output></label>
     </section>
     <section class="page" role="tabpanel" aria-label="look">
   <label class="wide">Take<select id="take">
@@ -394,10 +397,10 @@ const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 // lo/hi = the range (the two thumbs); mode = what moves the value inside it. Defaults = Steve's settings from tilttest
 // (tilt 1.5 each way, depth .30, fov 29, size 150, each drifting round that the way the ~ drift did).
 const P = {
-  tilt:  { name: 'Tilt (deg)', min: -12, max: 12, step: 0.5, lo: -1.5, hi: 1.5, mode: 'cursor', dp: 1, rate: 0.37 },
-  depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: 0.06, hi: 0.45, mode: 'click', dp: 2, rate: 0.55 },
-  fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 29, hi: 52, mode: 'click', dp: 0, rate: 0.35 },
-  size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 150, hi: 155, mode: 'hand', dp: 0, rate: 0.4 },
+  tilt:  { name: 'Tilt (deg)', min: -12, max: 12, step: 0.5, lo: -8, hi: 10, mode: 'cursor', dp: 1, rate: 0.37 },
+  depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: -0.34, hi: 0.35, mode: 'click', dp: 2, rate: 0.55 },
+  fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 19, hi: 52, mode: 'click', dp: 0, rate: 0.35 },
+  size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 149, hi: 155, mode: 'hand', dp: 0, rate: 0.4 },
 };
 // settings you change on the panel are kept in this browser (localStorage) and come back on reload; Reset forgets them
 const SAVE = 'tilthud-v2';
