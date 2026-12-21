@@ -196,6 +196,7 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
     <div id="meters"></div>
     <div class="row"><span class="k">trace</span><canvas class="scope" id="scope"></canvas><span class="val dim">4 s</span><span class="pc"></span><span class="sub"><span>depth ── lens ┄┄ (each on its full range)</span></span></div>
     <div class="row"><span class="k">swell</span><span class="wide" id="hSwell">—</span></div>
+    <div class="row"><span class="k">focus</span><span class="wide" id="hFocus">—</span></div>
     <div class="row"><span class="k">ptr</span><span class="wide" id="hPtr"></span></div>
     <div class="row"><span class="k">tc</span><span class="wide"><span id="tc">00:00:00:00</span> <span class="dim" id="fr">F 000000</span> <span class="dim">lapflip-v2</span></span></div>
   </div>
@@ -210,6 +211,15 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
   <div id="drivers"></div>
   <output id="next" class="next"></output>
   <label>Fisheye<input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.07"><output></output></label>
+  <label class="wide" title="what each click points the camera at (eyes, mouth); off = always the middle of the face">Focus<select id="focus">
+    <option value="off">off (middle of the face)</option>
+    <option value="eyes-stay" selected>eyes, take turns, stay</option>
+    <option value="eyes-swell">eyes, take turns, spring back</option>
+    <option value="any-stay">eyes / mouth / brow, random, stay</option>
+  </select></label>
+  <label title="how far the camera moves in toward the focus (with a wide lens, that feature bulges)">Push<input id="push" type="range" min="0" max="0.7" step="0.01" value="0.3"><output></output></label>
+  <label title="extra turn toward the focus side, degrees (the far eye slips away)">Turn+<input id="turnx" type="range" min="0" max="25" step="0.5" value="9"><output></output></label>
+  <label title="how far off centre the focus lands on screen (random each click: crops the face at the edge)">Off-centre<input id="offc" type="range" min="0" max="0.45" step="0.01" value="0.2"><output></output></label>
   <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output></output></label>
   <label>Drift speed<input id="speed" type="range" min="0.1" max="3" step="0.05" value="1"><output></output></label>
   <label title="0 = every swell goes the full range; higher = most go part way, some go all the way">Variety<input id="variety" type="range" min="0" max="1" step="0.05" value="0.6"><output></output></label>
@@ -289,15 +299,15 @@ scene.add(face);
 const rt = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
 const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
   blending: THREE.NoBlending, depthTest: false, depthWrite: false,
-  uniforms: { tDiffuse: { value: rt.texture }, uFish: { value: 0 }, uAspect: { value: 1 } },
+  uniforms: { tDiffuse: { value: rt.texture }, uFish: { value: 0 }, uAspect: { value: 1 }, uC: { value: new THREE.Vector2(0.5, 0.5) } },
   vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse; uniform float uFish, uAspect;
+    uniform sampler2D tDiffuse; uniform float uFish, uAspect; uniform vec2 uC;
     varying vec2 vUv;
     vec2 lens(vec2 uv, float k) {
-      vec2 p = uv * 2.0 - 1.0; p.x *= uAspect;
+      vec2 p = (uv - uC) * 2.0; p.x *= uAspect;
       p *= (1.0 + k * dot(p, p)) / (1.0 + k * 0.5);
-      p.x /= uAspect; return p * 0.5 + 0.5;
+      p.x /= uAspect; return p * 0.5 + uC;
     }
     vec4 tap(vec2 uv) { return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? vec4(0.0) : texture2D(tDiffuse, uv); }
     void main() { gl_FragColor = tap(lens(vUv, uFish)); }`,
@@ -354,7 +364,7 @@ for (const [k, p] of Object.entries(P)) {
 
 // ---------- plain sliders + buttons ----------
 const S = {};
-const plain = ['fish', 'ease', 'speed', 'variety', 'bounce', 'swell'];
+const plain = ['fish', 'ease', 'speed', 'variety', 'bounce', 'swell', 'push', 'turnx', 'offc'];
 $('curve').addEventListener('change', () => { S.curve = $('curve').value; });
 S.curve = $('curve').value;
 $('hudwide').addEventListener('click', () => $('hudwide').setAttribute('aria-pressed', document.body.classList.toggle('hudwide')));
@@ -363,14 +373,14 @@ $('toNav').addEventListener('click', () => document.body.classList.remove('hudon
 $('toPanel').addEventListener('click', () => document.body.classList.toggle('panelon'));
 const readPlain = () => plain.forEach(k => { S[k] = parseFloat($(k).value); $(k).nextElementSibling.textContent = $(k).value; });
 plain.forEach(k => $(k).addEventListener('input', readPlain));
-for (const k of [...plain, 'curve']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
+for (const k of [...plain, 'curve', 'focus']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
 S.curve = $('curve').value;
 readPlain();
 function save() {
   try {
     localStorage.setItem(SAVE, JSON.stringify({
       P: Object.fromEntries(Object.entries(P).map(([k, p]) => [k, { lo: p.lo, hi: p.hi, mode: p.mode }])),
-      S: Object.fromEntries([...plain, 'curve'].map(k => [k, $(k).value])),
+      S: Object.fromEntries([...plain, 'curve', 'focus'].map(k => [k, $(k).value])),
     }));
   } catch (e) {}
 }
@@ -442,7 +452,31 @@ function sequence() {
   const ks = Object.keys(P).filter(k => P[k].mode === 'click');
   return ks.length > 1 ? [...ks.map(k => [k]), ks] : ks.map(k => [k]);
 }
+// ---------- focus: each click points the camera at a feature (fixed spots on the face, no tracking: the face wobbles
+// under them, which is fine). Spots in face units: x -0.33..0.33 across, y -0.5..0.5 up; z = share of the depth there.
+const SPOTS = {
+  'L eye': { x: -0.086, y: 0.09, z: 0.7 }, 'R eye': { x: 0.08, y: 0.09, z: 0.7 },
+  mouth: { x: 0, y: -0.07, z: 0.8 }, brow: { x: 0, y: 0.17, z: 0.6 },
+};
+const FOC = { name: '', u0: -1e9, amp: 1, n: 0,
+  tgt: { x: 0, y: 0, z: 0.45, ox: 0, oy: 0, turn: 0, amt: 0 },
+  cur: { x: 0, y: 0, z: 0.45, ox: 0, oy: 0, turn: 0, amt: 0 }, vel: {} };
+for (const k in FOC.cur) FOC.vel[k] = 0;
+const rnd = (a, b) => a + (b - a) * Math.random();
+function focusFire() {
+  const mode = $('focus').value;
+  if (mode === 'off') return;
+  let name;
+  if (mode.startsWith('eyes')) name = FOC.n % 2 ? 'R eye' : 'L eye';
+  else { const ks = Object.keys(SPOTS).filter(k => k !== FOC.name); name = ks[Math.floor(Math.random() * ks.length)]; }
+  FOC.n++; FOC.name = name; FOC.u0 = performance.now();
+  const sp = SPOTS[name], a = pickAmp(), side = Math.sign(sp.x);
+  // a little slop on every pick keeps it hand-held, not tracked
+  Object.assign(FOC.tgt, { x: sp.x + rnd(-0.015, 0.015), y: sp.y + rnd(-0.015, 0.015), z: sp.z,
+    ox: rnd(-1, 1) * S.offc, oy: rnd(-0.6, 0.6) * S.offc, turn: side * S.turnx * a * rnd(0.6, 1.1), amt: a });
+}
 function fire() {
+  focusFire();
   const seq = sequence();
   if (!seq.length) return;
   const now = performance.now();
@@ -479,6 +513,7 @@ if (matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in windo
 //   sine:   a sine sweep at its own rate (drift speed scales them all)
 //   click:  one swell base -> far -> base per click, in turns (see fire())
 const clock = new THREE.Clock();
+const v3f = new THREE.Vector3();
 let t = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
@@ -520,12 +555,29 @@ function frame() {
   // orbit the camera round a point inside the head. Tilt value + = the face turns toward the cursor side.
   const yaw = -THREE.MathUtils.degToRad(P.tilt.v);
   const pitch = THREE.MathUtils.degToRad(P.tilt.vy);
-  const pivot = new THREE.Vector3(0, 0, depth * planeH * 0.45);
+  // focus: springs toward the picked spot (stay) or out and back (swell); off = everything eases back to the middle
+  const fm = $('focus').value, fu = (now - FOC.u0) / swellDur();
+  const fx = fm === 'off' ? 0 : fm === 'eyes-swell' ? (fu > 0 && fu < 1 ? CURVES[S.curve](fu) : 0) : (FOC.n ? 1 : 0);
+  {
+    const w = 2 * Math.PI * (0.3 + S.ease * 0.15), z = 1 - 0.85 * S.bounce, c = FOC.cur, t = FOC.tgt;
+    for (const k in c) {
+      const goal = k === 'z' ? 0.45 + (t.z - 0.45) * fx : t[k] * fx;
+      FOC.vel[k] += (w * w * (goal - c[k]) - 2 * z * w * FOC.vel[k]) * dt;
+      c[k] += FOC.vel[k] * dt;
+    }
+  }
+  const F = FOC.cur;
+  const pivot = new THREE.Vector3(F.x * planeH, F.y * planeH, depth * planeH * F.z);
+  const yawF = yaw - THREE.MathUtils.degToRad(F.turn);
+  const Dd = D * (1 - S.push * THREE.MathUtils.clamp(F.amt, 0, 1.2));
   camera.position.set(
-    pivot.x + D * Math.sin(yaw) * Math.cos(pitch),
-    pivot.y + D * Math.sin(pitch),
-    pivot.z + D * Math.cos(yaw) * Math.cos(pitch));
+    pivot.x + Dd * Math.sin(yawF) * Math.cos(pitch),
+    pivot.y + Dd * Math.sin(pitch),
+    pivot.z + Dd * Math.cos(yawF) * Math.cos(pitch));
   camera.lookAt(pivot);
+  // off-centre: slide the picture so the focus lands away from the middle (crops the face at the edge)
+  camera.setViewOffset(innerWidth, innerHeight, -F.ox * innerWidth / 2, -F.oy * innerHeight / 2, innerWidth, innerHeight);
+  { v3f.copy(pivot).project(camera); post.material.uniforms.uC.value.set((v3f.x + 1) / 2, (v3f.y + 1) / 2); }
 
   post.material.uniforms.uFish.value = still ? 0 : S.fish;
   renderer.setRenderTarget(rt);
@@ -576,6 +628,7 @@ function drawScope() {
   sctx.setLineDash([]);
 }
 const v3 = new THREE.Vector3();
+// (v3f is declared up top for the frame loop)
 const toScreen = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; };
 function drawHud(planeH, depth) {
   for (const m of METERS) {
@@ -591,6 +644,7 @@ function drawHud(planeH, depth) {
     m.pc.textContent = p.hi === p.lo ? '—' : Math.round((v - p.lo) / (p.hi - p.lo) * 100) + '%';
   }
   $('hSwell').textContent = last ? `${pad(last.n, 3)} · ${last.keys.map(k => k === 'fov' ? 'lens' : k).join('+')} · ${Math.round(last.amp * 100)}% of set range · ${S.curve}` : '—';
+  $('hFocus').textContent = FOC.n && $('focus').value !== 'off' ? `${FOC.name} · push ${Math.round(S.push * FOC.cur.amt * 100)}% · turn ${FOC.cur.turn >= 0 ? '+' : ''}${FOC.cur.turn.toFixed(1)}° · off ${FOC.cur.ox.toFixed(2)} ${FOC.cur.oy.toFixed(2)}` : 'middle';
   $('hPtr').textContent = `x ${num(ptr.x, 2, true)}  y ${num(ptr.y, 2, true)}`;
   const ct = video.currentTime || 0, fr = Math.floor(ct * FPS);
   $('tc').textContent = `${pad(Math.floor(ct / 3600))}:${pad(Math.floor(ct / 60) % 60)}:${pad(Math.floor(ct) % 60)}:${pad(fr % FPS)}`;
@@ -599,7 +653,7 @@ function drawHud(planeH, depth) {
   if (hist.length > HIST) hist.shift();
   drawScope();
   // parallax marks: the same point at the back of the head (circle) and at the nose (cross); the gap is the depth you see
-  const [bx, by] = toScreen(0, 0.05 * planeH, 0), [fx, fy] = toScreen(0, 0.05 * planeH, depth * planeH);
+  const F = FOC.cur, [bx, by] = toScreen(F.x * planeH, F.y * planeH, 0), [fx, fy] = toScreen(F.x * planeH, F.y * planeH, depth * planeH * F.z);
   $('parL').setAttribute('x1', bx); $('parL').setAttribute('y1', by); $('parL').setAttribute('x2', fx); $('parL').setAttribute('y2', fy);
   $('parB').setAttribute('cx', bx); $('parB').setAttribute('cy', by);
   $('parF').setAttribute('d', `M${fx - 7} ${fy}H${fx + 7}M${fx} ${fy - 7}V${fy + 7}`);
