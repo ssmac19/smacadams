@@ -9,7 +9,7 @@
      - Variety: a swell (or a sine sweep) only sometimes goes the full range; 0 = always full.
      - Curve + Bounce: the shape of a click swell (sine / punch / hold / snap) and how much the spring overshoots back.
      - HUD: the live values drawn on the page as telemetry (rulers, readouts, a scope, parallax marks), styled after the
-       Rebelle gallery (mono type, tick rulers, playhead). Panel stays for editing; HUD shows with the panel hidden (H).
+       Rebelle gallery (mono type, tick rulers, playhead), one column of horizontal meters (HUD full width button). Panel stays for editing; HUD shows with the panel hidden (H).
      tiltdrive notes follow. Tilt, depth, lens and size each get a
      full-range slider with two thumbs (the range) and a red line (the live value), plus a driver: hand (left thumb is the
      value), cursor, sine (sweeps the range) or click (one swell out and back per click; clicks take turns: depth, lens, both; springs back to base).
@@ -74,54 +74,53 @@ body { min-height: 100vh; min-height: 100dvh; overflow: hidden; }
 .drv.hand .hi, .drv.hand .band { display: none; }
 
 /* ---------- HUD: the same live values drawn as telemetry on the page ---------- */
+/* One column of horizontal meters. Each meter's ruler = the parameter's whole range (min .. max, labelled under it);
+   the bracket above it = the range set on the panel; the fill runs from 0 (or the min) to the live value; % = where the
+   live value sits inside the set range. */
 @font-face { font-family: "JetBrainsSite"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-display: swap; }
 .hud { position: fixed; inset: 0; z-index: 1; pointer-events: none; color: var(--hud-ink);
-  font: 11px/1.5 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  font: 11px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 body.nohud .hud { display: none; }
 .hud .dim { color: var(--hud-dim); }
+.col { position: absolute; left: 1.2rem; bottom: max(1.2rem, env(safe-area-inset-bottom));
+  width: min(30rem, calc(100vw - 2.4rem)); display: grid; gap: 9px; }
+body.hudwide .col { right: 1.2rem; width: auto; }
+.row { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr) 4.4rem 3.4rem; gap: 2px 10px; align-items: end; }
+.row .k { color: var(--hud-dim); }
+.row .val, .row .pc { text-align: right; }
+.row .pc { color: var(--hud-dim); }
+.row .wide { grid-column: 2 / 5; }
+.row.head { border-bottom: 1px solid var(--hud-tick); padding-bottom: 4px; }
 
-/* tick ruler: major + minor ticks, range band, playhead line + triangle (as the Rebelle gallery's timeline) */
-.ru { --a: 0; --b: 1; --v: 0.5; --maj: 8; --min: 48; position: relative; }
-.ru.h { height: 12px; border-bottom: 1px solid var(--hud-ink);
+.m { --z: 0; --v: 0; --a: 0; --b: 1; position: relative; height: 14px; border-bottom: 1px solid var(--hud-ink);
   background-image: linear-gradient(90deg, var(--hud-ink) 1px, transparent 1px), linear-gradient(90deg, var(--hud-tick) 1px, transparent 1px);
-  background-size: calc(100% / var(--maj)) 12px, calc(100% / var(--min)) 5px; background-position: 0 100%; background-repeat: repeat-x; }
-.ru.v { width: 12px; border-left: 1px solid var(--hud-ink);
-  background-image: linear-gradient(180deg, var(--hud-ink) 1px, transparent 1px), linear-gradient(180deg, var(--hud-tick) 1px, transparent 1px);
-  background-size: 12px calc(100% / var(--maj)), 5px calc(100% / var(--min)); background-position: 0 0; background-repeat: repeat-y; }
-.ru .band { position: absolute; background: var(--hud-ink); opacity: 0.18; }
-.ru.h .band { top: 0; bottom: 0; left: calc(100% * min(var(--a), var(--b))); width: calc(100% * max(var(--a) - var(--b), var(--b) - var(--a))); }
-.ru.v .band { left: 0; right: 0; top: calc(100% * min(var(--a), var(--b))); height: calc(100% * max(var(--a) - var(--b), var(--b) - var(--a))); }
-.ru .head { position: absolute; background: var(--hud-acc); }
-.ru.h .head { top: -4px; bottom: -1px; width: 1px; left: calc(100% * var(--v)); }
-.ru.h .head::before { content: ""; position: absolute; left: -4px; top: -1px; border: 4.5px solid transparent; border-top-color: var(--hud-acc); }
-.ru.v .head { left: -1px; right: -4px; height: 1px; top: calc(100% * var(--v)); }
-.ru.v .head::before { content: ""; position: absolute; right: -5px; top: -4px; border: 4.5px solid transparent; border-right-color: var(--hud-acc); }
+  background-size: calc(100% / 8) 9px, calc(100% / 48) 4px; background-position: 0 100%; background-repeat: repeat-x; }
+.m .fill { position: absolute; bottom: 0; height: 5px; background: var(--hud-ink);
+  left: calc(100% * min(var(--z), var(--v))); width: calc(100% * max(var(--z) - var(--v), var(--v) - var(--z))); }
+.m .set { position: absolute; top: -5px; height: 5px; border: 1px solid var(--hud-acc); border-bottom: 0;
+  left: calc(100% * min(var(--a), var(--b))); width: calc(100% * max(var(--a) - var(--b), var(--b) - var(--a))); }
+.m .zero { position: absolute; top: -2px; bottom: -4px; width: 1px; left: calc(100% * var(--z)); background: var(--hud-ink); }
+.m .head { position: absolute; top: -3px; bottom: -1px; width: 1px; left: calc(100% * var(--v)); background: var(--hud-acc); }
+.m .head::before { content: ""; position: absolute; left: -4px; top: -2px; border: 4.5px solid transparent; border-top-color: var(--hud-acc); }
+.m.noset .set { display: none; }
+.sub { grid-column: 2; display: flex; justify-content: space-between; color: var(--hud-dim); font-size: 9.5px; line-height: 1.2; }
+.sub .rng { color: var(--hud-ink); }
+.key { display: inline-flex; gap: 14px; flex-wrap: wrap; }
+.key i { display: inline-block; vertical-align: 1px; margin-right: 5px; }
+.key .ks { width: 12px; height: 4px; border: 1px solid var(--hud-acc); border-bottom: 0; }
+.key .kf { width: 12px; height: 5px; background: var(--hud-ink); }
+.key .kh { width: 1px; height: 9px; background: var(--hud-acc); vertical-align: -1px; }
+.scope { width: 100%; height: 3rem; display: block; border-bottom: 1px solid var(--hud-ink); }
 
-.yaw { position: absolute; left: 50%; bottom: max(1.4rem, env(safe-area-inset-bottom)); width: min(62vw, 38rem); transform: translateX(-50%); }
-.yaw .ru { --maj: 8; --min: 48; }
-.yaw .lab, .pitch .lab { display: flex; justify-content: space-between; margin-top: 4px; }
-.pitch { position: absolute; right: 1.2rem; top: 50%; height: min(46vh, 20rem); transform: translateY(-50%); display: flex; gap: 6px; }
-.pitch .ru { height: 100%; }
-.pitch .lab { flex-direction: column; margin: 0; order: -1; text-align: right; }
-
-.spec { position: absolute; left: 1.2rem; bottom: 4.8rem; display: grid; grid-template-columns: auto 9rem 3.6rem; gap: 3px 10px; align-items: center; }
-.spec .k { color: var(--hud-dim); }
-.spec .val { text-align: right; }
-.spec .ru.h { --maj: 10; --min: 50; height: 8px; background-size: calc(100% / var(--maj)) 8px, calc(100% / var(--min)) 4px; }
-.spec .wide { grid-column: 2 / 4; text-align: right; }
-.scope { position: absolute; left: 1.2rem; bottom: 13.2rem; width: 15.6rem; height: 4.2rem; border-top: 1px solid var(--hud-ink); border-bottom: 1px solid var(--hud-tick); }
-.scap { position: absolute; left: 1.2rem; bottom: 17.6rem; display: flex; gap: 12px; }
-.tc { position: absolute; right: 1.2rem; top: max(1.2rem, env(safe-area-inset-top)); text-align: right; }
-.tc b { font-weight: 400; font-size: 15px; display: block; }
 .par { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .par line, .par path { stroke: var(--hud-ink); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
 .par circle { stroke: var(--hud-ink); stroke-width: 1; fill: none; }
 .par .acc { stroke: var(--hud-acc); }
 .par text { fill: var(--hud-ink); font: 10px var(--font-mono); }
 @media (max-width: 640px) {
-  .spec { left: 0.8rem; bottom: 4.2rem; grid-template-columns: auto 6rem 3.2rem; font-size: 10px; }
-  .scope, .scap { display: none; }
-  .pitch { right: 0.6rem; }
+  .hud { font-size: 10px; }
+  .col { left: 0.8rem; width: calc(100vw - 1.6rem); gap: 6px; }
+  .row { grid-template-columns: 3rem minmax(0, 1fr) 3.6rem 2.8rem; gap: 1px 6px; }
 }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
@@ -137,12 +136,15 @@ body.nohud .hud { display: none; }
     <path id="parF" class="acc"></path>
     <text id="parT"></text>
   </svg>
-  <div class="tc"><span class="dim">lapflip-v2 · tc</span><b id="tc">00:00:00:00</b><span class="dim" id="fr">F 000000</span></div>
-  <div class="scap"><span>depth</span><span class="dim">lens</span><span class="dim" id="scopeT">4 s</span></div>
-  <canvas class="scope" id="scope"></canvas>
-  <div class="spec" id="spec"></div>
-  <div class="pitch"><div class="ru v" id="ruP"><i class="band"></i><i class="head"></i></div><div class="lab dim"><span>-12</span><span>nod</span><span>+12</span></div></div>
-  <div class="yaw"><div class="ru h" id="ruY"><i class="band"></i><i class="head"></i></div><div class="lab dim"><span>-12°</span><span id="yawV">turn 0.0°</span><span>+12°</span></div></div>
+  <div class="col" id="col">
+    <div class="row"><span class="k">key</span><span class="wide key dim"><span><i class="ks"></i>set range</span><span><i class="kf"></i>0 → live</span><span><i class="kh"></i>live</span></span></div>
+    <div class="row head"><span class="k">param</span><span class="dim">ruler = full range</span><span class="val dim">live</span><span class="pc">% set</span></div>
+    <div id="meters"></div>
+    <div class="row"><span class="k">trace</span><canvas class="scope" id="scope"></canvas><span class="val dim">4 s</span><span class="pc"></span><span class="sub"><span>depth ── lens ┄┄ (each on its full range)</span></span></div>
+    <div class="row"><span class="k">swell</span><span class="wide" id="hSwell">—</span></div>
+    <div class="row"><span class="k">ptr</span><span class="wide" id="hPtr"></span></div>
+    <div class="row"><span class="k">tc</span><span class="wide"><span id="tc">00:00:00:00</span> <span class="dim" id="fr">F 000000</span> <span class="dim">lapflip-v2</span></span></div>
+  </div>
 </div>
 
 <div class="panel" id="panel">
@@ -169,6 +171,7 @@ body.nohud .hud { display: none; }
     <button type="button" id="flat" aria-pressed="false">Flat (A/B, all off)</button>
     <button type="button" id="showdepth" aria-pressed="false">Show depth</button>
     <button type="button" id="hudbtn" aria-pressed="true">HUD</button>
+    <button type="button" id="hudwide" aria-pressed="false">HUD full width</button>
     <button type="button" id="gyro" hidden>Phone tilt</button>
   </div>
   <div class="row keep"><button type="button" id="hide">Hide panel (H)</button></div>
@@ -295,6 +298,7 @@ const S = {};
 const plain = ['fish', 'ease', 'speed', 'variety', 'bounce'];
 $('curve').addEventListener('change', () => { S.curve = $('curve').value; });
 S.curve = $('curve').value;
+$('hudwide').addEventListener('click', () => $('hudwide').setAttribute('aria-pressed', document.body.classList.toggle('hudwide')));
 $('hudbtn').addEventListener('click', () => {
   const off = document.body.classList.toggle('nohud');
   $('hudbtn').setAttribute('aria-pressed', !off);
@@ -463,24 +467,31 @@ function frame() {
 }
 
 // ---------- HUD ----------
-const SPEC = [['depth', 'depth'], ['fov', 'lens'], ['size', 'size']];
-$('spec').innerHTML = SPEC.map(([k, l]) => `<span class="k">${l}</span><div class="ru h" data-k="${k}"><i class="band"></i><i class="head"></i></div><span class="val" data-k="${k}"></span>`).join('')
-  + '<span class="k">fish</span><span class="wide" id="hFish"></span><span class="k">swell</span><span class="wide" id="hSwell">—</span><span class="k">ptr</span><span class="wide" id="hPtr"></span>';
-const hudRu = Object.fromEntries(SPEC.map(([k]) => [k, $('spec').querySelector(`.ru[data-k="${k}"]`)]));
-const hudVal = Object.fromEntries(SPEC.map(([k]) => [k, $('spec').querySelector(`.val[data-k="${k}"]`)]));
-const unit = { depth: '', fov: '°', size: '%' };
-const setRu = (el, p, v) => {
-  el.style.setProperty('--a', p.f(p.lo)); el.style.setProperty('--b', p.f(p.hi));
-  el.style.setProperty('--v', THREE.MathUtils.clamp(p.f(v), 0, 1));
-};
+// meters: ruler = whole range (min..max), bracket = set range (lo..hi), fill = 0 (or min) -> live, % = live inside the set range
+const fishIn = $('fish');
+const METERS = [
+  { k: 'turn',  p: P.tilt,  get: () => P.tilt.v,  u: '°', sign: true },
+  { k: 'nod',   p: P.tilt,  get: () => P.tilt.vy, u: '°', sign: true },
+  { k: 'depth', p: P.depth, get: () => P.depth.v, u: '',  sign: true },
+  { k: 'lens',  p: P.fov,   get: () => P.fov.v,   u: '°' },
+  { k: 'size',  p: P.size,  get: () => P.size.v,  u: '%' },
+  { k: 'fish',  p: { min: +fishIn.min, max: +fishIn.max, dp: 2 }, get: () => S.fish, u: '', sign: true, noset: true },
+];
+$('meters').outerHTML = METERS.map(m => `<div class="row"><span class="k">${m.k}</span><div class="m${m.noset ? ' noset' : ''}" data-k="${m.k}"><i class="fill"></i><i class="set"></i><i class="zero"></i><i class="head"></i></div><span class="val"></span><span class="pc"></span>`
+  + `<span class="sub"><span class="mn"></span><span class="rng"></span><span class="mx"></span></span></div>`).join('');
+for (const m of METERS) {
+  m.el = document.querySelector(`.m[data-k="${m.k}"]`);
+  const row = m.el.parentElement;
+  [m.val, m.pc, m.mn, m.rng, m.mx] = ['.val', '.pc', '.mn', '.rng', '.mx'].map(s => row.querySelector(s));
+}
+const num = (v, dp, sign) => (sign && v > 0 ? '+' : '') + v.toFixed(dp);
 const pad = (n, l = 2) => String(n).padStart(l, '0');
 const FPS = 30;
-// scope: the last few seconds of depth and lens, each scaled to its own full range
 const scope = $('scope'), sctx = scope.getContext('2d'), HIST = 240, hist = [];
 function drawScope() {
   const pr = Math.min(devicePixelRatio, 2), w = scope.clientWidth, h = scope.clientHeight;
   if (!w) return;
-  if (scope.width !== Math.round(w * pr)) { scope.width = Math.round(w * pr); scope.height = Math.round(h * pr); }
+  if (scope.width !== Math.round(w * pr) || scope.height !== Math.round(h * pr)) { scope.width = Math.round(w * pr); scope.height = Math.round(h * pr); }
   sctx.setTransform(pr, 0, 0, pr, 0, 0);
   sctx.clearRect(0, 0, w, h);
   const css = getComputedStyle(document.documentElement);
@@ -496,16 +507,23 @@ function drawScope() {
 const v3 = new THREE.Vector3();
 const toScreen = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; };
 function drawHud(planeH, depth) {
-  for (const [k] of SPEC) { setRu(hudRu[k], P[k], P[k].v); hudVal[k].textContent = P[k].v.toFixed(P[k].dp) + unit[k]; }
-  $('hFish').textContent = S.fish.toFixed(2);
-  $('hSwell').textContent = last ? `${pad(last.n, 3)} · ${last.keys.map(k => k === 'fov' ? 'lens' : k).join('+')} · ${Math.round(last.amp * 100)}%` : '—';
-  $('hPtr').textContent = `${ptr.x >= 0 ? '+' : ''}${ptr.x.toFixed(2)} ${ptr.y >= 0 ? '+' : ''}${ptr.y.toFixed(2)}`;
-  setRu($('ruY'), P.tilt, P.tilt.v);
-  setRu($('ruP'), P.tilt, P.tilt.vy);
-  $('yawV').textContent = `turn ${P.tilt.v >= 0 ? '+' : ''}${P.tilt.v.toFixed(1)}°`;
-  const ct = video.currentTime || 0, f = Math.floor(ct * FPS);
-  $('tc').textContent = `${pad(Math.floor(ct / 3600))}:${pad(Math.floor(ct / 60) % 60)}:${pad(Math.floor(ct) % 60)}:${pad(f % FPS)}`;
-  $('fr').textContent = `F ${pad(f, 6)}`;
+  for (const m of METERS) {
+    const p = m.p, v = m.get(), f = x => THREE.MathUtils.clamp((x - p.min) / (p.max - p.min), 0, 1);
+    const st = m.el.style;
+    st.setProperty('--v', f(v));
+    st.setProperty('--z', p.min < 0 && p.max > 0 ? f(0) : 0);
+    m.mn.textContent = num(p.min, p.dp, m.sign) + m.u; m.mx.textContent = num(p.max, p.dp, m.sign) + m.u;
+    m.val.textContent = num(v, p.dp, m.sign) + m.u;
+    if (m.noset) { m.rng.textContent = ''; m.pc.textContent = '—'; continue; }
+    st.setProperty('--a', f(p.lo)); st.setProperty('--b', f(p.hi));
+    m.rng.textContent = `set ${num(p.lo, p.dp, m.sign)} → ${num(p.hi, p.dp, m.sign)}`;
+    m.pc.textContent = p.hi === p.lo ? '—' : Math.round((v - p.lo) / (p.hi - p.lo) * 100) + '%';
+  }
+  $('hSwell').textContent = last ? `${pad(last.n, 3)} · ${last.keys.map(k => k === 'fov' ? 'lens' : k).join('+')} · ${Math.round(last.amp * 100)}% of set range · ${S.curve}` : '—';
+  $('hPtr').textContent = `x ${num(ptr.x, 2, true)}  y ${num(ptr.y, 2, true)}`;
+  const ct = video.currentTime || 0, fr = Math.floor(ct * FPS);
+  $('tc').textContent = `${pad(Math.floor(ct / 3600))}:${pad(Math.floor(ct / 60) % 60)}:${pad(Math.floor(ct) % 60)}:${pad(fr % FPS)}`;
+  $('fr').textContent = `F ${pad(fr, 6)}`;
   hist.push({ d: P.depth.f(P.depth.v), f: P.fov.f(P.fov.v) });
   if (hist.length > HIST) hist.shift();
   drawScope();
