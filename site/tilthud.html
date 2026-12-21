@@ -96,8 +96,8 @@ body:not(.hudon) .hud, body.hudon .navwrap, body:not(.panelon) .panel { display:
 .navwrap { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 2; }
 .navwrap .hbtn { position: absolute; right: 1.25rem; top: -2.2rem; font: 11px/1.4 var(--font-mono); }
 /* HUD button = the paddle loop; its black background is keyed out in the page (no alpha in the file) */
-.navwrap .hbtn.icon { border: 0; padding: 0; right: 0.5rem; top: -6.4rem; background: none; }
-.hbtn.icon canvas { display: block; width: 6.2rem; height: 6.2rem; }
+.navwrap .hbtn.icon { border: 0; padding: 0; right: 0.5rem; top: auto; bottom: 100%; background: none; } /* sits right on the nav's top line */
+.hbtn.icon canvas { display: block; width: 8rem; height: 8rem; }
 .hud .dim { color: var(--hud-dim); }
 .col { position: absolute; left: 1.2rem; bottom: max(1.2rem, env(safe-area-inset-bottom));
   width: min(30rem, calc(100vw - 2.4rem)); display: grid; gap: 9px; }
