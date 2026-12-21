@@ -245,6 +245,10 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
     <option value="on" selected>on (rabid clicks fill it)</option>
     <option value="off">off</option>
   </select></label>
+  <label class="wide" title="press and hold anywhere: the fisheye builds while you hold; let go and it springs back. Hold till it's full and it lets go by itself, then needs time to rebuild">Hold<select id="hold">
+    <option value="on" selected>on (hold builds fisheye)</option>
+    <option value="off">off</option>
+  </select></label>
   <label class="wide" title="keep both eyes where they sit on screen; depth, lens and tilt move the rest of the face round them">Pin eyes<select id="pin">
     <option value="on" selected>on (head stays put)</option>
     <option value="off">off</option>
@@ -426,14 +430,14 @@ setHudSize(hudSize);
 $('hudsize').addEventListener('click', () => setHudSize(SIZES[(SIZES.indexOf(hudSize) + 1) % 3]));
 const readPlain = () => plain.forEach(k => { S[k] = parseFloat($(k).value); $(k).nextElementSibling.textContent = $(k).value; });
 plain.forEach(k => $(k).addEventListener('input', readPlain));
-for (const k of [...plain, 'curve', 'focus', 'pin', 'burst']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
+for (const k of [...plain, 'curve', 'focus', 'pin', 'burst', 'hold']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
 S.curve = $('curve').value;
 readPlain();
 function save() {
   try {
     localStorage.setItem(SAVE, JSON.stringify({
       P: Object.fromEntries(Object.entries(P).map(([k, p]) => [k, { lo: p.lo, hi: p.hi, mode: p.mode }])),
-      S: Object.fromEntries([...plain, 'curve', 'focus', 'pin', 'burst'].map(k => [k, $(k).value])),
+      S: Object.fromEntries([...plain, 'curve', 'focus', 'pin', 'burst', 'hold'].map(k => [k, $(k).value])),
     }));
   } catch (e) {}
 }
@@ -480,6 +484,7 @@ addEventListener('pointerdown', e => {
   ptr.x = (e.clientX / innerWidth) * 2 - 1;
   ptr.y = (e.clientY / innerHeight) * 2 - 1;
   rage();
+  HOLD.down = true; HOLD.t0 = performance.now();
   if (performance.now() < busyUntil) queued = true; else fire();
 });
 
@@ -491,6 +496,12 @@ let step = 0, busyUntil = 0, queued = false, last = null;
 // far end of its whole range (the glitchy extremes), then the meter is locked while it rebuilds.
 const RAGE = { v: 0, t0: -1e9, dur: 0, val: 0, until: 0, n: 0 };
 const RAGE_ADD = 0.14, RAGE_LEAK = 0.5, RAGE_REBUILD = 6000;
+// hold: press and hold builds the fisheye toward the top of its range (after a short wait, so a click isn't a hold).
+// Let go = it springs back. Held till full = it lets go by itself and the hold is locked while it rebuilds.
+const HOLD = { down: false, t0: 0, v: 0, until: 0, fish: 0.07, vel: 0, full: 0 };
+const HOLD_WAIT = 220, HOLD_BUILD = 1.8, HOLD_REBUILD = 5000;
+addEventListener('pointerup', () => { HOLD.down = false; });
+addEventListener('pointercancel', () => { HOLD.down = false; });
 function rage() {
   const now = performance.now();
   if ($('burst').value !== 'on' || now < RAGE.until) return;
@@ -681,7 +692,16 @@ function frame() {
   { v3f.copy(pivot).project(camera); post.material.uniforms.uC.value.set((v3f.x + 1) / 2, (v3f.y + 1) / 2); }
   if ($('pin').value === 'on') pinEyes(planeH, depth);
 
-  post.material.uniforms.uFish.value = still ? 0 : S.fish;
+  {
+    const holding = HOLD.down && $('hold').value === 'on' && now - HOLD.t0 > HOLD_WAIT && now >= HOLD.until;
+    HOLD.v = holding ? Math.min(1, HOLD.v + dt / HOLD_BUILD) : 0;
+    if (HOLD.v >= 1) { HOLD.v = 0; HOLD.down = false; HOLD.full++; HOLD.until = now + HOLD_REBUILD; }
+    const top = +$('fish').max, goal = S.fish + (top - S.fish) * HOLD.v * HOLD.v;
+    if (holding && HOLD.v > 0) { HOLD.fish += (goal - HOLD.fish) * Math.min(1, dt * 12); HOLD.vel = 0; }
+    else { const w = 2 * Math.PI * (0.4 + S.ease * 0.2), z = 1 - 0.85 * S.bounce;
+      HOLD.vel += (w * w * (goal - HOLD.fish) - 2 * z * w * HOLD.vel) * dt; HOLD.fish += HOLD.vel * dt; }
+  }
+  post.material.uniforms.uFish.value = still ? 0 : HOLD.fish;
   renderer.setRenderTarget(rt);
   renderer.clear();
   renderer.render(scene, camera);
@@ -700,7 +720,7 @@ const METERS = [
   { k: 'depth', p: P.depth, get: () => P.depth.v, u: '',  sign: true },
   { k: 'lens',  p: P.fov,   get: () => P.fov.v,   u: '°' },
   { k: 'size',  p: P.size,  get: () => P.size.v,  u: '%' },
-  { k: 'fish',  p: { min: +fishIn.min, max: +fishIn.max, dp: 2 }, get: () => S.fish, u: '', sign: true, noset: true },
+  { k: 'fish',  p: { min: +fishIn.min, max: +fishIn.max, dp: 2 }, get: () => HOLD.fish, u: '', sign: true, noset: true },
   // charge: fills with fast clicks; after a burst it shows the rebuild (refilling, locked)
   { k: 'charge', p: { min: 0, max: 1, dp: 2 }, get: () => { const n = performance.now(); return n < RAGE.until ? THREE.MathUtils.clamp((n - RAGE.t0 - RAGE.dur) / RAGE_REBUILD, 0, 1) : RAGE.v; }, u: '', noset: true },
 ];
@@ -748,6 +768,12 @@ function drawHud(planeH, depth) {
       m.pc.textContent = bursting ? 'burst' : rebuild ? 'rebuild' : v >= 0.01 ? 'charging' : '—';
       m.rng.textContent = RAGE.n ? `bursts ${RAGE.n}` : 'fast clicks fill it'; m.mn.textContent = '0'; m.mx.textContent = 'full';
       m.val.textContent = Math.round(v * 100) + '%';
+      continue;
+    }
+    if (m.k === 'fish') {
+      const n = performance.now();
+      m.pc.textContent = HOLD.v > 0 ? 'hold' : n < HOLD.until ? 'rebuild' : '—';
+      m.rng.textContent = HOLD.v > 0 ? `hold ${Math.round(HOLD.v * 100)}%` : n < HOLD.until ? 'rebuilding' : 'hold to build';
       continue;
     }
     if (m.noset) { m.rng.textContent = ''; m.pc.textContent = '—'; continue; }
