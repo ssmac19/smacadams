@@ -85,6 +85,9 @@ body:not(.hudon) .hud, body.hudon .navwrap, body:not(.panelon) .panel { display:
 .hbtn:focus-visible { outline: 2px solid var(--hud-ink); outline-offset: 2px; }
 .navwrap { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 2; }
 .navwrap .hbtn { position: absolute; right: 1.25rem; top: -2.2rem; font: 11px/1.4 var(--font-mono); }
+/* HUD button = the paddle loop; its black background is keyed out in the page (no alpha in the file) */
+.navwrap .hbtn.icon { border: 0; padding: 0; right: 0.75rem; top: -4.6rem; background: none; }
+.hbtn.icon canvas { display: block; width: 4.4rem; height: 4.4rem; }
 .hud .dim { color: var(--hud-dim); }
 .col { position: absolute; left: 1.2rem; bottom: max(1.2rem, env(safe-area-inset-bottom));
   width: min(30rem, calc(100vw - 2.4rem)); display: grid; gap: 9px; }
@@ -165,7 +168,8 @@ body.hudwide .col { right: 1.2rem; width: auto; }
 <video id="src" src="media/lapflip-v2-tilt.mp4" autoplay muted loop playsinline preload="auto" crossorigin="anonymous" hidden></video>
 
 <div class="navwrap">
-  <button type="button" class="hbtn" id="toHud">HUD</button>
+  <button type="button" class="hbtn icon" id="toHud" aria-label="Show the HUD" title="HUD"><canvas id="icon" width="160" height="160"></canvas></button>
+  <video id="paddle" src="media/paddle-icon-160.mp4" autoplay muted loop playsinline preload="auto" hidden></video>
   <nav class="ssmn">
   <a class="ssmn-door" href="https://smacadams.com/werk"><span class="ssmn-word">WERK</span><span class="ssmn-where">stuff i made &rarr;</span></a>
   <a class="ssmn-door" href="https://lab.smacadams.com"><span class="ssmn-word">LAB</span><span class="ssmn-where">stuff i'm making &rarr;</span></a>
@@ -532,6 +536,22 @@ function pinEyes(planeH, depth) {
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   post.material.uniforms.uC.value.set(((ax + bx) / 2 + 1) / 2, ((ay + by) / 2 + 1) / 2);
 }
+// paddle icon: draw the loop small and turn brightness into opacity (black -> clear), tinted with the HUD ink
+const paddle = $('paddle'), icx = $('icon').getContext('2d', { willReadFrequently: true });
+paddle.play().catch(() => {});
+function drawIcon() {
+  if (paddle.readyState < 2) return;
+  const W = 160;
+  icx.drawImage(paddle, 0, 0, W, W);
+  const img = icx.getImageData(0, 0, W, W), d = img.data;
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--hud-ink').trim();
+  const c = ink.startsWith('#') && ink.length === 7 ? [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16)) : [255, 255, 255];
+  for (let i = 0; i < d.length; i += 4) {
+    const a = Math.max(d[i], d[i + 1], d[i + 2]);
+    d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = a < 12 ? 0 : a;
+  }
+  icx.putImageData(img, 0, 0);
+}
 const clock = new THREE.Clock();
 const v3f = new THREE.Vector3();
 let t = 0;
@@ -606,7 +626,7 @@ function frame() {
   renderer.render(scene, camera);
   renderer.setRenderTarget(null);
   renderer.render(postScene, postCam);
-  if (document.body.classList.contains('hudon')) drawHud(planeH, depth);
+  if (document.body.classList.contains('hudon')) drawHud(planeH, depth); else drawIcon();
   requestAnimationFrame(frame);
 }
 
