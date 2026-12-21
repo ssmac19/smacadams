@@ -49,12 +49,19 @@ css = ''.join(re.findall(r'<style[^>]*>.*?</style>\s*', markup, re.S))
 html = re.sub(r'<style[^>]*>.*?</style>\s*', '', markup, flags=re.S)
 js = f"""// tilthud for Webstudio (built from site/tilthud.html by make_tilthud_embed.py; edit tilthud.html, not this).
 // Webstudio HTML Embed (Client Only ON):
-//   <script type="module" src="{BASE}tilthud-embed.js"></script>
+//   <script type="module" src="{BASE}tilthud-embed.js"></script>          (whole page: face, nav, dog, HUD)
+//   <script type="module" src="{BASE}tilthud-embed.js?nav=0"></script>    (no nav: face, dog, HUD; keep your own nav)
 {imp}
 if (!window.__tilthud) {{
 window.__tilthud = 1;
 document.head.insertAdjacentHTML('beforeend', {json.dumps(css)});
 document.body.insertAdjacentHTML('beforeend', {json.dumps(html)});
+// ?nav=0 on the script URL: face + dog button + HUD only, for a page that keeps its own (Webstudio native) nav.
+// The dog sits top right; the HUD's "nav" button just hides the HUD again.
+if (new URL(import.meta.url).searchParams.get('nav') === '0') {{
+  document.body.classList.add('tilthud-nonav');
+  document.head.insertAdjacentHTML('beforeend', '<style>body.tilthud-nonav .navwrap {{ top: max(0.5rem, env(safe-area-inset-top)); transform: none; left: auto; right: 0; }} body.tilthud-nonav .navwrap .hbtn.icon {{ position: static; }} body.tilthud-nonav .navwrap .ssmn {{ display: none; }}</style>');
+}}
 {''.join(inline)}
 {mod}
 }}
