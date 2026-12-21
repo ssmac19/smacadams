@@ -125,6 +125,13 @@ body.hudwide .col { right: 1.2rem; width: auto; }
 .par circle { stroke: var(--hud-ink); stroke-width: 1; fill: none; }
 .par .acc { stroke: var(--hud-acc); }
 .par text { fill: var(--hud-ink); font: 10px var(--font-mono); }
+/* A/B split divider + labels (labels follow Swap) */
+.splitline { display: none; position: fixed; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--hud-ink); z-index: 1; pointer-events: none;
+  font: 10px/1 var(--font-mono); color: var(--hud-ink); }
+body.splitview .splitline { display: block; }
+.splitline span { position: absolute; top: max(1rem, env(safe-area-inset-top)); white-space: nowrap; }
+.splitline .sa { right: 8px; } .splitline .sb { left: 8px; }
+body.splitswap .splitline .sa { right: auto; left: 8px; } body.splitswap .splitline .sb { left: auto; right: 8px; }
 /* round buttons, lower right: controls (bottom) and HUD size (above it) */
 .rbtn { position: fixed; right: max(1rem, env(safe-area-inset-right)); z-index: 6; width: 4.6rem; height: 4.6rem; border-radius: 50%;
   border: 1px solid var(--hud-ink); background: rgba(0, 0, 0, 0.18); color: var(--hud-ink); font: 10px/1.25 var(--font-mono);
@@ -178,6 +185,10 @@ body.hud-micro .m .head::before { border-width: 3px; left: -3px; }
   transition: transform 0.35s cubic-bezier(.7,0,.2,1), color 0.2s;
 }
 .ssmn-door:hover .ssmn-word, .ssmn-door:focus-visible .ssmn-word { transform: translateX(0.1em); color: var(--black); }
+/* the name: one line, sized by script to fill the width */
+.ssmn-name { justify-content: center; }
+.ssmn-name .ssmn-word { letter-spacing: -0.03em; }
+.ssmn-name:hover .ssmn-word, .ssmn-name:focus-visible .ssmn-word { transform: none; }
 .ssmn-where { font-size: 0.85rem; white-space: nowrap; opacity: 0; transition: opacity 0.25s; color: var(--black); }
 .ssmn-door:hover .ssmn-where, .ssmn-door:focus-visible .ssmn-where { opacity: 1; }
 .ssmn-door:focus-visible { outline: none; }
@@ -194,6 +205,7 @@ body.hud-micro .m .head::before { border-width: 3px; left: -3px; }
   <button type="button" class="hbtn icon" id="toHud" aria-label="Show the HUD" title="HUD"><canvas id="icon" width="160" height="160"></canvas></button>
   <video id="paddle" src="media/paddle-icon-160.mp4" autoplay muted loop playsinline preload="auto" hidden></video>
   <nav class="ssmn">
+  <a class="ssmn-door ssmn-name" href="https://smacadams.com"><span class="ssmn-word" id="nameWord">STEVEMACADAMS</span></a>
   <a class="ssmn-door" href="https://smacadams.com/werk"><span class="ssmn-word">WERK</span><span class="ssmn-where">stuff i made &rarr;</span></a>
   <a class="ssmn-door" href="https://lab.smacadams.com"><span class="ssmn-word">LAB</span><span class="ssmn-where">stuff i'm making &rarr;</span></a>
   <a class="ssmn-door" href="https://robotsketchbook.smacadams.com"><span class="ssmn-word">Writing Robot</span><span class="ssmn-where">robotsketchbook &rarr;</span></a>
@@ -209,6 +221,7 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
   });
 });
 </script>
+<div class="splitline" aria-hidden="true"><span class="sa">effect</span><span class="sb">plain</span></div>
 <div class="hud" id="hud">
   <svg class="par" id="par" aria-hidden="true">
     <line id="parL"></line>
@@ -223,7 +236,6 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
     <div id="meters"></div>
     <div class="row rt"><span class="k">trace</span><canvas class="scope" id="scope"></canvas><span class="val dim">4 s</span><span class="pc"></span><span class="sub"><span>depth ── lens ┄┄ (each on its full range)</span></span></div>
     <div class="row rx"><span class="k">swell</span><span class="wide" id="hSwell">—</span></div>
-    <div class="row rx"><span class="k">focus</span><span class="wide" id="hFocus">—</span></div>
     <div class="row rx"><span class="k">ptr</span><span class="wide" id="hPtr"></span></div>
     <div class="row rx"><span class="k">tc</span><span class="wide"><span id="tc">00:00:00:00</span> <span class="dim" id="fr">F 000000</span> <span class="dim">lapflip-v2</span></span></div>
   </div>
@@ -241,41 +253,31 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
   <div id="drivers"></div>
   <output id="next" class="next"></output>
   <label>Fisheye<input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.07"><output></output></label>
-  <label class="wide" title="fast clicking fills a charge meter; when it's full, depth throws to the far ends of its whole range (the glitchy look), then the meter needs time to rebuild">Burst<select id="burst">
-    <option value="on" selected>on (rabid clicks fill it)</option>
-    <option value="off">off</option>
-  </select></label>
-  <label class="wide" title="press and hold anywhere: the fisheye builds while you hold; let go and it springs back. Hold till it's full and it lets go by itself, then needs time to rebuild">Hold<select id="hold">
-    <option value="on" selected>on (hold builds fisheye)</option>
-    <option value="off">off</option>
-  </select></label>
+  <label title="clicks it takes to fill the energy meter (each click goes further; full = a burst to the extremes)">Clicks to full<input id="clicks" type="range" min="3" max="14" step="1" value="6"><output></output></label>
   <label class="wide" title="keep both eyes where they sit on screen; depth, lens and tilt move the rest of the face round them">Pin eyes<select id="pin">
     <option value="on" selected>on (head stays put)</option>
     <option value="off">off</option>
   </select></label>
-  <label class="wide" title="what each click points the camera at (eyes, mouth); off = always the middle of the face">Focus<select id="focus">
-    <option value="off" selected>off (middle of the face)</option>
-    <option value="eyes-stay">eyes, take turns, stay</option>
-    <option value="eyes-swell">eyes, take turns, spring back</option>
-    <option value="any-stay">eyes / mouth / brow, random, stay</option>
-  </select></label>
-  <label title="how far the camera moves in toward the focus (with a wide lens, that feature bulges)">Push<input id="push" type="range" min="0" max="0.7" step="0.01" value="0.3"><output></output></label>
-  <label title="extra turn toward the focus side, degrees (the far eye slips away)">Turn+<input id="turnx" type="range" min="0" max="25" step="0.5" value="9"><output></output></label>
-  <label title="how far off centre the focus lands on screen (random each click: crops the face at the edge)">Off-centre<input id="offc" type="range" min="0" max="0.45" step="0.01" value="0.2"><output></output></label>
   <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output></output></label>
-  <label>Drift speed<input id="speed" type="range" min="0.1" max="3" step="0.05" value="1"><output></output></label>
-  <label title="0 = every swell goes the full range; higher = most go part way, some go all the way">Variety<input id="variety" type="range" min="0" max="1" step="0.05" value="0.6"><output></output></label>
-  <label class="wide" title="shape of one click swell">Curve<select id="curve">
-    <option value="sine">sine (smooth out and back)</option>
-    <option value="punch">punch (fast out, slow back)</option>
-    <option value="hold">hold (out, stay, back)</option>
-    <option value="snap" selected>snap (jump, spring does the rest)</option>
-  </select></label>
   <label title="how long one click swell takes, out and back">Swell (s)<input id="swell" type="range" min="0.3" max="3" step="0.05" value="0.9"><output></output></label>
   <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="0.65"><output></output></label>
+  <!-- fixed now (Steve 2026-12-21: snap only, no focus/hold, no drift/variety sliders); the focus version lives on in tiltfocus.html -->
+  <div hidden>
+    <select id="curve"><option value="snap" selected>snap</option></select>
+    <select id="focus"><option value="off" selected>off</option></select>
+    <select id="burst"><option value="on" selected>on</option></select>
+    <select id="hold"><option value="off" selected>off</option></select>
+    <input id="speed" type="range" min="0.1" max="3" step="0.05" value="1"><output></output>
+    <input id="variety" type="range" min="0" max="1" step="0.05" value="0"><output></output>
+    <input id="push" type="range" min="0" max="0.7" step="0.01" value="0"><output></output>
+    <input id="turnx" type="range" min="0" max="25" step="0.5" value="0"><output></output>
+    <input id="offc" type="range" min="0" max="0.45" step="0.01" value="0"><output></output>
+  </div>
   <label class="wide">Page colour<input id="col" type="color" value="#ff453a"></label>
   <div class="row">
-    <button type="button" id="flat" aria-pressed="false">Flat (A/B, all off)</button>
+    <button type="button" id="split" aria-pressed="false">Split A/B</button>
+    <button type="button" id="swap" aria-pressed="false">Swap sides</button>
+    <button type="button" id="flat" aria-pressed="false">Flat (all off)</button>
     <button type="button" id="showdepth" aria-pressed="false">Show depth</button>
     <button type="button" id="hudwide" aria-pressed="false">HUD full width</button>
     <button type="button" id="gyro" hidden>Phone tilt</button>
@@ -367,7 +369,7 @@ const P = {
   size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 150, hi: 155, mode: 'hand', dp: 0, rate: 0.4 },
 };
 // settings you change on the panel are kept in this browser (localStorage) and come back on reload; Reset forgets them
-const SAVE = 'tilthud-v1';
+const SAVE = 'tilthud-v2';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) {}
 for (const [k, v] of Object.entries(saved.P || {})) if (P[k]) Object.assign(P[k], v);
@@ -406,7 +408,7 @@ for (const [k, p] of Object.entries(P)) {
 
 // ---------- plain sliders + buttons ----------
 const S = {};
-const plain = ['fish', 'ease', 'speed', 'variety', 'bounce', 'swell', 'push', 'turnx', 'offc'];
+const plain = ['fish', 'ease', 'speed', 'variety', 'bounce', 'swell', 'push', 'turnx', 'offc', 'clicks'];
 $('curve').addEventListener('change', () => { S.curve = $('curve').value; });
 S.curve = $('curve').value;
 $('hudwide').addEventListener('click', () => $('hudwide').setAttribute('aria-pressed', document.body.classList.toggle('hudwide')));
@@ -430,14 +432,14 @@ setHudSize(hudSize);
 $('hudsize').addEventListener('click', () => setHudSize(SIZES[(SIZES.indexOf(hudSize) + 1) % 3]));
 const readPlain = () => plain.forEach(k => { S[k] = parseFloat($(k).value); $(k).nextElementSibling.textContent = $(k).value; });
 plain.forEach(k => $(k).addEventListener('input', readPlain));
-for (const k of [...plain, 'curve', 'focus', 'pin', 'burst', 'hold']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
+for (const k of ['fish', 'ease', 'bounce', 'swell', 'clicks', 'pin']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
 S.curve = $('curve').value;
 readPlain();
 function save() {
   try {
     localStorage.setItem(SAVE, JSON.stringify({
       P: Object.fromEntries(Object.entries(P).map(([k, p]) => [k, { lo: p.lo, hi: p.hi, mode: p.mode }])),
-      S: Object.fromEntries([...plain, 'curve', 'focus', 'pin', 'burst', 'hold'].map(k => [k, $(k).value])),
+      S: Object.fromEntries(['fish', 'ease', 'bounce', 'swell', 'clicks', 'pin'].map(k => [k, $(k).value])),
     }));
   } catch (e) {}
 }
@@ -447,6 +449,8 @@ $('reset').addEventListener('click', () => { try { localStorage.removeItem(SAVE)
 $('take').addEventListener('change', e => { video.src = e.target.value; video.play().catch(() => {}); });
 $('col').addEventListener('input', e => document.documentElement.style.setProperty('--face-red', e.target.value));
 const toggles = {};
+$('split').addEventListener('click', () => { SPLIT.on = document.body.classList.toggle('splitview'); $('split').setAttribute('aria-pressed', SPLIT.on); });
+$('swap').addEventListener('click', () => { SPLIT.swap = document.body.classList.toggle('splitswap'); $('swap').setAttribute('aria-pressed', SPLIT.swap); });
 for (const id of ['flat', 'showdepth']) {
   const b = $(id);
   toggles[id] = false;
@@ -494,8 +498,9 @@ addEventListener('pointerdown', e => {
 let step = 0, busyUntil = 0, queued = false, last = null;
 // burst: each click adds charge, charge leaks away; only fast, sustained clicking fills it. Full = depth throws to the
 // far end of its whole range (the glitchy extremes), then the meter is locked while it rebuilds.
+let tiltGain = 1; // cursor tilt x (1 + 3 x energy): clicking makes the head follow the cursor harder
 const RAGE = { v: 0, t0: -1e9, dur: 0, val: 0, until: 0, n: 0 };
-const RAGE_ADD = 0.14, RAGE_LEAK = 0.5, RAGE_REBUILD = 6000;
+const RAGE_LEAK = 0.12, RAGE_REBUILD = 6000; // energy drains in ~8 s of no clicks
 // hold: press and hold builds the fisheye toward the top of its range (after a short wait, so a click isn't a hold).
 // Let go = it springs back. Held till full = it lets go by itself and the hold is locked while it rebuilds.
 const HOLD = { down: false, t0: 0, v: 0, until: 0, fish: 0.07, vel: 0, full: 0 };
@@ -505,7 +510,7 @@ addEventListener('pointercancel', () => { HOLD.down = false; });
 function rage() {
   const now = performance.now();
   if ($('burst').value !== 'on' || now < RAGE.until) return;
-  RAGE.v = Math.min(1, RAGE.v + RAGE_ADD);
+  RAGE.v = Math.min(1, RAGE.v + 1 / S.clicks);
   if (RAGE.v >= 1) {
     RAGE.n++; RAGE.t0 = now; RAGE.dur = swellDur() * 1.8;
     RAGE.val = Math.random() < 0.6 ? P.depth.max : P.depth.min;
@@ -558,7 +563,8 @@ function fire() {
   const seq = sequence();
   if (!seq.length) return;
   const now = performance.now();
-  const keys = seq[step % seq.length], amp = pickAmp();
+  // swell size grows with the energy: first click ~half the set range, a full meter ~1.6x (past the bracket)
+  const keys = seq[step % seq.length], amp = 0.45 + 1.15 * RAGE.v;
   for (const k of keys) { P[k].t0 = now; P[k].amp = amp; }
   last = { n: step + 1, keys, amp };
   step++;
@@ -622,6 +628,34 @@ function drawIcon() {
   }
   icx.putImageData(img, 0, 0);
 }
+// fit STEVEMACADAMS to the nav's full width
+function fitName() {
+  const w = $('nameWord'), door = w.parentElement;
+  const cs = getComputedStyle(door), room = door.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  w.style.fontSize = '100px';
+  w.style.fontSize = (100 * room / w.scrollWidth).toFixed(2) + 'px';
+}
+addEventListener('resize', fitName);
+document.fonts.ready.then(fitName);
+fitName();
+// A/B split: one half drawn plain (no depth, straight on, base lens, no fisheye), the other half with every effect
+const SPLIT = { on: false, swap: false };
+const flatCam = new THREE.PerspectiveCamera(28, 1, 0.1, 1000);
+function drawPlainHalf() {
+  const W = innerWidth, Hh = innerHeight, half = Math.round(W / 2), x0 = SPLIT.swap ? 0 : half;
+  renderer.setScissorTest(true);
+  renderer.setScissor(x0, 0, W - half, Hh);
+  renderer.clear();
+  flatCam.fov = P.fov.lo; flatCam.aspect = W / Hh; flatCam.updateProjectionMatrix();
+  flatCam.position.set(0, 0, D); flatCam.lookAt(0, 0, 0);
+  const keepS = face.scale.x, keepD = mat.uniforms.uDepth.value;
+  const visH = 2 * D * Math.tan(THREE.MathUtils.degToRad(P.fov.lo / 2));
+  face.scale.setScalar(visH * P.size.lo / 100);
+  mat.uniforms.uDepth.value = 0;
+  renderer.render(scene, flatCam);
+  face.scale.setScalar(keepS); mat.uniforms.uDepth.value = keepD;
+  renderer.setScissorTest(false);
+}
 const clock = new THREE.Clock();
 const v3f = new THREE.Vector3();
 let t = 0;
@@ -634,6 +668,7 @@ function frame() {
   const now = performance.now();
   if (queued && now >= busyUntil) { queued = false; fire(); }
   if (now >= RAGE.t0 && now < RAGE.until) RAGE.v = 0; else RAGE.v = Math.max(0, RAGE.v - RAGE_LEAK * dt);
+  tiltGain += ((1 + 3 * RAGE.v) - tiltGain) * Math.min(1, dt * 3);
   for (const [key, p] of Object.entries(P)) {
     let x, y = 0.5;
     if (p.mode === 'hand') x = 0;
@@ -645,8 +680,11 @@ function frame() {
     }
     else { const u = (now - p.t0) / swellDur(); x = u > 0 && u < 1 ? p.amp * CURVES[S.curve](u) : 0; y = 0.5; }
     let tv = p.lo + (p.hi - p.lo) * x;
+    if (p.mode === 'click') tv = THREE.MathUtils.clamp(tv, p.min, p.max);
+    if (key === 'tilt' && p.mode === 'cursor') { const mid = (p.lo + p.hi) / 2; tv = THREE.MathUtils.clamp(mid + (tv - mid) * tiltGain, p.min, p.max); }
     if (key === 'depth') { const ru = (now - RAGE.t0) / RAGE.dur; if (ru > 0 && ru < 1) tv = p.lo + (RAGE.val - p.lo) * CURVES[S.curve](ru); }
     let ty = p.mode === 'hand' || p.mode === 'click' ? 0 : p.lo + (p.hi - p.lo) * y;
+    if (key === 'tilt' && p.mode === 'cursor') { const mid = (p.lo + p.hi) / 2; ty = THREE.MathUtils.clamp(mid + (ty - mid) * tiltGain, p.min, p.max); }
     if (still && key !== 'fov' && key !== 'size') { tv = 0; ty = 0; }
     if (p.mode === 'click') {
       // spring: ease sets how stiff, bounce sets the damping (0 = no overshoot, 1 = wobbly)
@@ -707,6 +745,7 @@ function frame() {
   renderer.render(scene, camera);
   renderer.setRenderTarget(null);
   renderer.render(postScene, postCam);
+  if (SPLIT.on) drawPlainHalf();
   if (document.body.classList.contains('hudon')) drawHud(planeH, depth); else drawIcon();
   requestAnimationFrame(frame);
 }
@@ -722,7 +761,7 @@ const METERS = [
   { k: 'size',  p: P.size,  get: () => P.size.v,  u: '%' },
   { k: 'fish',  p: { min: +fishIn.min, max: +fishIn.max, dp: 2 }, get: () => HOLD.fish, u: '', sign: true, noset: true },
   // charge: fills with fast clicks; after a burst it shows the rebuild (refilling, locked)
-  { k: 'charge', p: { min: 0, max: 1, dp: 2 }, get: () => { const n = performance.now(); return n < RAGE.until ? THREE.MathUtils.clamp((n - RAGE.t0 - RAGE.dur) / RAGE_REBUILD, 0, 1) : RAGE.v; }, u: '', noset: true },
+  { k: 'energy', p: { min: 0, max: 1, dp: 2 }, get: () => { const n = performance.now(); return n < RAGE.until ? THREE.MathUtils.clamp((n - RAGE.t0 - RAGE.dur) / RAGE_REBUILD, 0, 1) : RAGE.v; }, u: '', noset: true },
 ];
 $('meters').outerHTML = METERS.map(m => `<div class="row"><span class="k">${m.k}</span><div class="m${m.noset ? ' noset' : ''}" data-k="${m.k}"><i class="fill"></i><i class="set"></i><i class="zero"></i><i class="head"></i></div><span class="val"></span><span class="pc"></span>`
   + `<span class="sub"><span class="mn"></span><span class="rng"></span><span class="mx"></span></span></div>`).join('');
@@ -762,11 +801,11 @@ function drawHud(planeH, depth) {
     st.setProperty('--z', p.min < 0 && p.max > 0 ? f(0) : 0);
     m.mn.textContent = num(p.min, p.dp, m.sign) + m.u; m.mx.textContent = num(p.max, p.dp, m.sign) + m.u;
     m.val.textContent = num(v, p.dp, m.sign) + m.u;
-    if (m.k === 'charge') {
+    if (m.k === 'energy') {
       const n = performance.now(), bursting = n >= RAGE.t0 && n < RAGE.t0 + RAGE.dur, rebuild = n < RAGE.until && !bursting;
       m.el.classList.toggle('burst', bursting);
-      m.pc.textContent = bursting ? 'burst' : rebuild ? 'rebuild' : v >= 0.01 ? 'charging' : '—';
-      m.rng.textContent = RAGE.n ? `bursts ${RAGE.n}` : 'fast clicks fill it'; m.mn.textContent = '0'; m.mx.textContent = 'full';
+      m.pc.textContent = bursting ? 'burst' : rebuild ? 'rebuild' : v >= 0.01 ? 'click' : '—';
+      m.rng.textContent = `${RAGE.n ? 'bursts ' + RAGE.n + ' · ' : ''}tilt x${tiltGain.toFixed(1)}`; m.mn.textContent = '0'; m.mx.textContent = 'full';
       m.val.textContent = Math.round(v * 100) + '%';
       continue;
     }
@@ -782,7 +821,7 @@ function drawHud(planeH, depth) {
     m.pc.textContent = p.hi === p.lo ? '—' : Math.round((v - p.lo) / (p.hi - p.lo) * 100) + '%';
   }
   $('hSwell').textContent = last ? `${pad(last.n, 3)} · ${last.keys.map(k => k === 'fov' ? 'lens' : k).join('+')} · ${Math.round(last.amp * 100)}% of set range · ${S.curve}` : '—';
-  $('hFocus').textContent = FOC.n && $('focus').value !== 'off' ? `${FOC.name} · push ${Math.round(S.push * FOC.cur.amt * 100)}% · turn ${FOC.cur.turn >= 0 ? '+' : ''}${FOC.cur.turn.toFixed(1)}° · off ${FOC.cur.ox.toFixed(2)} ${FOC.cur.oy.toFixed(2)}` : 'middle';
+  if ($('hFocus')) $('hFocus').textContent = FOC.n && $('focus').value !== 'off' ? `${FOC.name} · push ${Math.round(S.push * FOC.cur.amt * 100)}% · turn ${FOC.cur.turn >= 0 ? '+' : ''}${FOC.cur.turn.toFixed(1)}° · off ${FOC.cur.ox.toFixed(2)} ${FOC.cur.oy.toFixed(2)}` : 'middle';
   $('hPtr').textContent = `x ${num(ptr.x, 2, true)}  y ${num(ptr.y, 2, true)}`;
   const ct = video.currentTime || 0, fr = Math.floor(ct * FPS);
   $('tc').textContent = `${pad(Math.floor(ct / 3600))}:${pad(Math.floor(ct / 60) % 60)}:${pad(Math.floor(ct) % 60)}:${pad(fr % FPS)}`;
