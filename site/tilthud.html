@@ -211,9 +211,13 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
   <div id="drivers"></div>
   <output id="next" class="next"></output>
   <label>Fisheye<input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.07"><output></output></label>
+  <label class="wide" title="keep both eyes where they sit on screen; depth, lens and tilt move the rest of the face round them">Pin eyes<select id="pin">
+    <option value="on" selected>on (head stays put)</option>
+    <option value="off">off</option>
+  </select></label>
   <label class="wide" title="what each click points the camera at (eyes, mouth); off = always the middle of the face">Focus<select id="focus">
-    <option value="off">off (middle of the face)</option>
-    <option value="eyes-stay" selected>eyes, take turns, stay</option>
+    <option value="off" selected>off (middle of the face)</option>
+    <option value="eyes-stay">eyes, take turns, stay</option>
     <option value="eyes-swell">eyes, take turns, spring back</option>
     <option value="any-stay">eyes / mouth / brow, random, stay</option>
   </select></label>
@@ -373,14 +377,14 @@ $('toNav').addEventListener('click', () => document.body.classList.remove('hudon
 $('toPanel').addEventListener('click', () => document.body.classList.toggle('panelon'));
 const readPlain = () => plain.forEach(k => { S[k] = parseFloat($(k).value); $(k).nextElementSibling.textContent = $(k).value; });
 plain.forEach(k => $(k).addEventListener('input', readPlain));
-for (const k of [...plain, 'curve', 'focus']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
+for (const k of [...plain, 'curve', 'focus', 'pin']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
 S.curve = $('curve').value;
 readPlain();
 function save() {
   try {
     localStorage.setItem(SAVE, JSON.stringify({
       P: Object.fromEntries(Object.entries(P).map(([k, p]) => [k, { lo: p.lo, hi: p.hi, mode: p.mode }])),
-      S: Object.fromEntries([...plain, 'curve', 'focus'].map(k => [k, $(k).value])),
+      S: Object.fromEntries([...plain, 'curve', 'focus', 'pin'].map(k => [k, $(k).value])),
     }));
   } catch (e) {}
 }
@@ -512,6 +516,22 @@ if (matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in windo
 //   cursor: tilt follows x (and y for the nod); depth/lens/size follow how far the cursor is from the middle
 //   sine:   a sine sweep at its own rate (drift speed scales them all)
 //   click:  one swell base -> far -> base per click, in turns (see fire())
+// pin eyes: after the camera is placed, slide and scale the picture so both eyes land where they sit in the flat,
+// straight-on face. Whatever depth / lens / tilt do, the eyes stay put and the rest of the face moves round them.
+const pinM = new THREE.Matrix4(), eA = new THREE.Vector3(), eB = new THREE.Vector3();
+function pinEyes(planeH, depth) {
+  const L = SPOTS['L eye'], R = SPOTS['R eye'], k = P.size.v / 100 * 2, asp = camera.aspect;
+  const ax = L.x * k / asp, ay = L.y * k, bx = R.x * k / asp, by = R.y * k;          // where they sit flat-on (NDC)
+  eA.set(L.x * planeH, L.y * planeH, depth * planeH * L.z).project(camera);
+  eB.set(R.x * planeH, R.y * planeH, depth * planeH * R.z).project(camera);
+  const now = Math.hypot(eB.x - eA.x, eB.y - eA.y) || 1e-6;
+  const sc = THREE.MathUtils.clamp(Math.hypot(bx - ax, by - ay) / now, 0.3, 3);
+  const tx = (ax + bx) / 2 - sc * (eA.x + eB.x) / 2, ty = (ay + by) / 2 - sc * (eA.y + eB.y) / 2;
+  pinM.set(sc, 0, 0, tx,  0, sc, 0, ty,  0, 0, 1, 0,  0, 0, 0, 1);
+  camera.projectionMatrix.premultiply(pinM);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  post.material.uniforms.uC.value.set(((ax + bx) / 2 + 1) / 2, ((ay + by) / 2 + 1) / 2);
+}
 const clock = new THREE.Clock();
 const v3f = new THREE.Vector3();
 let t = 0;
@@ -578,6 +598,7 @@ function frame() {
   // off-centre: slide the picture so the focus lands away from the middle (crops the face at the edge)
   camera.setViewOffset(innerWidth, innerHeight, -F.ox * innerWidth / 2, -F.oy * innerHeight / 2, innerWidth, innerHeight);
   { v3f.copy(pivot).project(camera); post.material.uniforms.uC.value.set((v3f.x + 1) / 2, (v3f.y + 1) / 2); }
+  if ($('pin').value === 'on') pinEyes(planeH, depth);
 
   post.material.uniforms.uFish.value = still ? 0 : S.fish;
   renderer.setRenderTarget(rt);
