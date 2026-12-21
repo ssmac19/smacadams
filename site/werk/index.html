@@ -145,13 +145,12 @@ body {
   .loop > video { transition: none; }
 }
 </style>
+<link rel="stylesheet" href="/sitenav.css">
 </head>
 <body>
 
-<header class="top">
-  <a class="name" href="/">Steve MacAdams</a>
-  <span class="here">WERK</span>
-</header>
+<header class="sitenav" data-here="WERK"></header>
+<script src="/sitenav.js"></script>
 
 <!-- Layout only for now: thumbs. Each piece gets its card / full content in its own chat (see NOW.md, CONTENT.md).
      Plain loops live in site/werk/media/<name>.mp4 (sources + vimeo ids: CONTENT.md in the repo root).

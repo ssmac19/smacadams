@@ -1,0 +1,19 @@
+/* Slim site nav bar for every page but the home (markup built by sitenav.js). */
+@font-face { font-family: "NunitoSite"; src: url("/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+.sitenav {
+  --sn-ink: #ffffff;
+  --sn-bg: #000000;
+  --sn-dim: rgba(255, 255, 255, 0.55);
+  --sn-pad: 1.25rem;
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: max(0.75rem, env(safe-area-inset-top)) var(--sn-pad) 0.75rem;
+  background: var(--sn-bg); border-bottom: 2px solid var(--sn-ink);
+  font-family: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 900;
+}
+.sitenav-name { color: var(--sn-ink); text-decoration: none; font-size: 1.5rem; letter-spacing: -0.03em; }
+.sitenav-links { display: flex; gap: 0.25rem 1.25rem; flex-wrap: wrap; }
+.sitenav-link { color: var(--sn-dim); text-decoration: none; font-size: 1.1rem; transition: color 0.2s; }
+.sitenav-link:hover, .sitenav-link:focus-visible { color: var(--sn-ink); }
+.sitenav-link.is-here { color: var(--sn-ink); border-bottom: 2px solid var(--sn-ink); }
+@media (prefers-reduced-motion: reduce) { .sitenav-link { transition: none; } }
