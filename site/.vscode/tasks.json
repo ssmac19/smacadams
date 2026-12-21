@@ -1,0 +1,22 @@
+{
+    // Local server for the site (serves this folder on http://localhost:8788; byte ranges, so videos play and seek).
+    // Started by the "Preview site" launch in launch.json; same port as .claude/launch.json.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "serve site",
+            "type": "shell",
+            "command": "npx --yes http-server . -p 8788 -c-1",
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "http-server",
+                "pattern": { "regexp": "^x^" },
+                "background": {
+                    "activeBegins": true,
+                    "beginsPattern": "Starting up",
+                    "endsPattern": "Available on|Hit CTRL-C"
+                }
+            }
+        }
+    ]
+}
