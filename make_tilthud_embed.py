@@ -55,12 +55,26 @@ js = f"""// tilthud for Webstudio (built from site/tilthud.html by make_tilthud_
 if (!window.__tilthud) {{
 window.__tilthud = 1;
 document.head.insertAdjacentHTML('beforeend', {json.dumps(css)});
+const __before = new Set(document.body.children);
 document.body.insertAdjacentHTML('beforeend', {json.dumps(html)});
+for (const el of document.body.children) if (!__before.has(el)) el.dataset.tilthud = '1';
 // ?nav=0 on the script URL: face + dog button + HUD only, for a page that keeps its own (Webstudio native) nav.
 // The dog sits top right; the HUD's "nav" button just hides the HUD again.
 if (new URL(import.meta.url).searchParams.get('nav') === '0') {{
   document.body.classList.add('tilthud-nonav');
   document.head.insertAdjacentHTML('beforeend', '<style>body.tilthud-nonav .navwrap {{ top: max(0.5rem, env(safe-area-inset-top)); transform: none; left: auto; right: 0; }} body.tilthud-nonav .navwrap .hbtn.icon {{ position: static; }} body.tilthud-nonav .navwrap .ssmn {{ display: none; }}</style>');
+  // The face is a full-screen fixed layer: lift the page's own nav (and any loose links) above it so they show and click.
+  const ours = el => el.closest('[data-tilthud]');
+  const lift = () => document.querySelectorAll('nav, header, [role="navigation"], a').forEach(el => {{
+    if (ours(el) || el.closest('[data-tilthud-lifted]')) return;
+    const top = el.tagName === 'A' ? (el.closest('nav, header, [role="navigation"]') || el) : el;
+    if (top.dataset.tilthudLifted) return;
+    top.dataset.tilthudLifted = '1';
+    const cs = getComputedStyle(top);
+    if (cs.position === 'static') top.style.position = 'relative';
+    if (cs.zIndex === 'auto' || +cs.zIndex < 1) top.style.zIndex = '1';
+  }});
+  lift(); setTimeout(lift, 1000); setTimeout(lift, 3000);
 }}
 {''.join(inline)}
 {mod}
