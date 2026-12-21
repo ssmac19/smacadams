@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tilt hud: drivers + telemetry on the page</title>
+<meta name="robots" content="noindex">
+<!-- Test page (workers.dev, noindex), 2026-12-21. Built from tiltdrive.html (kept as it was), adding:
+     - Variety: a swell (or a sine sweep) only sometimes goes the full range; 0 = always full.
+     - Curve + Bounce: the shape of a click swell (sine / punch / hold / snap) and how much the spring overshoots back.
+     - HUD: the live values drawn on the page as telemetry (rulers, readouts, a scope, parallax marks), styled after the
+       Rebelle gallery (mono type, tick rulers, playhead). Panel stays for editing; HUD shows with the panel hidden (H).
+     tiltdrive notes follow. Tilt, depth, lens and size each get a
+     full-range slider with two thumbs (the range) and a red line (the live value), plus a driver: hand (left thumb is the
+     value), cursor, sine (sweeps the range) or click (one swell out and back per click; clicks take turns: depth, lens, both; springs back to base).
+     Tilt is signed: -12..12 deg, so a range from - to + turns toward the cursor and + to - turns away. Fisheye stays a
+     plain slider. Ease = how softly every value follows its driver; drift speed = sine speed. Media as tilttest. -->
+<style id="gl-design-system-variables">
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --face-red: #ff453a;
+  --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --panel-bg: rgba(0, 0, 0, 0.72);
+  --panel-text: #ffffff;
+  --panel-dim: rgba(255, 255, 255, 0.3);
+  --font-mono: "JetBrainsSite", "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --hud-ink: #ffffff;
+  --hud-dim: rgba(255, 255, 255, 0.55);
+  --hud-tick: rgba(255, 255, 255, 0.4);
+  --hud-acc: #000000;
+}
+</style>
+<style>
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--black); }
+body { min-height: 100vh; min-height: 100dvh; overflow: hidden; }
+.bg { position: fixed; inset: 0; z-index: -2; background: var(--face-red); }
+.bg > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.panel {
+  position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 5;
+  background: var(--panel-bg); color: var(--panel-text);
+  font: 600 12px/1.4 system-ui, sans-serif; padding: 0.7rem 0.8rem; border-radius: 8px;
+  display: grid; gap: 0.4rem; width: min(21rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem); overflow-y: auto; overflow-x: hidden;
+}
+.panel label { display: grid; grid-template-columns: 4.6rem 1fr 2.6rem; align-items: center; gap: 0.4rem; }
+.panel label.wide { grid-template-columns: 4.6rem 1fr; }
+.panel input[type=range] { min-width: 0; width: 100%; }
+.panel output { text-align: right; font-variant-numeric: tabular-nums; }
+.panel select { font: inherit; min-width: 0; }
+.panel .row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.panel button { font: inherit; padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid var(--panel-text); background: none; color: inherit; cursor: pointer; }
+.panel button[aria-pressed="true"] { background: var(--panel-text); color: var(--black); }
+.panel.hidden > :not(.keep) { display: none; }
+
+/* driver rows: name | range (two thumbs + live line) | live value | driver */
+.drv { display: grid; grid-template-columns: 4.6rem 1fr 2.6rem 4.4rem; align-items: center; gap: 0.4rem; }
+.dr { --a: 0; --b: 1; --v: 0.5; position: relative; height: 1.1rem; min-width: 0; }
+.dr::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--panel-dim); }
+.dr .band { position: absolute; top: 50%; height: 4px; margin-top: -2px; background: var(--panel-text);
+  left: calc(5px + (100% - 10px) * min(var(--a), var(--b)));
+  width: calc((100% - 10px) * max(var(--a) - var(--b), var(--b) - var(--a))); }
+.dr .live { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1.5px; background: var(--face-red);
+  left: calc(5px + (100% - 10px) * var(--v)); z-index: 2; pointer-events: none; }
+.dr input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none;
+  -webkit-appearance: none; appearance: none; pointer-events: none; }
+.dr input::-webkit-slider-runnable-track { background: none; height: 100%; }
+.dr input::-moz-range-track { background: none; }
+.dr input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 10px; height: 1.1rem; border-radius: 3px; background: var(--panel-text); cursor: ew-resize; }
+.dr input::-moz-range-thumb { pointer-events: auto; width: 10px; height: 1.1rem; border: 0; border-radius: 3px; background: var(--panel-text); cursor: ew-resize; }
+.panel .next { text-align: left; opacity: 0.75; }
+.drv.hand .hi, .drv.hand .band { display: none; }
+
+/* ---------- HUD: the same live values drawn as telemetry on the page ---------- */
+@font-face { font-family: "JetBrainsSite"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-display: swap; }
+.hud { position: fixed; inset: 0; z-index: 1; pointer-events: none; color: var(--hud-ink);
+  font: 11px/1.5 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+body.nohud .hud { display: none; }
+.hud .dim { color: var(--hud-dim); }
+
+/* tick ruler: major + minor ticks, range band, playhead line + triangle (as the Rebelle gallery's timeline) */
+.ru { --a: 0; --b: 1; --v: 0.5; --maj: 8; --min: 48; position: relative; }
+.ru.h { height: 12px; border-bottom: 1px solid var(--hud-ink);
+  background-image: linear-gradient(90deg, var(--hud-ink) 1px, transparent 1px), linear-gradient(90deg, var(--hud-tick) 1px, transparent 1px);
+  background-size: calc(100% / var(--maj)) 12px, calc(100% / var(--min)) 5px; background-position: 0 100%; background-repeat: repeat-x; }
+.ru.v { width: 12px; border-left: 1px solid var(--hud-ink);
+  background-image: linear-gradient(180deg, var(--hud-ink) 1px, transparent 1px), linear-gradient(180deg, var(--hud-tick) 1px, transparent 1px);
+  background-size: 12px calc(100% / var(--maj)), 5px calc(100% / var(--min)); background-position: 0 0; background-repeat: repeat-y; }
+.ru .band { position: absolute; background: var(--hud-ink); opacity: 0.18; }
+.ru.h .band { top: 0; bottom: 0; left: calc(100% * min(var(--a), var(--b))); width: calc(100% * max(var(--a) - var(--b), var(--b) - var(--a))); }
+.ru.v .band { left: 0; right: 0; top: calc(100% * min(var(--a), var(--b))); height: calc(100% * max(var(--a) - var(--b), var(--b) - var(--a))); }
+.ru .head { position: absolute; background: var(--hud-acc); }
+.ru.h .head { top: -4px; bottom: -1px; width: 1px; left: calc(100% * var(--v)); }
+.ru.h .head::before { content: ""; position: absolute; left: -4px; top: -1px; border: 4.5px solid transparent; border-top-color: var(--hud-acc); }
+.ru.v .head { left: -1px; right: -4px; height: 1px; top: calc(100% * var(--v)); }
+.ru.v .head::before { content: ""; position: absolute; right: -5px; top: -4px; border: 4.5px solid transparent; border-right-color: var(--hud-acc); }
+
+.yaw { position: absolute; left: 50%; bottom: max(1.4rem, env(safe-area-inset-bottom)); width: min(62vw, 38rem); transform: translateX(-50%); }
+.yaw .ru { --maj: 8; --min: 48; }
+.yaw .lab, .pitch .lab { display: flex; justify-content: space-between; margin-top: 4px; }
+.pitch { position: absolute; right: 1.2rem; top: 50%; height: min(46vh, 20rem); transform: translateY(-50%); display: flex; gap: 6px; }
+.pitch .ru { height: 100%; }
+.pitch .lab { flex-direction: column; margin: 0; order: -1; text-align: right; }
+
+.spec { position: absolute; left: 1.2rem; bottom: 4.8rem; display: grid; grid-template-columns: auto 9rem 3.6rem; gap: 3px 10px; align-items: center; }
+.spec .k { color: var(--hud-dim); }
+.spec .val { text-align: right; }
+.spec .ru.h { --maj: 10; --min: 50; height: 8px; background-size: calc(100% / var(--maj)) 8px, calc(100% / var(--min)) 4px; }
+.spec .wide { grid-column: 2 / 4; text-align: right; }
+.scope { position: absolute; left: 1.2rem; bottom: 13.2rem; width: 15.6rem; height: 4.2rem; border-top: 1px solid var(--hud-ink); border-bottom: 1px solid var(--hud-tick); }
+.scap { position: absolute; left: 1.2rem; bottom: 17.6rem; display: flex; gap: 12px; }
+.tc { position: absolute; right: 1.2rem; top: max(1.2rem, env(safe-area-inset-top)); text-align: right; }
+.tc b { font-weight: 400; font-size: 15px; display: block; }
+.par { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.par line, .par path { stroke: var(--hud-ink); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+.par circle { stroke: var(--hud-ink); stroke-width: 1; fill: none; }
+.par .acc { stroke: var(--hud-acc); }
+.par text { fill: var(--hud-ink); font: 10px var(--font-mono); }
+@media (max-width: 640px) {
+  .spec { left: 0.8rem; bottom: 4.2rem; grid-template-columns: auto 6rem 3.2rem; font-size: 10px; }
+  .scope, .scap { display: none; }
+  .pitch { right: 0.6rem; }
+}
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<video id="src" src="media/lapflip-v2-tilt.mp4" autoplay muted loop playsinline preload="auto" crossorigin="anonymous" hidden></video>
+
+<div class="hud" id="hud" aria-hidden="true">
+  <svg class="par" id="par">
+    <line id="parL"></line>
+    <circle id="parB" r="3"></circle>
+    <path id="parF" class="acc"></path>
+    <text id="parT"></text>
+  </svg>
+  <div class="tc"><span class="dim">lapflip-v2 · tc</span><b id="tc">00:00:00:00</b><span class="dim" id="fr">F 000000</span></div>
+  <div class="scap"><span>depth</span><span class="dim">lens</span><span class="dim" id="scopeT">4 s</span></div>
+  <canvas class="scope" id="scope"></canvas>
+  <div class="spec" id="spec"></div>
+  <div class="pitch"><div class="ru v" id="ruP"><i class="band"></i><i class="head"></i></div><div class="lab dim"><span>-12</span><span>nod</span><span>+12</span></div></div>
+  <div class="yaw"><div class="ru h" id="ruY"><i class="band"></i><i class="head"></i></div><div class="lab dim"><span>-12°</span><span id="yawV">turn 0.0°</span><span>+12°</span></div></div>
+</div>
+
+<div class="panel" id="panel">
+  <label class="wide">Take<select id="take">
+    <option value="media/lapflip-v2-tilt.mp4">lapflip-v2 (Houdini/AE)</option>
+    <option value="media/phone1507-tilt.mp4">phone IMG_1507</option>
+    <option value="media/phone1509-tilt.mp4">phone IMG_1509</option>
+  </select></label>
+  <div id="drivers"></div>
+  <output id="next" class="next"></output>
+  <label>Fisheye<input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.07"><output></output></label>
+  <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output></output></label>
+  <label>Drift speed<input id="speed" type="range" min="0.1" max="3" step="0.05" value="1"><output></output></label>
+  <label title="0 = every swell goes the full range; higher = most go part way, some go all the way">Variety<input id="variety" type="range" min="0" max="1" step="0.05" value="0.6"><output></output></label>
+  <label class="wide" title="shape of one click swell">Curve<select id="curve">
+    <option value="sine">sine (smooth out and back)</option>
+    <option value="punch" selected>punch (fast out, slow back)</option>
+    <option value="hold">hold (out, stay, back)</option>
+    <option value="snap">snap (jump, spring does the rest)</option>
+  </select></label>
+  <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="0.65"><output></output></label>
+  <label class="wide">Page colour<input id="col" type="color" value="#ff453a"></label>
+  <div class="row">
+    <button type="button" id="flat" aria-pressed="false">Flat (A/B, all off)</button>
+    <button type="button" id="showdepth" aria-pressed="false">Show depth</button>
+    <button type="button" id="hudbtn" aria-pressed="true">HUD</button>
+    <button type="button" id="gyro" hidden>Phone tilt</button>
+  </div>
+  <div class="row keep"><button type="button" id="hide">Hide panel (H)</button></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const $ = id => document.getElementById(id);
+const video = $('src');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+$('bg').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 1000);
+const D = 10; // camera distance to the face plane
+
+const tex = new THREE.VideoTexture(video);
+tex.minFilter = tex.magFilter = THREE.LinearFilter;
+tex.generateMipmaps = false;
+tex.colorSpace = THREE.NoColorSpace;
+
+// 850x1280 face; packed video is 1700x1280: colour on the left, matte top-right, depth bottom-right (white = near)
+const ASPECT = 850 / 1280;
+const geo = new THREE.PlaneGeometry(ASPECT, 1, 170, 256);
+const mat = new THREE.ShaderMaterial({
+  transparent: true,
+  premultipliedAlpha: true,
+  uniforms: { map: { value: tex }, uDepth: { value: 0 }, uShowDepth: { value: 0 } },
+  vertexShader: /* glsl */`
+    uniform sampler2D map; uniform float uDepth;
+    varying vec2 vUv;
+    float depthAt(vec2 uv) { return texture2D(map, vec2(0.5 + uv.x * 0.5, uv.y * 0.5)).r; }
+    void main() {
+      vUv = uv;
+      vec2 e = vec2(2.0 / 850.0, 2.0 / 1280.0);
+      float d = depthAt(uv) * 0.4 + (depthAt(uv + vec2(e.x, 0.0)) + depthAt(uv - vec2(e.x, 0.0)) + depthAt(uv + vec2(0.0, e.y)) + depthAt(uv - vec2(0.0, e.y))) * 0.15;
+      vec3 p = position; p.z += d * uDepth;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D map; uniform float uShowDepth;
+    varying vec2 vUv;
+    void main() {
+      vec3 c = texture2D(map, vec2(vUv.x * 0.5, vUv.y)).rgb;
+      float a = texture2D(map, vec2(0.5 + vUv.x * 0.5, 0.5 + vUv.y * 0.5)).r;
+      float d = texture2D(map, vec2(0.5 + vUv.x * 0.5, vUv.y * 0.5)).r;
+      c = mix(c, vec3(d) * a, uShowDepth);
+      if (a < 0.004) discard;
+      gl_FragColor = vec4(c, a);
+    }`,
+});
+const face = new THREE.Mesh(geo, mat);
+scene.add(face);
+
+// lens pass (fisheye); no chromatic aberration (Steve)
+const rt = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  blending: THREE.NoBlending, depthTest: false, depthWrite: false,
+  uniforms: { tDiffuse: { value: rt.texture }, uFish: { value: 0 }, uAspect: { value: 1 } },
+  vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse; uniform float uFish, uAspect;
+    varying vec2 vUv;
+    vec2 lens(vec2 uv, float k) {
+      vec2 p = uv * 2.0 - 1.0; p.x *= uAspect;
+      p *= (1.0 + k * dot(p, p)) / (1.0 + k * 0.5);
+      p.x /= uAspect; return p * 0.5 + 0.5;
+    }
+    vec4 tap(vec2 uv) { return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? vec4(0.0) : texture2D(tDiffuse, uv); }
+    void main() { gl_FragColor = tap(lens(vUv, uFish)); }`,
+}));
+const postScene = new THREE.Scene(); postScene.add(post);
+const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+// ---------- driven controls ----------
+// lo/hi = the range (the two thumbs); mode = what moves the value inside it. Defaults = Steve's settings from tilttest
+// (tilt 1.5 each way, depth .30, fov 29, size 150, each drifting round that the way the ~ drift did).
+const P = {
+  tilt:  { name: 'Tilt (deg)', min: -12, max: 12, step: 0.5, lo: -1.5, hi: 1.5, mode: 'cursor', dp: 1, rate: 0.37 },
+  depth: { name: 'Depth', min: -0.5, max: 0.5, step: 0.01, lo: 0.06, hi: 0.45, mode: 'click', dp: 2, rate: 0.55 },
+  fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 29, hi: 52, mode: 'click', dp: 0, rate: 0.35 },
+  size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 150, hi: 155, mode: 'hand', dp: 0, rate: 0.4 },
+};
+const MODES = ['hand', 'cursor', 'sine', 'click'];
+for (const [k, p] of Object.entries(P)) {
+  const row = document.createElement('div');
+  row.className = 'drv';
+  const nm = document.createElement('span'); nm.textContent = p.name;
+  const dr = document.createElement('div'); dr.className = 'dr';
+  const band = document.createElement('div'); band.className = 'band';
+  const live = document.createElement('div'); live.className = 'live';
+  const mk = (cls, v, title) => {
+    const i = document.createElement('input');
+    Object.assign(i, { type: 'range', min: p.min, max: p.max, step: p.step, value: v, className: cls, title });
+    return i;
+  };
+  const lo = mk('lo', p.lo, 'range start (in hand mode: the value)'), hi = mk('hi', p.hi, 'range end');
+  dr.append(band, live, lo, hi);
+  const out = document.createElement('output');
+  const sel = document.createElement('select');
+  sel.title = 'what moves it';
+  sel.addEventListener('change', () => showNext());
+  for (const m of MODES) sel.add(new Option(m, m, false, m === p.mode));
+  row.append(nm, dr, out, sel);
+  $('drivers').append(row);
+  const f = v => (v - p.min) / (p.max - p.min);
+  const sync = () => {
+    p.lo = parseFloat(lo.value); p.hi = parseFloat(hi.value); p.mode = sel.value;
+    dr.style.setProperty('--a', f(p.lo)); dr.style.setProperty('--b', f(p.hi));
+    row.classList.toggle('hand', p.mode === 'hand');
+  };
+  lo.addEventListener('input', sync); hi.addEventListener('input', sync); sel.addEventListener('change', sync);
+  sync();
+  Object.assign(p, { el: { dr, out }, f, v: p.lo, vy: 0, vel: 0, t0: -1e9, amp: 1 });
+}
+
+// ---------- plain sliders + buttons ----------
+const S = {};
+const plain = ['fish', 'ease', 'speed', 'variety', 'bounce'];
+$('curve').addEventListener('change', () => { S.curve = $('curve').value; });
+S.curve = $('curve').value;
+$('hudbtn').addEventListener('click', () => {
+  const off = document.body.classList.toggle('nohud');
+  $('hudbtn').setAttribute('aria-pressed', !off);
+});
+const readPlain = () => plain.forEach(k => { S[k] = parseFloat($(k).value); $(k).nextElementSibling.textContent = $(k).value; });
+plain.forEach(k => $(k).addEventListener('input', readPlain));
+readPlain();
+$('take').addEventListener('change', e => { video.src = e.target.value; video.play().catch(() => {}); });
+$('col').addEventListener('input', e => document.documentElement.style.setProperty('--face-red', e.target.value));
+const toggles = {};
+for (const id of ['flat', 'showdepth']) {
+  const b = $(id);
+  toggles[id] = false;
+  b.addEventListener('click', () => { toggles[id] = !toggles[id]; b.setAttribute('aria-pressed', toggles[id]); });
+}
+const hide = () => $('panel').classList.toggle('hidden');
+$('hide').addEventListener('click', hide);
+addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H') hide(); });
+
+// size: the face plane is size % of the screen height at the plane
+function layout(fov, size) {
+  const w = innerWidth, h = innerHeight;
+  if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio())) {
+    renderer.setSize(w, h, false);
+    const pr = renderer.getPixelRatio();
+    rt.setSize(Math.round(w * pr), Math.round(h * pr));
+  }
+  post.material.uniforms.uAspect.value = w / h;
+  camera.aspect = w / h;
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+  const visH = 2 * D * Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  const H = visH * size / 100;
+  face.scale.set(H, H, H);
+  return H;
+}
+
+// ---------- pointer (-1..1), clicks, phone tilt ----------
+const ptr = { x: 0, y: 0 };
+addEventListener('pointermove', e => {
+  ptr.x = (e.clientX / innerWidth) * 2 - 1;
+  ptr.y = (e.clientY / innerHeight) * 2 - 1;
+});
+addEventListener('pointerdown', e => {
+  if (e.target.closest('.panel')) return;
+  ptr.x = (e.clientX / innerWidth) * 2 - 1;
+  ptr.y = (e.clientY / innerHeight) * 2 - 1;
+  if (performance.now() < busyUntil) queued = true; else fire();
+});
+
+// click: one swell per click (left thumb = base, right thumb = how far it goes), taking turns: each click-mode control on
+// its own, then all of them together (depth, lens, both). A click during a swell waits for it to finish (one queued).
+// The value follows on a spring, so it overshoots a little coming back to base (the rebound).
+let step = 0, busyUntil = 0, queued = false, last = null;
+// Variety: how far this swell goes, as a share of the range. Some swells always go the whole way; the rest fall short.
+function pickAmp() {
+  const v = S.variety;
+  if (Math.random() < 0.2 + 0.3 * (1 - v)) return 1;
+  return 1 - v * (0.25 + 0.55 * Math.random());
+}
+// Curve: the swell's shape over u = 0..1 (then the spring smooths it and adds the bounce)
+const CURVES = {
+  sine:  u => Math.sin(Math.PI * u),
+  punch: u => u < 0.12 ? 1 - (1 - u / 0.12) ** 3 : 0.5 + 0.5 * Math.cos(Math.PI * (u - 0.12) / 0.88),
+  hold:  u => u < 0.2 ? 0.5 - 0.5 * Math.cos(Math.PI * u / 0.2) : u < 0.55 ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (u - 0.55) / 0.45),
+  snap:  u => u < 0.4 ? 1 : 0,
+};
+const swellDur = () => 1800 / Math.sqrt(S.speed);
+function sequence() {
+  const ks = Object.keys(P).filter(k => P[k].mode === 'click');
+  return ks.length > 1 ? [...ks.map(k => [k]), ks] : ks.map(k => [k]);
+}
+function fire() {
+  const seq = sequence();
+  if (!seq.length) return;
+  const now = performance.now();
+  const keys = seq[step % seq.length], amp = pickAmp();
+  for (const k of keys) { P[k].t0 = now; P[k].amp = amp; }
+  last = { n: step + 1, keys, amp };
+  step++;
+  busyUntil = now + swellDur();
+  showNext();
+}
+function showNext() {
+  const seq = sequence();
+  $('next').textContent = seq.length ? 'next click: ' + seq[step % seq.length].map(k => P[k].name.split(' ')[0].toLowerCase()).join(' + ') : '';
+}
+let gyroBase = null;
+function onOrient(e) {
+  if (e.beta == null) return;
+  if (!gyroBase) gyroBase = { b: e.beta, g: e.gamma };
+  ptr.x = THREE.MathUtils.clamp((e.gamma - gyroBase.g) / 20, -1, 1);
+  ptr.y = THREE.MathUtils.clamp((e.beta - gyroBase.b) / 20, -1, 1);
+}
+if (matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window) {
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    $('gyro').hidden = false;
+    $('gyro').addEventListener('click', async () => {
+      if (await DeviceOrientationEvent.requestPermission() === 'granted') addEventListener('deviceorientation', onOrient);
+    });
+  } else addEventListener('deviceorientation', onOrient);
+}
+
+// ---------- frame ----------
+// Where each driver puts the value, as 0..1 across lo -> hi:
+//   cursor: tilt follows x (and y for the nod); depth/lens/size follow how far the cursor is from the middle
+//   sine:   a sine sweep at its own rate (drift speed scales them all)
+//   click:  one swell base -> far -> base per click, in turns (see fire())
+const clock = new THREE.Clock();
+let t = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  const still = toggles.flat || reduced;
+  t += dt * S.speed;
+  const k = 1 - Math.exp(-S.ease * dt);
+  const r = Math.min(1, Math.hypot(ptr.x, ptr.y) / Math.SQRT2);
+  const now = performance.now();
+  if (queued && now >= busyUntil) { queued = false; fire(); }
+  for (const [key, p] of Object.entries(P)) {
+    let x, y = 0.5;
+    if (p.mode === 'hand') x = 0;
+    else if (p.mode === 'cursor') { if (key === 'tilt') { x = (ptr.x + 1) / 2; y = (ptr.y + 1) / 2; } else x = r; }
+    else if (p.mode === 'sine') {
+      // the sweep's reach wanders slowly between (1 - variety) and the full range, so it only sometimes hits the ends
+      const env = 1 - S.variety * (0.5 + 0.5 * Math.sin(t * 0.21 + p.rate * 7)) * (0.5 + 0.5 * Math.sin(t * 0.077 + p.rate * 3));
+      x = 0.5 + 0.5 * env * Math.sin(t * p.rate * 2); y = 0.5 + 0.5 * env * Math.sin(t * p.rate * 2 * 1.43 + 1.1);
+    }
+    else { const u = (now - p.t0) / swellDur(); x = u > 0 && u < 1 ? p.amp * CURVES[S.curve](u) : 0; y = 0.5; }
+    let tv = p.lo + (p.hi - p.lo) * x;
+    let ty = p.mode === 'hand' || p.mode === 'click' ? 0 : p.lo + (p.hi - p.lo) * y;
+    if (still && key !== 'fov' && key !== 'size') { tv = 0; ty = 0; }
+    if (p.mode === 'click') {
+      // spring: ease sets how stiff, bounce sets the damping (0 = no overshoot, 1 = wobbly)
+      const w = 2 * Math.PI * (0.4 + S.ease * 0.2), z = 1 - 0.85 * S.bounce;
+      p.vel += (w * w * (tv - p.v) - 2 * z * w * p.vel) * dt;
+      p.v += p.vel * dt;
+    } else { p.v += (tv - p.v) * k; p.vel = 0; }
+    p.vy += (ty - p.vy) * k;
+    p.el.dr.style.setProperty('--v', THREE.MathUtils.clamp(p.f(p.v), 0, 1));
+    p.el.out.textContent = p.v.toFixed(p.dp);
+  }
+
+  const planeH = layout(P.fov.v, P.size.v);
+  const depth = P.depth.v; // in face-heights; negative = hollow face
+  mat.uniforms.uDepth.value = depth;
+  mat.uniforms.uShowDepth.value = toggles.showdepth ? 1 : 0;
+
+  // orbit the camera round a point inside the head. Tilt value + = the face turns toward the cursor side.
+  const yaw = -THREE.MathUtils.degToRad(P.tilt.v);
+  const pitch = THREE.MathUtils.degToRad(P.tilt.vy);
+  const pivot = new THREE.Vector3(0, 0, depth * planeH * 0.45);
+  camera.position.set(
+    pivot.x + D * Math.sin(yaw) * Math.cos(pitch),
+    pivot.y + D * Math.sin(pitch),
+    pivot.z + D * Math.cos(yaw) * Math.cos(pitch));
+  camera.lookAt(pivot);
+
+  post.material.uniforms.uFish.value = still ? 0 : S.fish;
+  renderer.setRenderTarget(rt);
+  renderer.clear();
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.render(postScene, postCam);
+  if (!document.body.classList.contains('nohud')) drawHud(planeH, depth);
+  requestAnimationFrame(frame);
+}
+
+// ---------- HUD ----------
+const SPEC = [['depth', 'depth'], ['fov', 'lens'], ['size', 'size']];
+$('spec').innerHTML = SPEC.map(([k, l]) => `<span class="k">${l}</span><div class="ru h" data-k="${k}"><i class="band"></i><i class="head"></i></div><span class="val" data-k="${k}"></span>`).join('')
+  + '<span class="k">fish</span><span class="wide" id="hFish"></span><span class="k">swell</span><span class="wide" id="hSwell">—</span><span class="k">ptr</span><span class="wide" id="hPtr"></span>';
+const hudRu = Object.fromEntries(SPEC.map(([k]) => [k, $('spec').querySelector(`.ru[data-k="${k}"]`)]));
+const hudVal = Object.fromEntries(SPEC.map(([k]) => [k, $('spec').querySelector(`.val[data-k="${k}"]`)]));
+const unit = { depth: '', fov: '°', size: '%' };
+const setRu = (el, p, v) => {
+  el.style.setProperty('--a', p.f(p.lo)); el.style.setProperty('--b', p.f(p.hi));
+  el.style.setProperty('--v', THREE.MathUtils.clamp(p.f(v), 0, 1));
+};
+const pad = (n, l = 2) => String(n).padStart(l, '0');
+const FPS = 30;
+// scope: the last few seconds of depth and lens, each scaled to its own full range
+const scope = $('scope'), sctx = scope.getContext('2d'), HIST = 240, hist = [];
+function drawScope() {
+  const pr = Math.min(devicePixelRatio, 2), w = scope.clientWidth, h = scope.clientHeight;
+  if (!w) return;
+  if (scope.width !== Math.round(w * pr)) { scope.width = Math.round(w * pr); scope.height = Math.round(h * pr); }
+  sctx.setTransform(pr, 0, 0, pr, 0, 0);
+  sctx.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement);
+  const line = (key, color, dash) => {
+    sctx.strokeStyle = color; sctx.lineWidth = 1; sctx.setLineDash(dash); sctx.beginPath();
+    hist.forEach((s, i) => { const x = (i / (HIST - 1)) * w, y = h - s[key] * (h - 2) - 1; i ? sctx.lineTo(x, y) : sctx.moveTo(x, y); });
+    sctx.stroke();
+  };
+  line('f', css.getPropertyValue('--hud-dim'), [2, 3]);
+  line('d', css.getPropertyValue('--hud-ink'), []);
+  sctx.setLineDash([]);
+}
+const v3 = new THREE.Vector3();
+const toScreen = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; };
+function drawHud(planeH, depth) {
+  for (const [k] of SPEC) { setRu(hudRu[k], P[k], P[k].v); hudVal[k].textContent = P[k].v.toFixed(P[k].dp) + unit[k]; }
+  $('hFish').textContent = S.fish.toFixed(2);
+  $('hSwell').textContent = last ? `${pad(last.n, 3)} · ${last.keys.map(k => k === 'fov' ? 'lens' : k).join('+')} · ${Math.round(last.amp * 100)}%` : '—';
+  $('hPtr').textContent = `${ptr.x >= 0 ? '+' : ''}${ptr.x.toFixed(2)} ${ptr.y >= 0 ? '+' : ''}${ptr.y.toFixed(2)}`;
+  setRu($('ruY'), P.tilt, P.tilt.v);
+  setRu($('ruP'), P.tilt, P.tilt.vy);
+  $('yawV').textContent = `turn ${P.tilt.v >= 0 ? '+' : ''}${P.tilt.v.toFixed(1)}°`;
+  const ct = video.currentTime || 0, f = Math.floor(ct * FPS);
+  $('tc').textContent = `${pad(Math.floor(ct / 3600))}:${pad(Math.floor(ct / 60) % 60)}:${pad(Math.floor(ct) % 60)}:${pad(f % FPS)}`;
+  $('fr').textContent = `F ${pad(f, 6)}`;
+  hist.push({ d: P.depth.f(P.depth.v), f: P.fov.f(P.fov.v) });
+  if (hist.length > HIST) hist.shift();
+  drawScope();
+  // parallax marks: the same point at the back of the head (circle) and at the nose (cross); the gap is the depth you see
+  const [bx, by] = toScreen(0, 0.05 * planeH, 0), [fx, fy] = toScreen(0, 0.05 * planeH, depth * planeH);
+  $('parL').setAttribute('x1', bx); $('parL').setAttribute('y1', by); $('parL').setAttribute('x2', fx); $('parL').setAttribute('y2', fy);
+  $('parB').setAttribute('cx', bx); $('parB').setAttribute('cy', by);
+  $('parF').setAttribute('d', `M${fx - 7} ${fy}H${fx + 7}M${fx} ${fy - 7}V${fy + 7}`);
+  $('parT').setAttribute('x', fx + 10); $('parT').setAttribute('y', fy - 8);
+  $('parT').textContent = `z ${(depth * 100).toFixed(0)}`;
+}
+showNext();
+video.play().catch(() => addEventListener('pointerdown', () => video.play(), { once: true }));
+frame();
+</script>
+</body>
+</html>
