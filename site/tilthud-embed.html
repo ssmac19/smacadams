@@ -1,0 +1,247 @@
+<!-- smacadams.com home face, TILTHUD version (from tilthud.html, baked 2026-12-21): ONE self-contained HTML Embed for Webstudio
+     (Client Only ON). No iframe, no HUD, no panel: just the face. The nav stays native in Webstudio.
+     Put the HTML Embed inside a Box and style the Box:
+       Position fixed · Top 0 · Left 0 · Width 100vw · Height 100dvh · Z-index 0
+     and give the nav's Box Position relative · Z-index 1, so the nav sits on top and its links work.
+     The face is transparent: the page/Body background colour shows around the head.
+     What it does (same as tilthud's defaults):
+       tilt   click: each click kicks the turn to one side (sides take turns), then it springs back to 0 and bounces
+       depth  sine between lo and hi
+       lens   follows how far the cursor is from the middle
+       size   cycle: each click steps small -> middle -> large -> round again, and stays
+       fisheye fixed (hand = lo)
+       energy: clicks fill it (CLICKS clicks to full), it drains; more energy = bigger tilt kicks.
+               Full = depth throws to the far end of its whole range (the glitchy look), then 6 s rebuild.
+       eyes pinned: the eyes stay put on screen, the face moves round them.
+     Edit SET below to change it. Modes: hand | cursor | sine | click | cycle.
+     The video comes from the workers.dev test site (it sends the CORS header WebGL needs).
+     When smacadams.com moves to the new site, swap the domain in VIDEO. three.js comes from jsdelivr. -->
+<style>
+.ssmh { position: absolute; inset: 0; overflow: hidden; }
+.ssmh-src { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+.ssmh canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+<div class="ssmh"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+{
+  const VIDEO = 'https://smacadams.stevemacadams.workers.dev/media/lapflip-v2-tilt.mp4'; // 1700x1280: colour | matte over depth
+  // min/max = whole range; lo/hi = the set range (the bracket); rate = sine speed
+  const SET = {
+    tilt:  { min: -12, max: 12, lo: -8, hi: 4.5, mode: 'click', rate: 0.74 },
+    depth: { min: -0.5, max: 0.5, lo: -0.4, hi: 0.19, mode: 'sine', rate: 0.55 },
+    fov:   { min: 10, max: 60, lo: 16, hi: 49, mode: 'cursor', rate: 0.35 },
+    size:  { min: 80, max: 200, lo: 111, hi: 176, mode: 'cycle', rate: 0.4 },
+    fish:  { min: -0.2, max: 0.6, lo: 0.01, hi: 0.6, mode: 'hand', rate: 0.5 },
+  };
+  const EASE = 0.5, BOUNCE = 0.1, SWELL = 2.1, CLICKS = 4, PIN_EYES = true;
+
+  const root = document.querySelector('.ssmh:not([data-on])');
+  if (root) {
+    root.dataset.on = '1';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = THREE.MathUtils.clamp;
+
+    const video = document.createElement('video');
+    Object.assign(video, { src: VIDEO, muted: true, loop: true, autoplay: true, playsInline: true, crossOrigin: 'anonymous', preload: 'auto' });
+    video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+    video.className = 'ssmh-src'; root.append(video); // in the page (invisible): iPhones may not decode a video that isn't
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+    root.prepend(renderer.domElement);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 1000);
+    const D = 10;
+
+    const tex = new THREE.VideoTexture(video);
+    tex.minFilter = tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.colorSpace = THREE.NoColorSpace;
+
+    const ASPECT = 850 / 1280;
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, premultipliedAlpha: true,
+      uniforms: { map: { value: tex }, uDepth: { value: 0 } },
+      vertexShader: `
+        uniform sampler2D map; uniform float uDepth; varying vec2 vUv;
+        float depthAt(vec2 uv) { return texture2D(map, vec2(0.5 + uv.x * 0.5, uv.y * 0.5)).r; }
+        void main() {
+          vUv = uv;
+          vec2 e = vec2(2.0 / 850.0, 2.0 / 1280.0);
+          float d = depthAt(uv) * 0.4 + (depthAt(uv + vec2(e.x, 0.0)) + depthAt(uv - vec2(e.x, 0.0)) + depthAt(uv + vec2(0.0, e.y)) + depthAt(uv - vec2(0.0, e.y))) * 0.15;
+          vec3 p = position; p.z += d * uDepth;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: `
+        uniform sampler2D map; varying vec2 vUv;
+        void main() {
+          vec3 c = texture2D(map, vec2(vUv.x * 0.5, vUv.y)).rgb;
+          float a = texture2D(map, vec2(0.5 + vUv.x * 0.5, 0.5 + vUv.y * 0.5)).r;
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(c, a);
+        }`,
+    });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(ASPECT, 1, 170, 256), mat);
+    scene.add(face);
+
+    // fisheye lens pass, centred between the eyes
+    const rt = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      blending: THREE.NoBlending, depthTest: false, depthWrite: false,
+      uniforms: { tDiffuse: { value: rt.texture }, uFish: { value: 0 }, uAspect: { value: 1 }, uC: { value: new THREE.Vector2(0.5, 0.5) } },
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+      fragmentShader: `
+        uniform sampler2D tDiffuse; uniform float uFish, uAspect; uniform vec2 uC; varying vec2 vUv;
+        void main() {
+          vec2 p = (vUv - uC) * 2.0; p.x *= uAspect;
+          p *= (1.0 + uFish * dot(p, p)) / (1.0 + uFish * 0.5);
+          p.x /= uAspect; vec2 uv = p * 0.5 + uC;
+          gl_FragColor = (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? vec4(0.0) : texture2D(tDiffuse, uv);
+        }`,
+    }));
+    const postScene = new THREE.Scene(); postScene.add(post);
+    const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    let W = 0, H = 0;
+    function layout(fov, size) {
+      const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight;
+      if (w !== W || h !== H) {
+        W = w; H = h; renderer.setSize(w, h, false);
+        const pr = renderer.getPixelRatio(); rt.setSize(Math.round(w * pr), Math.round(h * pr));
+      }
+      post.material.uniforms.uAspect.value = w / h;
+      camera.aspect = w / h; camera.fov = fov; camera.updateProjectionMatrix();
+      const planeH = 2 * D * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * size / 100;
+      face.scale.set(planeH, planeH, planeH);
+      return planeH;
+    }
+
+    for (const p of Object.values(SET)) Object.assign(p, { v: p.mode === 'hand' ? p.lo : (p.lo + p.hi) / 2, vy: 0, vel: 0, vely: 0, t0: -1e9, amp: 1, stop: 0 });
+    if (SET.tilt.mode === 'click') SET.tilt.v = 0;
+
+    // ---- cursor / finger ----
+    const ptr = { x: 0, y: 0 };
+    const aim = e => { ptr.x = (e.clientX / innerWidth) * 2 - 1; ptr.y = (e.clientY / innerHeight) * 2 - 1; };
+    addEventListener('pointermove', aim);
+
+    // ---- energy ----
+    const RAGE = { v: 0, t0: -1e9, dur: 0, val: 0, until: 0 };
+    let tiltGain = 1;
+    function rage() {
+      const now = performance.now();
+      if (now < RAGE.until) return;
+      RAGE.v = Math.min(1, RAGE.v + 1 / CLICKS);
+      if (RAGE.v >= 1) {
+        RAGE.t0 = now; RAGE.dur = SWELL * 1000 * 1.8;
+        RAGE.val = Math.random() < 0.6 ? SET.depth.max : SET.depth.min;
+        RAGE.until = now + RAGE.dur + 6000;
+      }
+    }
+    // ---- tilt kick (click mode): out to one end, back to 0 with its own bounce ----
+    const TK = { t0: -1e9, side: -1, x: 0, y: 0, DUR: 450, HZ: 1.2, DAMP: 0.3 };
+    function tiltKick() {
+      const p = SET.tilt;
+      if (p.mode !== 'click') return;
+      TK.side = -TK.side;
+      const amp = 0.45 + 1.15 * RAGE.v, end = TK.side > 0 ? p.hi : p.lo;
+      TK.x = clamp(end * amp, p.min, p.max);
+      TK.y = clamp((Math.random() * 2 - 1) * 0.35 * Math.abs(TK.x), p.min, p.max);
+      TK.t0 = performance.now();
+    }
+    // ---- click swells (other rows on click take turns: each alone, then all together) ----
+    const snap = u => u < 0.4 ? 1 : 0;
+    const clickKeys = Object.keys(SET).filter(k => k !== 'tilt' && SET[k].mode === 'click');
+    const SEQ = clickKeys.length > 1 ? [...clickKeys.map(k => [k]), clickKeys] : clickKeys.map(k => [k]);
+    let step = 0, busyUntil = 0, queued = false;
+    function fire() {
+      if (!SEQ.length) return;
+      const now = performance.now(), amp = 0.45 + 1.15 * RAGE.v;
+      for (const k of SEQ[step % SEQ.length]) { SET[k].t0 = now; SET[k].amp = amp; }
+      step++; busyUntil = now + SWELL * 1000;
+    }
+    addEventListener('pointerdown', e => {
+      aim(e);
+      if (e.button !== 0 || e.target.closest('a, button, input, select, textarea, label, [role="button"]')) return;
+      rage(); tiltKick();
+      for (const p of Object.values(SET)) if (p.mode === 'cycle') p.stop = (p.stop + 1) % 3;
+      if (performance.now() < busyUntil) queued = true; else fire();
+    });
+
+    // ---- pin eyes: slide + scale the picture so both eyes sit where they are in the flat, straight-on face ----
+    const EYE_L = { x: -0.086, y: 0.09, z: 0.7 }, EYE_R = { x: 0.08, y: 0.09, z: 0.7 };
+    const pinM = new THREE.Matrix4(), eA = new THREE.Vector3(), eB = new THREE.Vector3(), mid = new THREE.Vector3();
+    function pinEyes(planeH, depth) {
+      const k = SET.size.v / 100 * 2, asp = camera.aspect;
+      const ax = EYE_L.x * k / asp, ay = EYE_L.y * k, bx = EYE_R.x * k / asp, by = EYE_R.y * k;
+      eA.set(EYE_L.x * planeH, EYE_L.y * planeH, depth * planeH * EYE_L.z).project(camera);
+      eB.set(EYE_R.x * planeH, EYE_R.y * planeH, depth * planeH * EYE_R.z).project(camera);
+      const sc = clamp(Math.hypot(bx - ax, by - ay) / (Math.hypot(eB.x - eA.x, eB.y - eA.y) || 1e-6), 0.3, 3);
+      const tx = (ax + bx) / 2 - sc * (eA.x + eB.x) / 2, ty = (ay + by) / 2 - sc * (eA.y + eB.y) / 2;
+      pinM.set(sc, 0, 0, tx, 0, sc, 0, ty, 0, 0, 1, 0, 0, 0, 0, 1);
+      camera.projectionMatrix.premultiply(pinM);
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      post.material.uniforms.uC.value.set(((ax + bx) / 2 + 1) / 2, ((ay + by) / 2 + 1) / 2);
+    }
+
+    // ---- frame ----
+    const clock = new THREE.Clock();
+    let t = 0;
+    function frame() {
+      const dt = Math.min(clock.getDelta(), 0.1), now = performance.now();
+      t += dt;
+      const k = 1 - Math.exp(-EASE * dt), r = Math.min(1, Math.hypot(ptr.x, ptr.y) / Math.SQRT2);
+      if (queued && now >= busyUntil) { queued = false; fire(); }
+      if (now >= RAGE.t0 && now < RAGE.until) RAGE.v = 0; else RAGE.v = Math.max(0, RAGE.v - 0.12 * dt);
+      tiltGain += ((1 + 3 * RAGE.v) - tiltGain) * Math.min(1, dt * 3);
+      for (const [key, p] of Object.entries(SET)) {
+        let x, y = 0.5;
+        if (p.mode === 'hand') x = 0;
+        else if (p.mode === 'cursor') { if (key === 'tilt') { x = (ptr.x + 1) / 2; y = (ptr.y + 1) / 2; } else x = r; }
+        else if (p.mode === 'sine') { x = 0.5 + 0.5 * Math.sin(t * p.rate * 2); y = 0.5 + 0.5 * Math.sin(t * p.rate * 2 * 1.43 + 1.1); }
+        else if (p.mode === 'cycle') x = p.stop / 2;
+        else { const u = (now - p.t0) / (SWELL * 1000); x = u > 0 && u < 1 ? p.amp * snap(u) : 0; }
+        let tv = p.lo + (p.hi - p.lo) * x;
+        let ty = p.mode === 'hand' || p.mode === 'click' || p.mode === 'cycle' ? 0 : p.lo + (p.hi - p.lo) * y;
+        if (p.mode === 'click') tv = clamp(tv, p.min, p.max);
+        if (key === 'tilt' && p.mode === 'cursor') {
+          const m = (p.lo + p.hi) / 2;
+          tv = clamp(m + (tv - m) * tiltGain, p.min, p.max); ty = clamp(m + (ty - m) * tiltGain, p.min, p.max);
+        }
+        if (key === 'depth') { const ru = (now - RAGE.t0) / RAGE.dur; if (ru > 0 && ru < 1) tv = p.lo + (RAGE.val - p.lo) * snap(ru); }
+        const kick = key === 'tilt' && p.mode === 'click';
+        if (kick) { const held = now - TK.t0 < TK.DUR; tv = held ? TK.x : 0; ty = held ? TK.y : 0; }
+        if (reduced && key !== 'fov' && key !== 'size') { tv = 0; ty = 0; }
+        if (kick) {
+          const w = 2 * Math.PI * TK.HZ, z = TK.DAMP;
+          p.vel += (w * w * (tv - p.v) - 2 * z * w * p.vel) * dt; p.v += p.vel * dt;
+          p.vely += (w * w * (ty - p.vy) - 2 * z * w * p.vely) * dt; p.vy += p.vely * dt;
+        } else {
+          if (p.mode === 'click' || p.mode === 'cycle') {
+            const w = 2 * Math.PI * (0.4 + EASE * 0.2), z = 1 - 0.85 * BOUNCE;
+            p.vel += (w * w * (tv - p.v) - 2 * z * w * p.vel) * dt; p.v += p.vel * dt;
+          } else { p.v += (tv - p.v) * k; p.vel = 0; }
+          p.vy += (ty - p.vy) * k;
+        }
+      }
+
+      const planeH = layout(SET.fov.v, SET.size.v), depth = SET.depth.v;
+      mat.uniforms.uDepth.value = depth;
+      const yaw = -THREE.MathUtils.degToRad(SET.tilt.v), pitch = THREE.MathUtils.degToRad(SET.tilt.vy);
+      const pivot = mid.set(0, 0, depth * planeH * 0.45);
+      camera.position.set(pivot.x + D * Math.sin(yaw) * Math.cos(pitch), pivot.y + D * Math.sin(pitch), pivot.z + D * Math.cos(yaw) * Math.cos(pitch));
+      camera.lookAt(pivot);
+      camera.updateMatrixWorld();
+      if (PIN_EYES) pinEyes(planeH, depth); else post.material.uniforms.uC.value.set(0.5, 0.5);
+
+      post.material.uniforms.uFish.value = reduced ? 0 : SET.fish.v;
+      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
+      renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+      requestAnimationFrame(frame);
+    }
+    video.play().catch(() => addEventListener('pointerdown', () => video.play(), { once: true }));
+    frame();
+  }
+}
+</script>
