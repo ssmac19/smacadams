@@ -28,7 +28,7 @@
   --hud-ink: #ffffff;
   --hud-dim: rgba(255, 255, 255, 0.55);
   --hud-tick: rgba(255, 255, 255, 0.4);
-  --hud-acc: #000000;
+  --hud-acc: #6e6e6e;
 }
 </style>
 <style>
@@ -80,7 +80,11 @@ body { min-height: 100vh; min-height: 100dvh; overflow: hidden; }
 @font-face { font-family: "JetBrainsSite"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-display: swap; }
 .hud { position: fixed; inset: 0; z-index: 1; pointer-events: none; color: var(--hud-ink);
   font: 11px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
-body.nohud .hud { display: none; }
+body:not(.hudon) .hud, body.hudon .navwrap, body:not(.panelon) .panel { display: none; }
+.hbtn { pointer-events: auto; font: inherit; color: var(--hud-ink); background: none; border: 1px solid var(--hud-ink); padding: 2px 8px; margin-right: 6px; cursor: pointer; }
+.hbtn:focus-visible { outline: 2px solid var(--hud-ink); outline-offset: 2px; }
+.navwrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; }
+.navwrap .hbtn { position: absolute; right: 1.25rem; top: -2.2rem; font: 11px/1.4 var(--font-mono); }
 .hud .dim { color: var(--hud-dim); }
 .col { position: absolute; left: 1.2rem; bottom: max(1.2rem, env(safe-area-inset-bottom));
   width: min(30rem, calc(100vw - 2.4rem)); display: grid; gap: 9px; }
@@ -94,7 +98,7 @@ body.hudwide .col { right: 1.2rem; width: auto; }
 
 .m { --z: 0; --v: 0; --a: 0; --b: 1; position: relative; height: 14px; border-bottom: 1px solid var(--hud-ink);
   background-image: linear-gradient(90deg, var(--hud-ink) 1px, transparent 1px), linear-gradient(90deg, var(--hud-tick) 1px, transparent 1px);
-  background-size: calc(100% / 8) 9px, calc(100% / 48) 4px; background-position: 0 100%; background-repeat: repeat-x; }
+  background-size: calc(100% / 4) 9px, calc(100% / 8) 4px; background-position: 0 100%; background-repeat: repeat-x; }
 .m .fill { position: absolute; bottom: 0; height: 5px; background: var(--hud-ink);
   left: calc(100% * min(var(--z), var(--v))); width: calc(100% * max(var(--z) - var(--v), var(--v) - var(--z))); }
 .m .set { position: absolute; top: -5px; height: 5px; border: 1px solid var(--hud-acc); border-bottom: 0;
@@ -122,6 +126,37 @@ body.hudwide .col { right: 1.2rem; width: auto; }
   .col { left: 0.8rem; width: calc(100vw - 1.6rem); gap: 6px; }
   .row { grid-template-columns: 3rem minmax(0, 1fr) 3.6rem 2.8rem; gap: 1px 6px; }
 }
+@font-face { font-family: "NunitoSite"; src: url("fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+.ssmn {
+  --white: #ffffff;
+  --black: #000000;
+  --word-weight: 900;
+  display: flex; flex-direction: column; justify-content: center; width: 100%;
+  font-family: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 700;
+}
+.ssmn-door {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.1em 1.25rem; border-top: 2px solid var(--white);
+  color: var(--white); text-decoration: none; overflow: hidden; isolation: isolate; box-sizing: border-box;
+}
+.ssmn-door:last-child { border-bottom: 2px solid var(--white); }
+.ssmn-door::before {
+  content: ""; position: absolute; inset: 0; background: var(--white);
+  transform: scaleX(0); transform-origin: var(--from, left);
+  transition: transform 0.35s cubic-bezier(.7,0,.2,1); z-index: -1;
+}
+.ssmn-door:hover::before, .ssmn-door:focus-visible::before { transform: scaleX(1); }
+.ssmn-word {
+  margin: 0; font-size: clamp(2rem, 10vw, 11rem); font-weight: var(--word-weight); line-height: 1.05;
+  letter-spacing: -0.02em; white-space: nowrap;
+  transition: transform 0.35s cubic-bezier(.7,0,.2,1), color 0.2s;
+}
+.ssmn-door:hover .ssmn-word, .ssmn-door:focus-visible .ssmn-word { transform: translateX(0.1em); color: var(--black); }
+.ssmn-where { font-size: 0.85rem; white-space: nowrap; opacity: 0; transition: opacity 0.25s; color: var(--black); }
+.ssmn-door:hover .ssmn-where, .ssmn-door:focus-visible .ssmn-where { opacity: 1; }
+.ssmn-door:focus-visible { outline: none; }
+@media (max-width: 640px) { .ssmn-where { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ssmn-door::before, .ssmn-word, .ssmn-where { transition: none; } }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
@@ -129,14 +164,33 @@ body.hudwide .col { right: 1.2rem; width: auto; }
 <div class="bg" id="bg"></div>
 <video id="src" src="media/lapflip-v2-tilt.mp4" autoplay muted loop playsinline preload="auto" crossorigin="anonymous" hidden></video>
 
-<div class="hud" id="hud" aria-hidden="true">
-  <svg class="par" id="par">
+<div class="navwrap">
+  <button type="button" class="hbtn" id="toHud">HUD</button>
+  <nav class="ssmn">
+  <a class="ssmn-door" href="https://smacadams.com/werk"><span class="ssmn-word">WERK</span><span class="ssmn-where">stuff i made &rarr;</span></a>
+  <a class="ssmn-door" href="https://lab.smacadams.com"><span class="ssmn-word">LAB</span><span class="ssmn-where">stuff i'm making &rarr;</span></a>
+  <a class="ssmn-door" href="https://robotsketchbook.smacadams.com"><span class="ssmn-word">Writing Robot</span><span class="ssmn-where">robotsketchbook &rarr;</span></a>
+  <a class="ssmn-door" href="https://webexperiments.smacadams.com"><span class="ssmn-word">Web Experiments</span><span class="ssmn-where">webexperiments &rarr;</span></a>
+</nav>
+</div>
+<script>
+document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
+  d.setAttribute('data-ready', '');
+  d.addEventListener('pointerenter', function (e) {
+    var r = d.getBoundingClientRect();
+    d.style.setProperty('--from', e.clientX - r.left < r.width / 2 ? 'left' : 'right');
+  });
+});
+</script>
+<div class="hud" id="hud">
+  <svg class="par" id="par" aria-hidden="true">
     <line id="parL"></line>
     <circle id="parB" r="3"></circle>
     <path id="parF" class="acc"></path>
     <text id="parT"></text>
   </svg>
   <div class="col" id="col">
+    <div class="row"><span class="k">view</span><span class="wide"><button type="button" class="hbtn" id="toNav">nav</button><button type="button" class="hbtn" id="toPanel">controls</button></span></div>
     <div class="row"><span class="k">key</span><span class="wide key dim"><span><i class="ks"></i>set range</span><span><i class="kf"></i>0 → live</span><span><i class="kh"></i>live</span></span></div>
     <div class="row head"><span class="k">param</span><span class="dim">ruler = full range</span><span class="val dim">live</span><span class="pc">% set</span></div>
     <div id="meters"></div>
@@ -160,21 +214,21 @@ body.hudwide .col { right: 1.2rem; width: auto; }
   <label>Drift speed<input id="speed" type="range" min="0.1" max="3" step="0.05" value="1"><output></output></label>
   <label title="0 = every swell goes the full range; higher = most go part way, some go all the way">Variety<input id="variety" type="range" min="0" max="1" step="0.05" value="0.6"><output></output></label>
   <label class="wide" title="shape of one click swell">Curve<select id="curve">
-    <option value="sine">sine (smooth out and back)</option>
-    <option value="punch" selected>punch (fast out, slow back)</option>
+    <option value="sine" selected>sine (smooth out and back)</option>
+    <option value="punch">punch (fast out, slow back)</option>
     <option value="hold">hold (out, stay, back)</option>
     <option value="snap">snap (jump, spring does the rest)</option>
   </select></label>
+  <label title="how long one click swell takes, out and back">Swell (s)<input id="swell" type="range" min="0.3" max="3" step="0.05" value="0.9"><output></output></label>
   <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="0.65"><output></output></label>
   <label class="wide">Page colour<input id="col" type="color" value="#ff453a"></label>
   <div class="row">
     <button type="button" id="flat" aria-pressed="false">Flat (A/B, all off)</button>
     <button type="button" id="showdepth" aria-pressed="false">Show depth</button>
-    <button type="button" id="hudbtn" aria-pressed="true">HUD</button>
     <button type="button" id="hudwide" aria-pressed="false">HUD full width</button>
     <button type="button" id="gyro" hidden>Phone tilt</button>
   </div>
-  <div class="row keep"><button type="button" id="hide">Hide panel (H)</button></div>
+  <div class="row"><button type="button" id="hide">Close (H)</button><button type="button" id="reset" title="forget the saved settings and go back to the page defaults">Reset to defaults</button></div>
 </div>
 
 <script type="module">
@@ -260,6 +314,11 @@ const P = {
   fov:   { name: 'Lens (fov)', min: 10, max: 60, step: 1, lo: 29, hi: 52, mode: 'click', dp: 0, rate: 0.35 },
   size:  { name: 'Size (%)', min: 80, max: 200, step: 1, lo: 150, hi: 155, mode: 'hand', dp: 0, rate: 0.4 },
 };
+// settings you change on the panel are kept in this browser (localStorage) and come back on reload; Reset forgets them
+const SAVE = 'tilthud-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) {}
+for (const [k, v] of Object.entries(saved.P || {})) if (P[k]) Object.assign(P[k], v);
 const MODES = ['hand', 'cursor', 'sine', 'click'];
 for (const [k, p] of Object.entries(P)) {
   const row = document.createElement('div');
@@ -295,17 +354,29 @@ for (const [k, p] of Object.entries(P)) {
 
 // ---------- plain sliders + buttons ----------
 const S = {};
-const plain = ['fish', 'ease', 'speed', 'variety', 'bounce'];
+const plain = ['fish', 'ease', 'speed', 'variety', 'bounce', 'swell'];
 $('curve').addEventListener('change', () => { S.curve = $('curve').value; });
 S.curve = $('curve').value;
 $('hudwide').addEventListener('click', () => $('hudwide').setAttribute('aria-pressed', document.body.classList.toggle('hudwide')));
-$('hudbtn').addEventListener('click', () => {
-  const off = document.body.classList.toggle('nohud');
-  $('hudbtn').setAttribute('aria-pressed', !off);
-});
+$('toHud').addEventListener('click', () => document.body.classList.add('hudon'));
+$('toNav').addEventListener('click', () => document.body.classList.remove('hudon', 'panelon'));
+$('toPanel').addEventListener('click', () => document.body.classList.toggle('panelon'));
 const readPlain = () => plain.forEach(k => { S[k] = parseFloat($(k).value); $(k).nextElementSibling.textContent = $(k).value; });
 plain.forEach(k => $(k).addEventListener('input', readPlain));
+for (const k of [...plain, 'curve']) if (saved.S && saved.S[k] != null) $(k).value = saved.S[k];
+S.curve = $('curve').value;
 readPlain();
+function save() {
+  try {
+    localStorage.setItem(SAVE, JSON.stringify({
+      P: Object.fromEntries(Object.entries(P).map(([k, p]) => [k, { lo: p.lo, hi: p.hi, mode: p.mode }])),
+      S: Object.fromEntries([...plain, 'curve'].map(k => [k, $(k).value])),
+    }));
+  } catch (e) {}
+}
+$('panel').addEventListener('input', save);
+$('panel').addEventListener('change', save);
+$('reset').addEventListener('click', () => { try { localStorage.removeItem(SAVE); } catch (e) {} location.reload(); });
 $('take').addEventListener('change', e => { video.src = e.target.value; video.play().catch(() => {}); });
 $('col').addEventListener('input', e => document.documentElement.style.setProperty('--face-red', e.target.value));
 const toggles = {};
@@ -314,7 +385,7 @@ for (const id of ['flat', 'showdepth']) {
   toggles[id] = false;
   b.addEventListener('click', () => { toggles[id] = !toggles[id]; b.setAttribute('aria-pressed', toggles[id]); });
 }
-const hide = () => $('panel').classList.toggle('hidden');
+const hide = () => document.body.classList.toggle('panelon');
 $('hide').addEventListener('click', hide);
 addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H') hide(); });
 
@@ -343,7 +414,7 @@ addEventListener('pointermove', e => {
   ptr.y = (e.clientY / innerHeight) * 2 - 1;
 });
 addEventListener('pointerdown', e => {
-  if (e.target.closest('.panel')) return;
+  if (e.target.closest('.panel, a, button, select, input, label')) return;
   ptr.x = (e.clientX / innerWidth) * 2 - 1;
   ptr.y = (e.clientY / innerHeight) * 2 - 1;
   if (performance.now() < busyUntil) queued = true; else fire();
@@ -366,7 +437,7 @@ const CURVES = {
   hold:  u => u < 0.2 ? 0.5 - 0.5 * Math.cos(Math.PI * u / 0.2) : u < 0.55 ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (u - 0.55) / 0.45),
   snap:  u => u < 0.4 ? 1 : 0,
 };
-const swellDur = () => 1800 / Math.sqrt(S.speed);
+const swellDur = () => S.swell * 1000;
 function sequence() {
   const ks = Object.keys(P).filter(k => P[k].mode === 'click');
   return ks.length > 1 ? [...ks.map(k => [k]), ks] : ks.map(k => [k]);
@@ -462,7 +533,7 @@ function frame() {
   renderer.render(scene, camera);
   renderer.setRenderTarget(null);
   renderer.render(postScene, postCam);
-  if (!document.body.classList.contains('nohud')) drawHud(planeH, depth);
+  if (document.body.classList.contains('hudon')) drawHud(planeH, depth);
   requestAnimationFrame(frame);
 }
 
