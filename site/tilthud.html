@@ -72,6 +72,15 @@ body.hudon .panel { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 5.3rem
 .dr input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 10px; height: 1.1rem; border-radius: 3px; background: var(--panel-text); cursor: ew-resize; }
 .dr input::-moz-range-thumb { pointer-events: auto; width: 10px; height: 1.1rem; border: 0; border-radius: 3px; background: var(--panel-text); cursor: ew-resize; }
 .panel .next { text-align: left; opacity: 0.75; }
+/* tabs + carousel pages */
+.panel .tabs { display: flex; align-items: stretch; border-bottom: 1px solid var(--panel-dim); margin: -0.2rem 0 0.2rem; }
+.panel .tabs button { flex: 1 1 auto; border: 0; border-radius: 0; border-bottom: 2px solid transparent; padding: 0.35rem 0.2rem; opacity: 0.55; }
+.panel .tabs button[aria-selected="true"] { opacity: 1; border-bottom-color: var(--panel-text); }
+.panel .tabs .arw { flex: 0 0 1.6rem; font-size: 15px; opacity: 0.8; }
+.panel .pages { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  overscroll-behavior-x: contain; scrollbar-width: none; align-items: start; }
+.panel .pages::-webkit-scrollbar { display: none; }
+.panel .page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: grid; gap: 0.4rem; align-content: start; }
 .drv.hand .hi, .drv.hand .band { display: none; }
 
 /* ---------- HUD: the same live values drawn as telemetry on the page ---------- */
@@ -188,7 +197,8 @@ body.hud-micro .m .head::before { border-width: 3px; left: -3px; }
 /* the name: one line, sized by script to fill the width */
 .ssmn-name { justify-content: center; }
 .ssmn-name .ssmn-word { letter-spacing: -0.03em; }
-.ssmn-name:hover .ssmn-word, .ssmn-name:focus-visible .ssmn-word { transform: none; }
+.ssmn-name::before { display: none; } /* the name is a title, not a door: no hover */
+.ssmn-name:hover .ssmn-word { transform: none; color: var(--white); }
 .ssmn-where { font-size: 0.85rem; white-space: nowrap; opacity: 0; transition: opacity 0.25s; color: var(--black); }
 .ssmn-door:hover .ssmn-where, .ssmn-door:focus-visible .ssmn-where { opacity: 1; }
 .ssmn-door:focus-visible { outline: none; }
@@ -205,7 +215,7 @@ body.hud-micro .m .head::before { border-width: 3px; left: -3px; }
   <button type="button" class="hbtn icon" id="toHud" aria-label="Show the HUD" title="HUD"><canvas id="icon" width="160" height="160"></canvas></button>
   <video id="paddle" src="media/paddle-icon-160.mp4" autoplay muted loop playsinline preload="auto" hidden></video>
   <nav class="ssmn">
-  <a class="ssmn-door ssmn-name" href="https://smacadams.com"><span class="ssmn-word" id="nameWord">STEVEMACADAMS</span></a>
+  <div class="ssmn-door ssmn-name"><span class="ssmn-word" id="nameWord">STEVEMACADAMS</span></div>
   <a class="ssmn-door" href="https://smacadams.com/werk"><span class="ssmn-word">WERK</span><span class="ssmn-where">stuff i made &rarr;</span></a>
   <a class="ssmn-door" href="https://lab.smacadams.com"><span class="ssmn-word">LAB</span><span class="ssmn-where">stuff i'm making &rarr;</span></a>
   <a class="ssmn-door" href="https://robotsketchbook.smacadams.com"><span class="ssmn-word">Writing Robot</span><span class="ssmn-where">robotsketchbook &rarr;</span></a>
@@ -245,22 +255,53 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
 <button type="button" class="rbtn" id="ctl" aria-expanded="false">show<br>controls</button>
 
 <div class="panel" id="panel">
+  <!-- controls as a carousel: tabs on top, pages swipe sideways (or click a tab / the arrows) -->
+  <div class="tabs" role="tablist">
+    <button type="button" class="arw" id="tabPrev" aria-label="previous page">‹</button>
+    <button type="button" role="tab" aria-selected="true">move</button>
+    <button type="button" role="tab" aria-selected="false">click</button>
+    <button type="button" role="tab" aria-selected="false">look</button>
+    <button type="button" role="tab" aria-selected="false">compare</button>
+    <button type="button" class="arw" id="tabNext" aria-label="next page">›</button>
+  </div>
+  <div class="pages" id="pages">
+    <section class="page" role="tabpanel" aria-label="move">
+      <div id="drivers"></div>
+      <output id="next" class="next"></output>
+    </section>
+    <section class="page" role="tabpanel" aria-label="click">
+  <label title="clicks it takes to fill the energy meter (each click goes further; full = a burst to the extremes)">Clicks to full<input id="clicks" type="range" min="3" max="14" step="1" value="6"><output></output></label>
+  <label title="how long one click swell takes, out and back">Swell (s)<input id="swell" type="range" min="0.3" max="3" step="0.05" value="0.9"><output></output></label>
+  <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="0.65"><output></output></label>
+  <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output></output></label>
+    </section>
+    <section class="page" role="tabpanel" aria-label="look">
   <label class="wide">Take<select id="take">
     <option value="media/lapflip-v2-tilt.mp4">lapflip-v2 (Houdini/AE)</option>
     <option value="media/phone1507-tilt.mp4">phone IMG_1507</option>
     <option value="media/phone1509-tilt.mp4">phone IMG_1509</option>
   </select></label>
-  <div id="drivers"></div>
-  <output id="next" class="next"></output>
   <label>Fisheye<input id="fish" type="range" min="-0.2" max="0.6" step="0.01" value="0.07"><output></output></label>
-  <label title="clicks it takes to fill the energy meter (each click goes further; full = a burst to the extremes)">Clicks to full<input id="clicks" type="range" min="3" max="14" step="1" value="6"><output></output></label>
   <label class="wide" title="keep both eyes where they sit on screen; depth, lens and tilt move the rest of the face round them">Pin eyes<select id="pin">
     <option value="on" selected>on (head stays put)</option>
     <option value="off">off</option>
   </select></label>
-  <label>Ease<input id="ease" type="range" min="0.5" max="12" step="0.5" value="3"><output></output></label>
-  <label title="how long one click swell takes, out and back">Swell (s)<input id="swell" type="range" min="0.3" max="3" step="0.05" value="0.9"><output></output></label>
-  <label title="how far the spring overshoots coming back to base">Bounce<input id="bounce" type="range" min="0" max="1" step="0.05" value="0.65"><output></output></label>
+  <label class="wide">Page colour<input id="col" type="color" value="#ff453a"></label>
+      <div class="row"><button type="button" id="showdepth" aria-pressed="false">Show depth</button></div>
+    </section>
+    <section class="page" role="tabpanel" aria-label="compare">
+      <div class="row">
+        <button type="button" id="split" aria-pressed="false">Split A/B</button>
+        <button type="button" id="swap" aria-pressed="false">Swap sides</button>
+        <button type="button" id="flat" aria-pressed="false">Flat (all off)</button>
+      </div>
+      <div class="row">
+        <button type="button" id="hudwide" aria-pressed="false">HUD full width</button>
+        <button type="button" id="gyro" hidden>Phone tilt</button>
+      </div>
+      <div class="row"><button type="button" id="reset" title="forget the saved settings and go back to the page defaults">Reset to defaults</button></div>
+    </section>
+  </div>
   <!-- fixed now (Steve 2026-12-21: snap only, no focus/hold, no drift/variety sliders); the focus version lives on in tiltfocus.html -->
   <div hidden>
     <select id="curve"><option value="snap" selected>snap</option></select>
@@ -273,16 +314,6 @@ document.querySelectorAll('.ssmn-door:not([data-ready])').forEach(function (d) {
     <input id="turnx" type="range" min="0" max="25" step="0.5" value="0"><output></output>
     <input id="offc" type="range" min="0" max="0.45" step="0.01" value="0"><output></output>
   </div>
-  <label class="wide">Page colour<input id="col" type="color" value="#ff453a"></label>
-  <div class="row">
-    <button type="button" id="split" aria-pressed="false">Split A/B</button>
-    <button type="button" id="swap" aria-pressed="false">Swap sides</button>
-    <button type="button" id="flat" aria-pressed="false">Flat (all off)</button>
-    <button type="button" id="showdepth" aria-pressed="false">Show depth</button>
-    <button type="button" id="hudwide" aria-pressed="false">HUD full width</button>
-    <button type="button" id="gyro" hidden>Phone tilt</button>
-  </div>
-  <div class="row"><button type="button" id="reset" title="forget the saved settings and go back to the page defaults">Reset to defaults</button></div>
 </div>
 
 <script type="module">
@@ -414,6 +445,18 @@ S.curve = $('curve').value;
 $('hudwide').addEventListener('click', () => $('hudwide').setAttribute('aria-pressed', document.body.classList.toggle('hudwide')));
 $('toHud').addEventListener('click', () => document.body.classList.add('hudon'));
 $('toNav').addEventListener('click', () => { document.body.classList.remove('hudon'); setPanel(false); });
+// controls carousel: tabs jump, swipe/scroll moves, the tab follows the page in view
+const pages = $('pages'), tabs = [...document.querySelectorAll('.panel .tabs [role="tab"]')];
+let pageAt = 0;
+const goPage = i => { pageAt = (i + tabs.length) % tabs.length; pages.scrollTo({ left: pageAt * pages.clientWidth }); };
+tabs.forEach((t, i) => t.addEventListener('click', () => goPage(i)));
+$('tabPrev').addEventListener('click', () => goPage(pageAt - 1));
+$('tabNext').addEventListener('click', () => goPage(pageAt + 1));
+pages.addEventListener('scroll', () => {
+  const i = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
+  if (i === pageAt && tabs[i].getAttribute('aria-selected') === 'true') return;
+  pageAt = i; tabs.forEach((t, k) => t.setAttribute('aria-selected', k === i));
+});
 const setPanel = on => {
   document.body.classList.toggle('panelon', on);
   $('ctl').innerHTML = on ? 'hide<br>controls' : 'show<br>controls';
@@ -637,6 +680,10 @@ function fitName() {
 }
 addEventListener('resize', fitName);
 document.fonts.ready.then(fitName);
+// Nunito loads late (only once text uses it), so measure again when it arrives and whenever the bar changes size
+document.fonts.load('900 100px NunitoSite').then(fitName).catch(() => {});
+document.fonts.addEventListener('loadingdone', fitName);
+new ResizeObserver(fitName).observe($('nameWord').parentElement);
 fitName();
 // A/B split: one half drawn plain (no depth, straight on, base lens, no fisheye), the other half with every effect
 const SPLIT = { on: false, swap: false };
