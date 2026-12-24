@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WERK layouts · Steve MacAdams</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#000000">
+<!-- Copy of WERK for trying layouts (2026-12-24). /werk/ itself is untouched. One list of pieces (pieces.js), three layouts:
+     #filter (filter.js: physics grid), #slats (slats.js), #head (head.js). Notes + more ideas: WERKSHOP.md in the repo root. -->
+<style id="gl-design-system-variables">
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --dim: #8a8a8a;              /* section numbers, small text */
+  --hold: #1d1d1d;             /* placeholder tile: clip still to come */
+  --paper: #ece6da;            /* drawings placeholder (solid fill) */
+  --paper-ink: #1d1d1d;
+  --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --word-weight: 900;
+  --gap: 2rem;                 /* space between tiles in a row */
+  --row-gap: 3.5rem;           /* space between rows */
+  --mason-gap: 2.5rem;         /* archive: space between clips */
+  /* reel cards: St00pid, Box Dust (site/reelcard/reelcard.css) */
+  --rc-pad: 2rem;              /* space round the reel and the clip column */
+  --rc-gap: 0.75rem;           /* between clips */
+  --rc-reel: min(calc(100dvh - 10rem), 44vw);   /* reel size, desktop */
+  --rc-reel-wide: 44vw;        /* 16:9 reel width, desktop (Box Dust) */
+  --rc-reel-phone: 45dvh;      /* reel size on phones, pinned at the top */
+  --st-marquee: 9s;            /* album covers: one loop of the logo strip */
+  --rc-scroll-w: 10px;         /* reel cards: scroll bar width (colours per card below) */
+  --st-scroll-a: #c9b8f0;      /* St00pid card: scroll thumb, top (lilac) */
+  --st-scroll-b: #a8d8f0;      /* St00pid card: scroll thumb, middle (ice blue) */
+  --st-scroll-c: #f4b8c8;      /* St00pid card: scroll thumb, bottom (pink) */
+  --bd-scroll-a: #9a6fd0;      /* Box Dust card: scroll thumb, top (violet) */
+  --bd-scroll-b: #f0724f;      /* Box Dust card: scroll thumb, middle (coral) */
+  --bd-scroll-c: #e0409a;      /* Box Dust card: scroll thumb, bottom (magenta) */
+  --rc-stills-gap: 0.4rem;     /* reel cards: between the small stills in a row */
+  --rc-stills-pull: 0.35rem;   /* reel cards: how much closer a stills row sits under its clip */
+  --rc-lb-bg: rgb(0 0 0 / 0.92);   /* reel cards: behind a still shown big */
+  --rc-done-space: 4rem;       /* space above the close button at the bottom of the card */
+  --st-hov-dur: 180ms;         /* hover graphic: how long each layer takes to land */
+  --st-hov-step: 70ms;         /* hover graphic: gap before the next layer starts */
+  --st-hov-out: 120ms;         /* hover graphic: fade out when the mouse leaves */
+  --st-hov-bleed: 380ms;       /* hover graphic: top/bottom STOOPID wipe in (bleed) */
+  --st-dot-dur: 240ms;         /* hover graphic: each dot pushing out + flickering in */
+  --st-drip-dur: 420ms;        /* drip hover (stoopid/thumb-drip.html): how long each wipe takes */
+  --st-drip-step: 110ms;       /* drip hover: gap before the next part starts */
+  --st-drip-out: 150ms;        /* drip hover: wipe out when the mouse leaves */
+  /* werkshop */
+  --ws-bar: 3.25rem;           /* height of the row of buttons */
+  --ws-edge: 2px;              /* line round an expanded card */
+  --ws-slat-gap: 3px;          /* slats: space between */
+}
+</style>
+<link rel="stylesheet" href="../reelcard/reelcard.css">
+<link rel="stylesheet" href="../stoopid/stoopid.css">
+<link rel="stylesheet" href="../boxdust/boxdust.css">
+<link rel="stylesheet" href="../sitenav.css">
+<link rel="stylesheet" href="werkshop.css">
+</head>
+<body>
+<header class="sitenav" data-here="WERK"></header>
+<script src="../sitenav.js"></script>
+
+<div class="bar">
+  <nav class="group" aria-label="Layout">
+    <a class="btn" href="#filter">Filter</a>
+    <a class="btn" href="#slats">Slats</a>
+    <a class="btn" href="#head">Head</a>
+    <a class="btn" href="../werk/">Plain</a>
+  </nav>
+  <div class="group" id="tools"></div>
+</div>
+<main class="stage" id="stage"></main>
+
+<!-- hidden openers for the existing cards (the engines listen for clicks on these) -->
+<div class="openers" aria-hidden="true">
+  <div data-card="krang" data-close="near"><i></i></div>
+  <div data-card="guardian-cold-brew" data-close="near"><i></i></div>
+  <button type="button" tabindex="-1" data-reelcard="stoopid"></button>
+  <button type="button" tabindex="-1" data-reelcard="boxdust"></button>
+</div>
+
+<script src="pieces.js"></script>
+<script src="matter.min.js"></script>
+<script src="werkshop.js"></script>
+<script src="filter.js"></script>
+<script src="slats.js"></script>
+<script src="head.js"></script>
+<script>Werkshop.go();</script>
+<script src="https://media.smacadams.com/basiccard/basiccard.js" defer></script>
+<script src="../reelcard/reelcard.js" defer></script>
+<script src="../stoopid/stoopid.js" defer></script>
+<script src="../boxdust/boxdust.js" defer></script>
+</body>
+</html>

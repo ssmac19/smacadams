@@ -203,7 +203,7 @@ body.hud-micro .m .head::before { border-width: 3px; left: -3px; }
 }
 .ssmn-door:hover::before, .ssmn-door:focus-visible::before { transform: scaleX(1); }
 .ssmn-word {
-  margin: 0; font-size: clamp(1rem, calc(var(--s, 10) * 1vw), calc(var(--s, 10) * 1.1rem)); font-weight: var(--word-weight); line-height: 1.05;
+  margin: 0; font-size: calc(clamp(1rem, calc(var(--s, 10) * 1vw), calc(var(--s, 10) * 1.1rem)) * var(--fit, 1)); font-weight: var(--word-weight); line-height: 1.05;
   letter-spacing: -0.02em; white-space: nowrap;
   transition: transform 0.35s cubic-bezier(.7,0,.2,1), color 0.2s;
 }
@@ -537,7 +537,7 @@ $('panel').addEventListener('change', save);
 // ---------- layout (home): saved apart from the motion settings ----------
 const LSAVE = 'home-layout-v1';
 const LDEF = { nav: 'shown', dog: 'row', dogSize: 8, dogX: 0.45, name: 100, pad: 0.1, line: 2, caps: true, join: true,
-  doors: { 'WERK': 10, 'LAB': 10, 'Writing Robot': 7, 'Web Experiments': 7 } };
+  doors: { 'WERK': 10, 'LAB': 10, 'Writing Robot': 7, 'Web Experiments': 7, 'ABOUT': 7 } };
 let L = structuredClone(LDEF);
 try { const ls = JSON.parse(localStorage.getItem(LSAVE)); if (ls) L = { ...L, ...ls, doors: { ...L.doors, ...(ls.doors || {}) } }; } catch (e) {}
 const root = document.documentElement.style, nav = document.querySelector('.ssmn'), dogBtn = $('toHud');
@@ -792,6 +792,14 @@ function fitName() {
   const cs = getComputedStyle(door), room = (door.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * L.name / 100;
   w.style.fontSize = '100px';
   w.style.fontSize = (100 * room / w.scrollWidth).toFixed(2) + 'px';
+  // short windows: the dog and the doors shrink together so every door stays on screen (the name keeps its width)
+  const wrap = nav.parentElement; let fit = 1;
+  for (let i = 0; i < 4; i++) {
+    root.setProperty('--fit', fit.toFixed(3)); root.setProperty('--dog', (L.dogSize * fit).toFixed(2) + 'rem');
+    const tall = wrap.offsetHeight, room = innerHeight - 24;
+    if (!tall || tall <= room) break;
+    fit = Math.max(0.4, fit * (room - door.offsetHeight) / (tall - door.offsetHeight));
+  }
 }
 addEventListener('resize', fitName);
 document.fonts.ready.then(fitName);

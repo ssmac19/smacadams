@@ -1,0 +1,35 @@
+/* The one list of pieces for every werkshop layout. Order = order on the Werk page.
+   grow  how big the card gets when clicked, as a share of the screen's short side (its height)
+   open  'card:<name>' = busket card, 'reel:<name>' = reel card, 'page:<address>' = its own page, '' = just the clip
+   hue / light / move / len are measured from the clips (hue 0-360, light and move 0-100, len in seconds). */
+window.WERK = [
+  {"id": "krang", "name": "Krang", "sec": "featured", "grow": 0.8, "open": "card:krang", "src": "media/krang.mp4", "ratio": 1.0, "hue": 337, "light": 39, "move": 11.6, "len": 4.7},
+  {"id": "coldbrew", "name": "Guardian Cold Brew", "sec": "featured", "grow": 0.72, "open": "card:guardian-cold-brew", "src": "media/coldbrew.mp4", "ratio": 1.277, "hue": 299, "light": 40, "move": 5.2, "len": 4.1},
+  {"id": "uda1", "name": "UDA1", "sec": "featured", "grow": 0.46, "open": "", "src": "../werk/media/uda1.mp4", "ratio": 2.949, "hue": 94, "light": 54, "move": 11.8, "len": 8.0},
+  {"id": "stoopid-reel", "name": "St00pid reel", "sec": "featured", "grow": 0.56, "open": "reel:stoopid", "src": "../werk/media/stoopid-reel.mp4", "ratio": 1.778, "hue": 219, "light": 58, "move": 6.6, "len": 6.0},
+  {"id": "boxdust", "name": "Box Dust & Beyond reel", "sec": "featured", "grow": 0.52, "open": "reel:boxdust", "src": "../werk/media/boxdust.mp4", "ratio": 1.778, "hue": 106, "light": 23, "move": 9.0, "len": 4.4},
+  {"id": "cheeto-lady", "name": "Cheeto Lady", "sec": "featured", "grow": 0.6, "open": "", "src": "../werk/media/cheeto-lady.mp4", "ratio": 1.778, "hue": 25, "light": 54, "move": 6.3, "len": 6.0},
+  {"id": "bowlcut-strut", "name": "Bowlcut Strut", "sec": "featured", "grow": 0.68, "open": "", "src": "../werk/media/bowlcut-strut.mp4", "ratio": 1.0, "hue": 22, "light": 51, "move": 8.1, "len": 6.0},
+  {"id": "shat-side-stack", "name": "Shatter side stack", "sec": "featured", "grow": 0.4, "open": "", "src": "../werk/media/shat-side-stack.mp4", "ratio": 1.778, "hue": 0, "light": 11, "move": 7.9, "len": 2.5},
+  {"id": "36days", "name": "36 Days of Type", "sec": "collections", "grow": 0.62, "open": "", "src": "../werk/media/36days.mp4", "ratio": 1.0, "hue": 351, "light": 39, "move": 3.1, "len": 8.0},
+  {"id": "rails", "name": "Rules of the Rails", "sec": "collections", "grow": 0.5, "open": "", "src": "../werk/media/rails.mp4", "ratio": 1.0, "hue": 24, "light": 28, "move": 5.3, "len": 6.0},
+  {"id": "rebelle", "name": "Rebelle 8 sessions", "sec": "collections", "grow": 0.7, "open": "page:../rebelle/", "src": "media/rebelle.mp4", "ratio": 1.333, "hue": 95, "light": 86, "move": 2.3, "len": 3.0},
+  {"id": "drawings", "name": "Drawings", "sec": "collections", "grow": 0.76, "open": "page:../illustration/", "src": "", "ratio": 1.000, "hue": 0, "light": 50, "move": 0, "len": 0},
+  {"id": "speaker-lantern", "name": "Speaker lantern", "sec": "archive", "grow": 0.38, "open": "", "src": "../werk/media/speaker-lantern.mp4", "ratio": 1.778, "hue": 5, "light": 50, "move": 6.6, "len": 10.1},
+  {"id": "w-2k22", "name": "W 2k22", "sec": "archive", "grow": 0.58, "open": "", "src": "../werk/media/w-2k22.mp4", "ratio": 1.0, "hue": 70, "light": 54, "move": 4.2, "len": 11.9},
+  {"id": "vape-seq", "name": "Vape", "sec": "archive", "grow": 0.44, "open": "", "src": "../werk/media/vape-seq.mp4", "ratio": 1.778, "hue": 156, "light": 84, "move": 3.3, "len": 8.0},
+  {"id": "yuletide-logs", "name": "Yuletide logs", "sec": "archive", "grow": 0.78, "open": "", "src": "../werk/media/yuletide-logs.mp4", "ratio": 0.75, "hue": 78, "light": 47, "move": 4.9, "len": 8.0},
+  {"id": "spooky-voodoo", "name": "Spooky voodoo face", "sec": "archive", "grow": 0.48, "open": "", "src": "../werk/media/spooky-voodoo.mp4", "ratio": 1.333, "hue": 236, "light": 27, "move": 1.3, "len": 3.5},
+  {"id": "o-goat", "name": "O gOat", "sec": "archive", "grow": 0.66, "open": "", "src": "../werk/media/o-goat.mp4", "ratio": 1.0, "hue": 7, "light": 41, "move": 7.5, "len": 6.0},
+  {"id": "tow-path", "name": "Tow path", "sec": "archive", "grow": 0.74, "open": "", "src": "../werk/media/tow-path.mp4", "ratio": 0.8, "hue": 54, "light": 47, "move": 5.4, "len": 8.0},
+  {"id": "three-shatters", "name": "3 shatters", "sec": "archive", "grow": 0.36, "open": "", "src": "../werk/media/three-shatters.mp4", "ratio": 1.778, "hue": 60, "light": 7, "move": 5.6, "len": 7.6},
+  {"id": "jumbo-scrimp", "name": "Jumbo scrimp", "sec": "archive", "grow": 0.54, "open": "", "src": "../werk/media/jumbo-scrimp.mp4", "ratio": 1.0, "hue": 236, "light": 40, "move": 6.9, "len": 12.2},
+  {"id": "bounce-dogs", "name": "Bounce dogs", "sec": "archive", "grow": 0.5, "open": "", "src": "../werk/media/bounce-dogs.mp4", "ratio": 1.333, "hue": 10, "light": 29, "move": 7.2, "len": 9.8},
+  {"id": "qbc-hands", "name": "QBC hands", "sec": "archive", "grow": 0.72, "open": "", "src": "../werk/media/qbc-hands.mp4", "ratio": 0.75, "hue": 263, "light": 81, "move": 4.6, "len": 10.8},
+  {"id": "x-2k22", "name": "X 2k22", "sec": "archive", "grow": 0.42, "open": "", "src": "../werk/media/x-2k22.mp4", "ratio": 1.0, "hue": 297, "light": 37, "move": 3.9, "len": 8.0},
+  {"id": "skull-remap", "name": "Skull remap", "sec": "archive", "grow": 0.4, "open": "", "src": "../werk/media/skull-remap.mp4", "ratio": 1.778, "hue": 64, "light": 19, "move": 0.8, "len": 9.0},
+  {"id": "apollo-machine", "name": "Apollo machine", "sec": "archive", "grow": 0.64, "open": "", "src": "../werk/media/apollo-machine.mp4", "ratio": 0.8, "hue": 28, "light": 75, "move": 4.1, "len": 5.1},
+  {"id": "qbc-allseeing", "name": "QBC all-seeing", "sec": "archive", "grow": 0.46, "open": "", "src": "../werk/media/qbc-allseeing.mp4", "ratio": 1.0, "hue": 339, "light": 20, "move": 2.2, "len": 6.2},
+  {"id": "trail-cats", "name": "Trail cats", "sec": "archive", "grow": 0.44, "open": "", "src": "../werk/media/trail-cats.mp4", "ratio": 1.333, "hue": 53, "light": 19, "move": 1.8, "len": 10.0},
+  {"id": "o-2k21", "name": "O 2k21", "sec": "archive", "grow": 0.52, "open": "", "src": "../werk/media/o-2k21.mp4", "ratio": 1.0, "hue": 143, "light": 59, "move": 3.8, "len": 5.1},
+];

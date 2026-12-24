@@ -1,5 +1,5 @@
 /* Slim site nav bar for every page but the home (markup built by sitenav.js). */
-@font-face { font-family: "NunitoSite"; src: url("/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+@font-face { font-family: "NunitoSite"; src: url("fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
 .sitenav {
   --sn-ink: #ffffff;
   --sn-bg: #000000;

@@ -5,11 +5,16 @@
      data-here = the word of the page you're on (shown as current, not a link). */
 (function () {
   var LINKS = [
-    { word: 'WERK', href: '/werk/', where: 'stuff i made' },
+    { word: 'WERK', href: 'werk/', where: 'stuff i made' },
     { word: 'LAB', href: 'https://lab.smacadams.com', where: "stuff i'm making" },
     { word: 'Writing Robot', href: 'https://robotsketchbook.smacadams.com', where: 'robotsketchbook' },
-    { word: 'Web Experiments', href: 'https://webexperiments.smacadams.com', where: 'webexperiments' }
+    { word: 'Web Experiments', href: 'https://webexperiments.smacadams.com', where: 'webexperiments' },
+    { word: 'ABOUT', href: 'about/', where: 'bio + contact' }
   ];
+
+  // links on this site are written from the site's root, wherever it is served from (workers.dev, or /site/ in Live Preview)
+  var ROOT = new URL('.', document.currentScript.src).href;
+  function to(href) { return new URL(href, ROOT).href; }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -22,7 +27,7 @@
     nav.setAttribute('data-built', '');
     LINKS.forEach(function (l) {
       var a = el('a', 'ssmn-door');
-      a.href = l.href;
+      a.href = to(l.href);
       a.appendChild(el('span', 'ssmn-word', l.word));
       a.appendChild(el('span', 'ssmn-where', l.where + ' \u2192'));
       nav.appendChild(a);
@@ -33,7 +38,7 @@
     bar.setAttribute('data-built', '');
     var here = (bar.getAttribute('data-here') || '').toLowerCase();
     var name = el('a', 'sitenav-name', 'STEVEMACADAMS');
-    name.href = '/';
+    name.href = ROOT;
     bar.appendChild(name);
     var nav = el('nav', 'sitenav-links');
     nav.setAttribute('aria-label', 'Site');
@@ -44,7 +49,7 @@
         nav.appendChild(cur);
       } else {
         var a = el('a', 'sitenav-link', l.word);
-        a.href = l.href;
+        a.href = to(l.href);
         nav.appendChild(a);
       }
     });

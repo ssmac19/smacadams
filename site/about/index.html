@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About · Steve MacAdams</title>
+<meta name="description" content="Steve MacAdams: artist, designer, 3d guy. Cleveland, Ohio. ssm@smacadams.com">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About · Steve MacAdams">
+<meta property="og:image" content="https://media.smacadams.com/brand/og.png">
+<!-- Bio copy is Steve's own, from the old smacadams.com/about (Dec 2025 export). Don't add copy he didn't write. -->
+<style id="gl-design-system-variables">
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --dim: #8a8a8a;
+  --font-round: "NunitoSite", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --word-weight: 900;
+  --pad: 1.25rem;
+  --row-pad: 1.1rem;                           /* above and below each bio row */
+  --big: clamp(2.75rem, 8.5vw, 8.5rem);        /* first line, email */
+  --mid: clamp(1.3rem, 2.3vw, 2.1rem);         /* bio lines */
+}
+</style>
+<link rel="stylesheet" href="../sitenav.css">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--black); scroll-behavior: smooth; }
+body { color: var(--white); font-family: var(--font-round); font-weight: 700; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 34vw; }
+.words { min-width: 0; }
+.face { position: sticky; top: 0; width: 100%; height: 100vh; height: 100dvh; object-fit: cover; display: block; }
+h1 { padding: 2rem var(--pad) 2.5rem; font-size: var(--big); font-weight: var(--word-weight); line-height: 0.92; letter-spacing: -0.03em; }
+.bio { display: grid; }
+.bio > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; padding: var(--row-pad) var(--pad); border-top: 2px solid var(--white); }
+.bio dt { color: var(--dim); font-size: 1rem; padding-top: 0.35em; }
+.bio dd { font-size: var(--mid); font-weight: var(--word-weight); line-height: 1.2; }
+.bio ul { list-style: none; padding: 0; }
+.contact { padding: 2.5rem var(--pad) 5rem; border-top: 2px solid var(--white); }
+.contact h2 { font-size: 1rem; color: var(--dim); font-weight: 700; }
+.contact p { max-width: 34ch; margin: 0.75rem 0 1.5rem; font-size: var(--mid); line-height: 1.25; }
+.mail { display: inline-block; color: var(--white); font-size: clamp(1.6rem, 5vw, 5rem); font-weight: var(--word-weight); letter-spacing: -0.03em; line-height: 1.05; text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
+.mail:hover, .mail:focus-visible { background: var(--white); color: var(--black); }
+.also { display: flex; gap: 1.5rem; margin-top: 1.5rem; }
+.also a { color: var(--white); font-size: 1.1rem; }
+@media (max-width: 820px) {
+  main { grid-template-columns: 1fr; }
+  .face { position: static; height: 60vw; order: -1; }
+  .bio > div { grid-template-columns: 1fr; gap: 0.25rem; }
+}
+</style>
+</head>
+<body>
+<header class="sitenav" data-here="ABOUT"></header>
+<script src="../sitenav.js"></script>
+<main>
+  <div class="words">
+    <h1>artist, designer, 3d guy</h1>
+    <dl class="bio">
+      <div><dt>good things about</dt><dd><ul><li>creative</li><li>versatile</li><li>good at figuring out stuff that I don't already know how to do</li><li>dedicated learner/improver</li><li>good personality</li><li>not a picky eater</li></ul></dd></div>
+      <div><dt>am</dt><dd><ul><li>married</li><li>father</li><li>library cardholder</li></ul></dd></div>
+      <div><dt>lives in</dt><dd><ul><li>Cleveland, Ohio</li></ul></dd></div>
+      <div><dt>likes</dt><dd><ul><li>makin' stuff</li><li>domestic animals</li><li>wings, beers, sports</li><li>audiobooks</li><li>3D computer graphics, animation, motion design</li></ul></dd></div>
+      <div><dt>currently</dt><dd><ul><li>learning Houdini, unreal engine, js 3d web stuff</li></ul></dd></div>
+    </dl>
+    <section class="contact" id="contact">
+      <h2>contact</h2>
+      <p>Please feel encouraged to reach out, always excited for new projects, collaborations, pals</p>
+      <a class="mail" href="mailto:ssm@smacadams.com">ssm@smacadams.com</a>
+      <div class="also"><a href="https://www.instagram.com/quarterbackclub">Instagram</a><a href="https://x.com/qbccle">X</a><a href="https://vimeo.com/qbccle">Vimeo</a></div>
+    </section>
+  </div>
+  <img class="face" src="face.jpg" alt="Glitched photo of a face stretched into vertical streaks" width="1200" height="1600">
+</main>
+</body>
+</html>
